@@ -60,6 +60,7 @@ for windows use UC_WINC which requires installing [WinCompose](https://github.co
 https://www.compart.com/en/unicode/block/U+0370
 
 ### Combos
+`COMBO_ENABLE = yes`
 https://beta.docs.qmk.fm/using-qmk/software-features/feature_combo
 
 ### Issues

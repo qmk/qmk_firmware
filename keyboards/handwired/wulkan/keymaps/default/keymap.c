@@ -19,7 +19,9 @@ enum unicode_names {
   SC_BETA_LOW,
   SC_GAMMA_LOW,
   SC_DELTA_LOW,
-  SC_DELTA_HIGH
+  SC_DELTA_HIGH,
+  SC_PART_DER,
+  SC_BULLET,
 };
 
 const uint32_t PROGMEM unicode_map[] = {
@@ -34,6 +36,8 @@ const uint32_t PROGMEM unicode_map[] = {
   [SC_GAMMA_LOW] = 0x03B3,
   [SC_DELTA_LOW] = 0x03B4,
   [SC_DELTA_HIGH] = 0x0394,
+  [SC_PART_DER] = 0x2202,
+  [SC_BULLET] = 0x2022,
 };
 
 // these are custom keycodes
@@ -43,22 +47,22 @@ enum my_keycodes {
   GAME_OFF
 };
 
-// when adding combos don't forget to update COMBO_COUNT in conig.h
-enum combos {
-  CMD_RIGHT,
-  CMD_LEFT,
-  CMD_PLUS,
-};
+// // when adding combos don't forget to update COMBO_COUNT in conig.h
+// enum combos {
+//   CMD_RIGHT,
+//   CMD_LEFT,
+//   CMD_PLUS,
+// };
 
-const uint16_t PROGMEM cmd_right_combo[] = {KC_LGUI, KC_RGHT, COMBO_END};
-const uint16_t PROGMEM cmd_left_combo[] = {KC_LGUI, KC_LEFT, COMBO_END};
-const uint16_t PROGMEM cmd_plus_combo[] = {KC_LGUI, KC_EQL, COMBO_END};
+// const uint16_t PROGMEM cmd_right_combo[] = {KC_LGUI, KC_RGHT, COMBO_END};
+// const uint16_t PROGMEM cmd_left_combo[] = {KC_LGUI, KC_LEFT, COMBO_END};
+// const uint16_t PROGMEM cmd_plus_combo[] = {KC_LGUI, KC_EQL, COMBO_END};
 
-combo_t key_combos[COMBO_COUNT] = {
-  [CMD_RIGHT] = COMBO(cmd_right_combo, KC_END),
-  [CMD_LEFT] = COMBO(cmd_left_combo, KC_HOME),
-  [CMD_PLUS] = COMBO(cmd_plus_combo, KC_F1),
-};
+// combo_t key_combos[COMBO_COUNT] = {
+//   [CMD_RIGHT] = COMBO(cmd_right_combo, KC_END),
+//   [CMD_LEFT] = COMBO(cmd_left_combo, KC_HOME),
+//   [CMD_PLUS] = COMBO(cmd_plus_combo, KC_F1),
+// };
 
 #define LOWER  MO(_LOWER)
 #define RAISE  MO(_RAISE)
@@ -93,17 +97,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      |      | `~   |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |  _   |ISO ~ |ISO | |      | Vol+ | Play |
+ * |      |      |      |      |      |  _   |ISO ~ |ISO | | Prev | Next | Vol+ | Play |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      | Vol+ | Next |
+ * |      |      |      |      |      |      |      |      |      | Home | Vol+ |  End |
  * `-----------------------------------------------------------------------------------'
  */
 [_LOWER] = LAYOUT_ortho_5x12(
     KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,      KC_F8,      KC_F9,  KC_F10,  KC_F11,  KC_F12,
   _______, _______, _______, _______, _______, _______, _______,    _______,    KC_LBRC, KC_RBRC, KC_BSLS,  KC_DEL, 
   _______, _______, _______, _______, _______, _______, _______,    _______,    _______, _______, _______,  KC_GRV,
-  _______, _______, _______, _______, _______, _______, KC_UNDS, S(KC_NUHS), S(KC_NUBS), _______, KC_VOLU, KC_MPLY,
-  _______, _______, _______, _______, _______, _______, _______,    _______,    _______, KC_MPRV, KC_VOLD, KC_MNXT
+  _______, _______, _______, _______, _______, KC_UNDS, S(KC_NUHS), S(KC_NUBS), KC_MPRV, KC_MNXT, KC_VOLU, KC_MPLY,
+  _______, _______, _______, _______, _______, _______, _______,    _______,    _______, KC_HOME, KC_VOLD,  KC_END
 ),
 
 /* Raise
@@ -130,28 +134,28 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /* Adjust (Lower + Raise)
 
  * ,-----------------------------------------------------------------------------------.
- * |   α  |      |      |      |      |      |      |      |      |      |   Å  |  Del |
+ * |   α  |   β  |   γ  |  δΔ  |      |      |      |      |      |      |   Å  |  Del |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |      |      |      | Reset|      |      |      |      |   Ö  |   Ä  |      |
+ * |      |      |  WIN |      | Reset|      |      |      |      |   Ö  |   Ä  |      |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |      |      |      |      | Game |      |      |      |   Ö  |   Ä  |      |
+ * |      |      |      |   ∂  |      | Game |      |      |      | LINUX|   Ä  |      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |  MAC |      |      | BRIU |      |
+ * |      |      |      |      |      |      |      |  MAC |      |   •  | BRIU |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      | BRID |      |
  * `-----------------------------------------------------------------------------------'
  */
 [_ADJUST] = LAYOUT_ortho_5x12(
   X(SC_ALPHA_LOW), X(SC_BETA_LOW), X(SC_GAMMA_LOW), XP(SC_DELTA_LOW, SC_DELTA_HIGH), _______, _______, _______, _______, _______, _______, _______, _______,
-  _______, _______, UC_M_WC, _______,   RESET, _______, _______, _______, _______, _______, _______, _______,
-  _______, _______, _______, _______, _______, GAME_ON, _______, _______, _______, UC_M_LN, _______, _______,
-  KC_RSFT, _______, _______, _______, _______, _______, _______, UC_M_MA, _______, _______, KC_BRIU, _______,
-  _______, _______, _______, _______, _______, _______, _______, _______, KC_RSFT, _______, KC_BRID, _______
+  _______, _______, UC_M_WC,        _______,   RESET, _______, _______, _______, _______,      _______, _______, _______,
+  _______, _______, _______, X(SC_PART_DER), _______, GAME_ON, _______, _______, _______,      UC_M_LN, _______, _______,
+  KC_RSFT, _______, _______,        _______, _______, _______, _______, UC_M_MA, _______, X(SC_BULLET), KC_BRIU, _______,
+  _______, _______, _______,        _______, _______, _______, _______, _______, KC_RSFT,      _______, KC_BRID, _______
 ),
 
 /* Gaming
  * ,-----------------------------------------------------------------------------------.
- * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |      |      |      |      |      |      |      |      |      |      |      |  F1  |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
@@ -163,7 +167,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `-----------------------------------------------------------------------------------'
  */
 [_GAMING] = LAYOUT_ortho_5x12(
-  _______, _______, _______, _______, _______, _______, _______,  _______, _______, _______, _______, _______,
+  _______, _______, _______, _______, _______, _______, _______,  _______, _______, _______, _______,   KC_F1,
   _______, _______, _______, _______, _______, _______, _______,  _______, _______, _______, _______, _______,
   _______, _______, _______, _______, _______, _______, _______,  _______, _______, _______, _______, _______,
   _______, _______, _______, _______, _______, _______, _______,  _______, _______, _______, _______, _______,
