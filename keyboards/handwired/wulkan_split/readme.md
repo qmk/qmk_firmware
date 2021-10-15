@@ -36,6 +36,8 @@ then I just followed the next compile section below
 1. Only after fist clone - `make git-submodule`
 1. `qmk compile -kb handwired/wulkan_split -km default`
 
+`qmk compile -kb handwired/wulkan_split -km default:dfu-split-left`
+
 ### To flash
 first need atmega32u4 (Elite-C microcontroller) drivers, follow this:
 https://www.reddit.com/r/olkb/comments/a9gf47/guide_flashing_planck_rev6_or_stm32_pcb_on_windows/
