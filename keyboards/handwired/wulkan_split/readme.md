@@ -15,6 +15,13 @@ See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_to
 
 
 ## Ofek
+References
+https://github.com/qmk/qmk_firmware/tree/f061ca497464fe85284906fb163a33eaee7a91ef/keyboards/helix/rev3_4rows
+https://docs.qmk.fm/#/driver_installation_zadig?id=installation
+https://github.com/qmk/qmk_toolbox/issues/58
+https://github.com/qmk/qmk_firmware/blob/master/docs/feature_split_keyboard.md
+https://github.com/qmk/qmk_firmware/tree/master/keyboards/lets_split#flashing
+https://github.com/nicinabox/lets-split-guide/blob/master/flashing.md#which-side-do-i-flash
 
 ### Tutorial
 https://beta.docs.qmk.fm/using-qmk/guides/keyboard-building/hand_wire#common-microcontroller-boards
@@ -29,14 +36,50 @@ https://beta.docs.qmk.fm/tutorial/newbs_getting_started
 It has a small section on forking but I have not tested it, I simply forked on GitHub
 then I just followed the next compile section below
 
-### To compile:
+### To compile
 1. open MinGW64
 1. `PATH=$PATH:/C/Users/ofekp/.local/bin`
 1. `cd /D/QMK/qmk_firmware`
-1. Only after fist clone - `make git-submodule`
+1. Only after first clone - `make git-submodule`
 1. `qmk compile -kb handwired/wulkan_split -km default`
 
-`qmk compile -kb handwired/wulkan_split -km default:dfu-split-left`
+### To flash
+First, install the driver using Zadig
+Open Zadig, click options -> List All Devices
+Pick ATM324DFU from the list
+Should see a green arrow
+Do now install the default driver, instead, install libusb-win32(v.1.2.6.0) by using the up/down arrows in the text box
+install the driver
+use qmk_toolbox.exe to flash to ATmega32U4
+You should NOT see "dfu-programmer: no device present."
+example for output:
+
+```
+Attempting to flash, please don't remove device
+> dfu-programmer.exe atmega32u4 erase --force
+> Erasing flash...  Success
+> Checking memory from 0x0 to 0x6FFF...  Empty.
+> dfu-programmer.exe atmega32u4 flash --force "D:\QMK\qmk_firmware\handwired_wulkan_split_default.hex"
+> 0%                            100%  Programming 0x4A00 bytes...
+> [>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>]  Success
+> 0%                            100%  Reading 0x7000 bytes...
+> [>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>]  Success
+> Validating...  Success
+> 0x4A00 bytes written into 0x7000 bytes memory (66.07%).
+> dfu-programmer.exe atmega32u4 reset
+Flash complete
+```
+
+### Flash split keyboard
+
+uncomment MASTER_LEFT
+comment MASTER_RIGHT
+compile with the line above (`qmk compile -kb handwired/wulkan_split -km default`)
+use qmk toolbox to flash to left
+comment MASTER_LEFT
+uncomment MASTER_RIGHT
+compile with the line above (`qmk compile -kb handwired/wulkan_split -km default`)
+use qmk toolbox to flash to right
 
 ### To flash
 first need atmega32u4 (Elite-C microcontroller) drivers, follow this:
