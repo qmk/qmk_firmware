@@ -23,6 +23,68 @@ https://github.com/qmk/qmk_firmware/blob/master/docs/feature_split_keyboard.md
 https://github.com/qmk/qmk_firmware/tree/master/keyboards/lets_split#flashing
 https://github.com/nicinabox/lets-split-guide/blob/master/flashing.md#which-side-do-i-flash
 
+Note: when pushing changes, do not use MSYS32 MinGW, instead, use Git Bash, otherwise the ssh key is not used and access will be denied.
+
+## Wiring (ofek)
+
+
+                        Master Board (Left)
+                        
+                                       ┌─────────────────┐
+             TRRS JACK                 │     Elite-C     │
+               │                       │                 │
+               │                       │                 │
+               ▼                Sleeve │GND              │
+   ┌────────┬────┐                     │GND           VCC│TIP
+   │   TRRS │    │              Ring2  │D1  ┌────────┐ F4│ROW1 (Top row, i.e. numbers row)
+   │        │    │              Ring1  │D0  │        │ F5│ROW2
+   │Sleeve  │    │              COL6   │D4  │ ATmega │ F6│ROW3
+   │Ring2   │    │              COL5   │C6  │  32u4  │ F7│ROW4
+   │Ring1   │    │              COL4   │D7  │        │   │
+   │Tip     ├────┤              COL3   │E6  └────────┘   │
+   └────────┴────┘              COL2   │B4               │
+                                COL1   │B5             B6│ROW5 (Bottom row)
+                                       └─────────────────┘
+
+
+   COL1 - left most col on the left board when it is upright, i.e. the one where the button '1' is
+   COL2..6 - sequentially following COL1, i.e. the col where '2' is, then '3', and so on...
+
+
+                         .                                    .
+                         .                                    .
+   ┌──────────────────── . ─────────────┬──────────────────── . ───...
+   │                     │              │                     │
+   │   ┌─────────────────┼─┐            │   ┌─────────────────┼─┐
+   │   │                 │ │            │   │                 │ │
+   │   │                 │ │            │   │                 │ │
+  ┌┼─┐ │                 │ │           ┌┼─┐ │                 │ │
+  ├──┤ │                 │ │           ├──┤ │                 │ │
+  │  │ │                 │ │           │  │ │                 │ │
+  │  │ │               ┌─┤ │           │  │ │               ┌─┤ │
+  └┬─┘ │               └─┤ │           └┬─┘ │               └─┤ │
+   │   │      ┌─┐        │ │            │   │      ┌─┐        │ │
+   └───┼──────┴─┘        │ │            └───┼──────┴─┘        │ │
+       │                 │ │                │                 │ │
+       └─────────────────┼─┘                └─────────────────┼─┘ 
+                         │                                    │
+   ┌──────────────────── │ ─────────────┬──────────────────── │ ───...
+   │                     │              │                     │        
+   │   ┌─────────────────┼─┐            │   ┌─────────────────┼─┐
+   │   │                 │ │            │   │                 │ │
+   │   │                 │ │            │   │                 │ │
+  ┌┼─┐ │                 │ │           ┌┼─┐ │                 │ │
+  ├──┤ │                 │ │           ├──┤ │                 │ │
+  │  │ │                 │ │           │  │ │                 │ │
+  │  │ │               ┌─┤ │           │  │ │               ┌─┤ │
+  └┬─┘ │               └─┘ │           └┬─┘ │               └─┘ │
+   │   │      ┌─┐          │            │   │      ┌─┐          │
+   └───┼──────┴─┘          │            └───┼──────┴─┘          │
+       │                   │                │                   │
+       └───────────────────┘                └───────────────────┘
+
+
+
 ### Tutorial
 https://beta.docs.qmk.fm/using-qmk/guides/keyboard-building/hand_wire#common-microcontroller-boards
 I ignored everything after and including the step "Getting Some Basic Firmware Set Up" and used the next system setup guide in this readme instead
@@ -30,27 +92,33 @@ Connecting to the MCU using this https://www.reddit.com/r/olkb/comments/gktjal/i
 Avoided B7, B6 and B5 (found this in some post in Reddit, not sure it is a must to follow this, though)
 Another guide for handwiring plack using Proton C - https://www.rearvuemirror.com/guides/simple-hand-wired-40-keyboard
 
-### Setup system for compilation
+### QMK documentation for compiling and flashing
 Follow the setup steps here:
-https://beta.docs.qmk.fm/tutorial/newbs_getting_started
-It has a small section on forking but I have not tested it, I simply forked on GitHub
-then I just followed the next compile section below
+https://docs.qmk.fm/#/newbs_getting_started?id=windows
+
+### Prerequesites
+Note that it is **no** longer needed to install MINGW_W64.
+1. Download qmk_toolbox.exe (do not install drivers, press 'no' if prompted) - https://github.com/qmk/qmk_toolbox/releases
+2. Download and install WinCompose - https://github.com/samhocevar/wincompose/releases
+3. Download Zadig - https://zadig.akeo.ie/
+4. Download QMK_MYSYS.exe for windows, this is where we compile the firmware - https://msys.qmk.fm/
 
 ### To compile
-1. open MinGW64
+1. open QMK_MYSYS
 1. `PATH=$PATH:/C/Users/ofekp/.local/bin`
 1. `cd /D/QMK/qmk_firmware`
 1. Only after first clone - `make git-submodule`
 1. `qmk compile -kb handwired/wulkan_split -km default`
 
 ### To flash
-First, install the driver using Zadig
+First, we'll install the driver using Zadig
+Connect a (non-flashed?) keyboard to a usb port on the PC
 Open Zadig, click options -> List All Devices
 Pick ATM324DFU from the list
 Should see a green arrow
-Do now install the default driver, instead, install libusb-win32(v.1.2.6.0) by using the up/down arrows in the text box
-install the driver
-use qmk_toolbox.exe to flash to ATmega32U4
+Do not install the default driver, instead, install libusb-win32(v.1.2.7.3) by using the up/down arrows in the text box
+Install the driver
+Use qmk_toolbox.exe to flash to ATmega32U4
 You should NOT see "dfu-programmer: no device present."
 example for output:
 
