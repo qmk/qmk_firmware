@@ -28,23 +28,23 @@ Note: when pushing changes, do not use MSYS32 MinGW, instead, use Git Bash, othe
 ## Wiring (ofek)
 
 
-                        Master Board (Left)
-                        
-                                       ┌─────────────────┐
-             TRRS JACK                 │     Elite-C     │
-               │                       │                 │
-               │                       │                 │
-               ▼                Sleeve │GND              │
-   ┌────────┬────┐                     │GND           VCC│TIP
-   │   TRRS │    │              Ring2  │D1  ┌────────┐ F4│ROW1 (Top row, i.e. numbers row)
-   │        │    │              Ring1  │D0  │        │ F5│ROW2
-   │Sleeve  │    │              COL6   │D4  │ ATmega │ F6│ROW3
-   │Ring2   │    │              COL5   │C6  │  32u4  │ F7│ROW4
-   │Ring1   │    │              COL4   │D7  │        │   │
-   │Tip     ├────┤              COL3   │E6  └────────┘   │
-   └────────┴────┘              COL2   │B4               │
-                                COL1   │B5             B6│ROW5 (Bottom row)
-                                       └─────────────────┘
+                                        Master Board (Left)
+                                        
+                                                       ┌─────────────────┐
+                             TRRS JACK                 │     Elite-C     │
+                               │                       │                 │
+                               │                       │                 │
+                               ▼                Sleeve │GND              │
+                   ┌────────┬────┐                     │GND           VCC│TIP
+                   │   TRRS │    │              Ring2  │D1  ┌────────┐ F4│ROW1 (Top row, i.e. numbers row)
+                   │        │    │              Ring1  │D0  │        │ F5│ROW2
+                   │Sleeve  │    │              COL6   │D4  │ ATmega │ F6│ROW3
+           ┌───────│Ring2   │    │              COL5   │C6  │  32u4  │ F7│ROW4
+    1K OHM │   ┌───│Ring1   │    │              COL4   │D7  │        │   │
+    1K OHM └───└───│Tip     ├────┤              COL3   │E6  └────────┘   │
+                   └────────┴────┘              COL2   │B4               │
+                                                COL1   │B5             B6│ROW5 (Bottom row)
+                                                       └─────────────────┘
 
 
    COL1 - left most col on the left board when it is upright, i.e. the one where the button '1' is
@@ -101,14 +101,14 @@ Note that it is **no** longer needed to install MINGW_W64.
 1. Download qmk_toolbox.exe (do not install drivers, press 'no' if prompted) - https://github.com/qmk/qmk_toolbox/releases
 2. Download and install WinCompose - https://github.com/samhocevar/wincompose/releases
 3. Download Zadig - https://zadig.akeo.ie/
-4. Download QMK_MYSYS.exe for windows, this is where we compile the firmware - https://msys.qmk.fm/
+4. Download and install QMK_MYSYS.exe for windows, this is where we compile the firmware - https://msys.qmk.fm/
 
 ### To compile
-1. open QMK_MYSYS
-1. `PATH=$PATH:/C/Users/ofekp/.local/bin`
-1. `cd /D/QMK/qmk_firmware`
-1. Only after first clone - `make git-submodule`
-1. `qmk compile -kb handwired/wulkan_split -km default`
+1. For split keyboard, in config.h choose either `#define MASTER_LEFT` or `#define MASTER_RIGHT` (comment the other)
+2. Open QMK_MYSYS
+3. `cd /D/QMK/qmk_firmware`
+4. Only after first clone or after updating the branch - `make git-submodule`
+5. `qmk compile -kb handwired/wulkan_split -km default`
 
 ### To flash
 First, we'll install the driver using Zadig
@@ -118,7 +118,11 @@ Pick ATM324DFU from the list
 Should see a green arrow
 Do not install the default driver, instead, install libusb-win32(v.1.2.7.3) by using the up/down arrows in the text box
 Install the driver
-Use qmk_toolbox.exe to flash to ATmega32U4
+Open qmk_toolbox.exe
+Choose **not** to install the drivers if prompted
+Change MCU to ATmega32U4
+Open the file D:\QMK\qmk_firmware\handwired_wulkan_split_default.hex
+press the flash button on the Elite-C in the keyboard
 You should NOT see "dfu-programmer: no device present."
 example for output:
 
@@ -137,17 +141,6 @@ Attempting to flash, please don't remove device
 > dfu-programmer.exe atmega32u4 reset
 Flash complete
 ```
-
-### Flash split keyboard
-
-uncomment MASTER_LEFT
-comment MASTER_RIGHT
-compile with the line above (`qmk compile -kb handwired/wulkan_split -km default`)
-use qmk toolbox to flash to left
-comment MASTER_LEFT
-uncomment MASTER_RIGHT
-compile with the line above (`qmk compile -kb handwired/wulkan_split -km default`)
-use qmk toolbox to flash to right
 
 ### To flash
 first need atmega32u4 (Elite-C microcontroller) drivers, follow this:

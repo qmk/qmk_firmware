@@ -10,8 +10,8 @@
 #define PRODUCT         Handwired48Keys
 #define DESCRIPTION     A compact ortholinear handwired split keyboard
 
-#define MASTER_LEFT
-// #define MASTER_RIGHT
+// #define MASTER_LEFT
+#define MASTER_RIGHT
 #define USE_I2C
 #define FORCED_SYNC_THROTTLE_MS 100
 #define SPLIT_MAX_CONNECTION_ERRORS 10
