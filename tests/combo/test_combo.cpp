@@ -69,3 +69,29 @@ TEST_F(Combo, combo_single_key_twice) {
     tap_combo({key_a});
     VERIFY_AND_CLEAR(driver);
 }
+
+TEST_F(Combo, combo_key_release_before_combo_term) {
+    TestDriver driver;
+    InSequence s;
+    KeymapKey  key_c(0, 0, 1, KC_C);
+    KeymapKey  key_d(0, 0, 2, KC_D);
+    set_keymap({key_c, key_d});
+
+    EXPECT_NO_REPORT(driver);
+    key_c.press();
+    run_one_scan_loop();
+    key_d.press();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_E));
+    EXPECT_EMPTY_REPORT(driver);
+    key_c.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_NO_REPORT(driver);
+    key_d.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+}
