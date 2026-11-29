@@ -79,6 +79,11 @@ __attribute__((weak)) bool combo_should_trigger(uint16_t combo_index, combo_t *c
 
 typedef enum { COMBO_KEY_NOT_PRESSED, COMBO_KEY_PRESSED, COMBO_KEY_REPRESSED } combo_key_action_t;
 
+typedef struct {
+    uint16_t combo_index;
+    uint16_t key_index;
+} combo_release_t;
+
 #ifndef COMBO_NO_TIMER
 static uint16_t timer = 0;
 #endif
@@ -376,7 +381,6 @@ static inline void apply_combos(void) {
         apply_combo(buffered_combo->combo_index, combo);
     }
     dump_key_buffer();
-    clear_combos();
 }
 
 combo_t *overlaps(combo_t *combo1, combo_t *combo2) {
@@ -427,7 +431,7 @@ static bool keys_pressed_in_order(uint16_t combo_index, combo_t *combo, uint16_t
 }
 #endif
 
-static combo_key_action_t process_single_combo(combo_t *combo, uint16_t keycode, keyrecord_t *record, uint16_t combo_index) {
+static combo_key_action_t process_single_combo(combo_t *combo, uint16_t keycode, keyrecord_t *record, uint16_t combo_index, combo_release_t *pending_release) {
     uint8_t  key_count = 0;
     uint16_t key_index = -1;
     _find_key_index_and_count(combo->keys, keycode, &key_index, &key_count);
@@ -521,11 +525,18 @@ static combo_key_action_t process_single_combo(combo_t *combo, uint16_t keycode,
                 // immediately apply tap-only combo
                 apply_combo(combo_index, combo);
                 apply_combos(); // also apply other prepared combos and dump key buffer
+                clear_combos();
 #    ifdef COMBO_PROCESS_KEY_RELEASE
                 if (process_combo_key_release(combo_index, combo, key_index, keycode)) {
                     release_combo(combo_index, combo);
                 }
 #    endif
+            }
+#endif
+#ifdef COMBO_PROCESS_KEY_RELEASE
+            else if (!record->event.pressed) {
+                *pending_release = (combo_release_t){.combo_index = combo_index, .key_index = key_index};
+                return key_is_part_of_combo ? COMBO_KEY_PRESSED : COMBO_KEY_NOT_PRESSED;
             }
 #endif
         } else if (COMBO_ACTIVE(combo) && ONLY_ONE_KEY_IS_DOWN(COMBO_STATE(combo)) && KEY_NOT_YET_RELEASED(COMBO_STATE(combo), key_index)) {
@@ -585,9 +596,10 @@ bool process_combo(uint16_t keycode, keyrecord_t *record) {
     }
 #endif
 
+    combo_release_t pending_release = {.combo_index = -1};
     for (uint16_t idx = 0; idx < combo_count(); ++idx) {
         combo_t *combo = combo_get(idx);
-        is_combo_key |= process_single_combo(combo, keycode, record, idx);
+        is_combo_key |= process_single_combo(combo, keycode, record, idx, &pending_release);
     }
 
     if (record->event.pressed && is_combo_key) {
@@ -618,14 +630,26 @@ bool process_combo(uint16_t keycode, keyrecord_t *record) {
         if (combo_buffer_read != combo_buffer_write) {
             // some combo is prepared
             apply_combos();
+#ifdef COMBO_PROCESS_KEY_RELEASE
+            if (pending_release.combo_index != (uint16_t)-1) {
+                combo_t *combo = combo_get(pending_release.combo_index);
+                if (COMBO_ACTIVE(combo)) {
+                    is_combo_key = COMBO_KEY_PRESSED;
+                    if (process_combo_key_release(pending_release.combo_index, combo, pending_release.key_index, keycode)) {
+                        release_combo(pending_release.combo_index, combo);
+                    }
+                    KEY_STATE_UP(combo->state, pending_release.key_index);
+                }
+            }
+#endif
         } else {
             // reset state if there are no combo keys pressed at all
             dump_key_buffer();
 #ifndef COMBO_NO_TIMER
             timer = 0;
 #endif
-            clear_combos();
         }
+        clear_combos();
     }
     return !is_combo_key;
 }
@@ -639,11 +663,10 @@ void combo_task(void) {
     if (timer && timer_elapsed(timer) > longest_term) {
         if (combo_buffer_read != combo_buffer_write) {
             apply_combos();
-            longest_term = 0;
         } else {
             dump_key_buffer();
-            clear_combos();
         }
+        clear_combos();
         timer = 0;
     }
 #endif
