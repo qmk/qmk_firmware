@@ -18,9 +18,9 @@
 #include QMK_KEYBOARD_H
 
 enum gdek_keymap_layers {
-    LAYER_BASE = 0,
-    LAYER_RED = 1,
-    LAYER_BLUE = 2,
+    LAYER_BASE,
+    LAYER_RED,
+    LAYER_BLUE,
 };
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {

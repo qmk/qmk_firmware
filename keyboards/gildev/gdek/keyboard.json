@@ -3,18 +3,15 @@
     "keyboard_name": "GDEK",
     "maintainer": "GilDev",
     "bootloader": "rp2040",
-    "bootmagic": {
-        "enabled": true
-    },
     "diode_direction": "COL2ROW",
     "encoder": {
-        "enabled": true,
         "rotary": [
             {"pin_a": "GP15", "pin_b": "GP14", "resolution": 2}
         ]
     },
     "features": {
         "bootmagic": true,
+        "encoder": true,
         "extrakey": true,
         "mousekey": true,
         "nkro": true,
@@ -166,14 +163,13 @@
         },
         "serial": {
             "driver": "vendor",
-            "pin": "GP1"
+            "pin": "GP1",
+            "speed": 3
         },
-        "soft_serial_speed": 3,
         "transport": {
             "sync": {
                 "matrix_state": true
-            },
-            "watchdog": true
+            }
         }
     },
     "url": "https://gildev.dev/gdek",
