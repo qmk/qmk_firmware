@@ -8,7 +8,7 @@ A 40% keyboard with a 4x12 layout. Two PCBs are available: hotswap staggered, an
 
 * Keyboard Maintainer: [Sean O'Neill](https://github.com/oneillseanm)
 * Hardware Supported: MID.1
-* Hardware Availability: [MID.1 product page](https://www.aokay.cool/mid-1)
+* Hardware Availability: [MID.1 product page](https://nearfarwherever.com/mid1.html)
 
 ## Setup
 
