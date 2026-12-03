@@ -871,6 +871,18 @@ You can further prevent flashing mods by restricting when Speculative Hold is al
 
 * Use the Flow Tap option. In the fast flow of typing, the mod-tap key is immediately settled, and therefore no speculation occurs. See [Flow Tap](#flow-tap) for details.
 
+## Waiting Buffer Size {#waiting-buffer-size}
+
+While a tap-hold key is undecided, subsequent key events (presses and releases) are held in a waiting buffer until the key settles as tapped or held. By default, this buffer has `WAITING_BUFFER_SIZE` 8 entries, of which 7 can be used. If another event arrives while the buffer is full, QMK clears all keyboard state and **all queued key events are dropped**. Since layer state is not cleared, a layer may also remain active if the release of its key was among the dropped events.
+
+With a long tapping term and fast typing, for example with home row mods, 7 events (such as three keys tapped and a fourth one pressed) within the tapping term can happen. If you run into this, increase the buffer size in your `config.h`:
+
+```c
+#define WAITING_BUFFER_SIZE 16
+```
+
+The maximum value is 255. Each entry costs `sizeof(keyrecord_t)` bytes of RAM, so keep this in mind on memory-constrained controllers.
+
 
 ## Why do we include the key record for the per key functions?
 
