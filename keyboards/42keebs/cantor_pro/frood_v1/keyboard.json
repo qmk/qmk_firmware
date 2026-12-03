@@ -1,8 +1,5 @@
 {
     "keyboard_name": "Cantor Pro Frood",
-    "usb": {
-        "device_version": "1.0.0"
-    },
     "matrix_pins": {
         "direct": [
             ["GP28", "GP3", "GP29", "GP2", "GP1", "GP0"],
@@ -22,6 +19,12 @@
                     ["GP21", "GP16", "GP15", null, null, null]
                 ]
             }
+        },
+        "serial": {
+            "driver": "vendor"
         }
+    },
+    "usb": {
+        "device_version": "1.0.0"
     }
 }
