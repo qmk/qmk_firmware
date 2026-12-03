@@ -138,6 +138,11 @@ If you define these options you will enable the associated feature, which may in
   * enables handling for per key `RETRO_TAPPING` settings
 * `#define TAPPING_TOGGLE 2`
   * how many taps before triggering the toggle
+* `#define WAITING_BUFFER_SIZE 8`
+  * size of the buffer holding key events while a tap-hold key is undecided; it holds `WAITING_BUFFER_SIZE - 1` events (default 8, maximum 255)
+  * if more events arrive before the tap-hold key is settled, all queued events are dropped
+  * each additional entry costs `sizeof(keyrecord_t)` bytes of RAM
+  * See [Waiting Buffer Size](tap_hold#waiting-buffer-size) for details
 * `#define PERMISSIVE_HOLD`
   * makes tap and hold keys trigger the hold if another key is pressed before releasing, even if it hasn't hit the `TAPPING_TERM`
   * See [Permissive Hold](tap_hold#permissive-hold) for details
