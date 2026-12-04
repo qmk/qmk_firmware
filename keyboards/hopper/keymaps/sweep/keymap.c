@@ -36,14 +36,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 							KC_TRNS,KC_TRNS, KC_TRNS, 						KC_TRNS, KC_TRNS, KC_TRNS),
 	[2] = LAYOUT_split_3x6_3(
 		KC_TRNS, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,                         KC_PGUP, KC_HOME, KC_UP, KC_END, KC_NO, KC_NO,
-        KC_TRNS, KC_BTN2, KC_NO, KC_BTN1, KC_NO, KC_NO,                     KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, KC_NO, KC_NO,
+        KC_TRNS, MS_BTN2, KC_NO, MS_BTN1, KC_NO, KC_NO,                     KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, KC_NO, KC_NO,
                  KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,                         KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
                                KC_NO, KC_TRNS, KC_TRNS,                     KC_TRNS, KC_TRNS, KC_TRNS),
 	[3] = LAYOUT_split_3x6_3(
         KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,                           SE_TILD, KC_UNDS, SE_PIPE, KC_NUHS, KC_GRV, SE_ACUT,
         LSFT(KC_6), LSFT(KC_BSLS), KC_DQUO, KC_CIRC, KC_NO, KC_G,           KC_HASH, KC_EXLM, LSFT(KC_MINS), LSFT(KC_2), RALT(KC_4), KC_NO,
                     KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,                      SE_PERC, SE_MINS, SE_BSLS, SE_GRV, KC_NO,
-                                RGB_RMOD, KC_NO, KC_NO,                     KC_NO,   KC_NO,   RGB_MOD),
+                                UG_PREV, KC_NO, KC_NO,                     KC_NO,   KC_NO,   UG_NEXT),
 	[4] = LAYOUT_split_3x6_3(
     KC_TRNS, SE_DQUO, LSFT(KC_DOT), RALT(KC_8), RALT(KC_9), RALT(KC_2),       KC_TRNS, KC_TRNS, LSFT(KC_7), RALT(KC_MINS), KC_TRNS, KC_NO,
         KC_TRNS, RALT(KC_7), RALT(KC_0), LSFT(KC_8), LSFT(KC_9), LSFT(KC_COMM),         KC_LSFT, KC_NO, LSFT(KC_0), KC_MINS, LSFT(KC_5), KC_NO,
@@ -65,13 +65,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                KC_NO, KC_NO, KC_NO, KC_EXLM, LCTL(KC_V),                    DF(0), KC_NO, KC_NO, KC_NO, KC_NO,
                         KC_TRNS, KC_LALT, LALT_T(KC_TAB),                   KC_NO, KC_NO, KC_NO),
 	[8] = LAYOUT_split_3x6_3(
-        KC_NO, KC_NO, KC_BTN2, KC_MS_U, KC_BTN1, KC_WH_U,                   KC_NO, KC_VOLD, KC_VOLU, KC_MUTE, KC_NO, KC_NO,
-        KC_NO, KC_NO, KC_MS_L, KC_MS_D, KC_MS_R, KC_WH_D,                   KC_NO, KC_MPRV, KC_MPLY, KC_MNXT, KC_NO, KC_NO,
+        KC_NO, KC_NO, MS_BTN2, MS_UP, MS_BTN1, MS_WHLU,                   KC_NO, KC_VOLD, KC_VOLU, KC_MUTE, KC_NO, KC_NO,
+        KC_NO, KC_NO, MS_LEFT, MS_DOWN, MS_RGHT, MS_WHLD,                   KC_NO, KC_MPRV, KC_MPLY, KC_MNXT, KC_NO, KC_NO,
                         KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,                  KC_NO, KC_NO, KC_MSTP, KC_NO, KC_NO,
                                 KC_BRID, KC_BRIU, KC_NO,                    KC_NO, KC_NO, KC_NO),
 	[9] = LAYOUT_split_3x6_3(
-        KC_NO, RGB_TOG, RGB_M_K, RGB_M_X, RGB_M_R, RGB_M_T,                 KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
-        KC_NO, RGB_MOD, RGB_HUI, RGB_SAI, RGB_VAI, RGB_SPI,                 KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
-                RGB_RMOD, RGB_HUD, RGB_SAD, RGB_VAD, RGB_SPD,               KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        KC_NO, UG_TOGG, RGB_M_K, RGB_M_X, RGB_M_R, RGB_M_T,                 KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+        KC_NO, UG_NEXT, UG_HUEU, UG_SATU, UG_VALU, UG_SPDU,                 KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+                UG_PREV, UG_HUED, UG_SATD, UG_VALD, UG_SPDD,               KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
                                 KC_LGUI, KC_TRNS, KC_SPC,                   KC_ENT, KC_TRNS, KC_RALT)
 };

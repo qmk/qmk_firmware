@@ -40,7 +40,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 	[2] = LAYOUT_split_3x6_3(
 		XXXXXXX,  XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,				KC_PGUP,	KC_HOME, KC_UP,	 KC_END,  XXXXXXX, XXXXXXX,
 		KC_LCTL, 	KC_A,	KC_R,	KC_S,	KC_T,	KC_G,					KC_PGDN,	KC_LEFT, KC_DOWN,KC_RGHT, XXXXXXX, XXXXXXX,
-				 XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,				XXXXXXX,	KC_BTN4, XXXXXXX, KC_BTN5,  XXXXXXX,
+				 XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,				XXXXXXX,	MS_BTN4, XXXXXXX, MS_BTN5,  XXXXXXX,
 								   _______,  _______, _______,				XXXXXXX,	XXXXXXX, _______
 	),
 // Symbols
@@ -81,11 +81,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [9] = LAYOUT_split_3x6_3(
     //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-        DF(0), RGB_TOG, KC_BTN2, KC_MS_U, KC_BTN1, KC_WH_U,                     KC_VOLU, XXXXXXX, KC_MUTE, XXXXXXX, XXXXXXX, XXXXXXX,
+        DF(0), UG_TOGG, MS_BTN2, MS_UP, MS_BTN1, MS_WHLU,                     KC_VOLU, XXXXXXX, KC_MUTE, XXXXXXX, XXXXXXX, XXXXXXX,
     //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-        DF(1), RGB_VAI, KC_MS_L, KC_MS_D, KC_MS_R, KC_WH_D,                     KC_VOLD, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX, XXXXXXX,
+        DF(1), UG_VALU, MS_LEFT, MS_DOWN, MS_RGHT, MS_WHLD,                     KC_VOLD, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX, XXXXXXX,
     //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-                RGB_VAD, RGB_MOD, _______, _______, XXXXXXX,                      XXXXXXX, XXXXXXX, KC_MSTP, XXXXXXX, XXXXXXX,
+                UG_VALD, UG_NEXT, _______, _______, XXXXXXX,                      XXXXXXX, XXXXXXX, KC_MSTP, XXXXXXX, XXXXXXX,
     //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                             KC_LGUI, _______,  KC_SPC,     KC_ENT, _______, KC_RALT
                                         //`--------------------------'  `--------------------------'

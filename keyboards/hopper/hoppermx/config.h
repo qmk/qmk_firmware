@@ -4,52 +4,15 @@
 #pragma once
 
 //#include "config_common.h"
-/* key matrix size */
-// Rows are doubled-up
-#define MATRIX_ROWS  8
-#define MATRIX_COLS  6
-#define MATRIX_ROW_PINS \
-    { D4, C6, D7, E6 }
-
-// wiring of each half
-#define MATRIX_COL_PINS \
-    { B3, B1, F7, F6, F5, F4 }
 
 /* Debounce reduces chatter (unintended double-presses) - set 0 if debouncing is not needed */
-#define DEBOUNCE 5
 #define TAPPING_TERM 240
 
-/* Serial settings */
-#define USE_SERIAL
-/* serial.c configuration for split keyboard */
-#define SOFT_SERIAL_PIN D2
-
-//#define EE_HANDS
-#define SPLIT_USB_DETECT
 /*
  * Feature disable options
  *  These options are also useful to firmware size reduction.
  */
 /* ws2812 RGB LED */
-#define WS2812_DI_PIN D3
-
-#ifdef RGBLIGHT_ENABLE
-
-#   define RGBLIGHT_EFFECT_BREATHING
-#   define RGBLIGHT_EFFECT_RAINBOW_MOOD
-#   define RGBLIGHT_EFFECT_RAINBOW_SWIRL
-#   define RGBLIGHT_EFFECT_SNAKE
-#   define RGBLIGHT_EFFECT_KNIGHT
-#   define RGBLIGHT_EFFECT_CHRISTMAS
-#   define RGBLIGHT_EFFECT_STATIC_GRADIENT
-#   define RGBLIGHT_EFFECT_RGB_TEST
-#   define RGBLIGHT_EFFECT_ALTERNATING
-#   define RGBLIGHT_EFFECT_TWINKLE
-
-#   define RGBLED_NUM 40
-#   define RGBLED_SPLIT \
-        { 20, 20 }
-#endif
 
 #ifdef RGB_MATRIX_ENABLE
 #    define RGBLED_NUM     40 // Number of LEDs
