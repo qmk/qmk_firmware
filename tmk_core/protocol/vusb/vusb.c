@@ -97,34 +97,35 @@ STATIC_ASSERT(TOTAL_INTERFACES <= MAX_INTERFACES, "There are not enough availabl
 
 static report_keyboard_t keyboard_report_sent;
 
-static void send_report_fragment(uint8_t endpoint, void *data, size_t size) {
+static bool send_report_fragment(uint8_t endpoint, void *data, size_t size) {
     for (uint8_t retries = 5; retries > 0; retries--) {
         switch (endpoint) {
             case 1:
                 if (usbInterruptIsReady()) {
                     usbSetInterrupt(data, size);
-                    return;
+                    return true;
                 }
                 break;
             case USB_CFG_EP3_NUMBER:
                 if (usbInterruptIsReady3()) {
                     usbSetInterrupt3(data, size);
-                    return;
+                    return true;
                 }
                 break;
             case USB_CFG_EP4_NUMBER:
                 if (usbInterruptIsReady4()) {
                     usbSetInterrupt4(data, size);
-                    return;
+                    return true;
                 }
                 break;
             default:
-                return;
+                return false;
         }
 
         usbPoll();
         wait_ms(5);
     }
+    return false;
 }
 
 static void send_report(uint8_t endpoint, void *report, size_t size) {
@@ -248,9 +249,11 @@ static void send_keyboard(report_keyboard_t *report) {
 #ifndef KEYBOARD_SHARED_EP
 #    define MOUSE_IN_EPNUM 3
 #    define SHARED_IN_EPNUM 3
+#    define shared_ep_ready() usbInterruptIsReady3()
 #else
 #    define MOUSE_IN_EPNUM 1
 #    define SHARED_IN_EPNUM 1
+#    define shared_ep_ready() usbInterruptIsReady()
 #endif
 
 static void send_nkro(report_nkro_t *report) {
@@ -265,8 +268,38 @@ static void send_mouse(report_mouse_t *report) {
 #endif
 }
 
+#ifdef EXTRAKEY_ENABLE
+static bool consumer_release_pending;
+
+static bool send_consumer_release(void) {
+    report_extra_t release = {.report_id = REPORT_ID_CONSUMER, .usage = 0};
+    return send_report_fragment(SHARED_IN_EPNUM, &release, sizeof(release));
+}
+
+void vusb_retry_consumer_release(void) {
+    if (!usbConfiguration) {
+        consumer_release_pending = false;
+    } else if (consumer_release_pending && shared_ep_ready()) {
+        consumer_release_pending = !send_consumer_release();
+    }
+}
+#endif
+
 static void send_extra(report_extra_t *report) {
 #ifdef EXTRAKEY_ENABLE
+    if (report->report_id == REPORT_ID_CONSUMER) {
+        if (!report->usage) {
+            consumer_release_pending = !send_consumer_release();
+            return;
+        }
+        // Preserve the release edge before another press of the same usage.
+        if (consumer_release_pending) {
+            consumer_release_pending = !send_consumer_release();
+            if (consumer_release_pending) {
+                return;
+            }
+        }
+    }
     send_report(SHARED_IN_EPNUM, report, sizeof(report_extra_t));
 #endif
 }

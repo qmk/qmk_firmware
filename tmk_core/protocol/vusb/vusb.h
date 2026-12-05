@@ -126,3 +126,6 @@ typedef struct usbConfigurationDescriptor {
 extern bool vusb_suspended;
 
 host_driver_t *vusb_driver(void);
+#ifdef EXTRAKEY_ENABLE
+void vusb_retry_consumer_release(void);
+#endif
