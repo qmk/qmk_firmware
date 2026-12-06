@@ -244,7 +244,7 @@ while false means it is ignored.
 The `remembered_mods` arg represents the mods that will be remembered with
 this key. It can be modified to forget certain mods. This may be
 useful to forget capitalization when repeating shifted letters, so that "Aaron"
-does not becom "AAron":
+does not become "AAron":
 
 ```c
 bool remember_last_key_user(uint16_t keycode, keyrecord_t* record,
