@@ -293,9 +293,9 @@
 //Next is HostReg 7.  This sets the sense mux.  Pinnacle has 2 sense lines, Sense N and Sense P1.  There is also a Sense P2 but it is not bonded out, it is only internal.
 //Signal on Sense N will be inverted from signal on Sense P1.  Other than sign inversion, signal strength should be the same.
 #define AnyMeas_ADC_MuxControl                                      HostReg__7
-#    define ADCMUXCTRL_SENSEP1GATE                                  0x01  //Enables Sense P1.  Can be combined with Sense N input or exclusivly Sense P1 alone.
+#    define ADCMUXCTRL_SENSEP1GATE                                  0x01  //Enables Sense P1.  Can be combined with Sense N input or exclusively Sense P1 alone.
 #    define ADCMUXCTRL_SENSEP2GATE                                  0x02  //Not used.
-#    define ADCMUXCTRL_SENSENGATE                                   0x04  //Enables Sense N.  Can be combined with Sense P inputs or exclusivly Sense N alone.
+#    define ADCMUXCTRL_SENSENGATE                                   0x04  //Enables Sense N.  Can be combined with Sense P inputs or exclusively Sense N alone.
 #    define ADCMUXCTRL_REF0GATE                                     0x08  //This enables the RefCap0.  This is a capacitor inside the chip that is roughly 0.25pF. It is also controlled with the toggle and polarity bits so those bits must be set properly as well in order to use it.
 #    define ADCMUXCTRL_REF1GATE                                     0x10  //This enables the RefCap1.  This is a capacitor inside the chip that is roughly 0.5pF. It is also controlled with the toggle and polarity bits so those bits must be set properly as well in order to use it.
 #    define ADCMUXCTRL_OSCMEASEN                                    0x80  //this is a test mode for measuring the internal oscillator.  It is for IC test only.
@@ -395,7 +395,7 @@
 /*--------------------------------------------------------------------------*\
                            Tune Edge Sensitivity
 \*--------------------------------------------------------------------------*/
-// These registers are not detailed in any publically available documentation
+// These registers are not detailed in any publicly available documentation
 // Names inferred from debug prints in https://github.com/cirque-corp/Cirque_Pinnacle_1CA027/blob/master/Circular_Trackpad
 #define EXTREG__XAXIS_WIDEZMIN                                      0x0149
 #define EXTREG__YAXIS_WIDEZMIN                                      0x0168
