@@ -64,3 +64,210 @@ TEST_F(CapsWord, AutoShiftKeys) {
 
     testing::Mock::VerifyAndClearExpectations(&driver);
 }
+
+// Rolls "a" into "1": types "A1".
+TEST_F(CapsWord, AutoShiftLetterRolledIntoDigit) {
+    TestDriver driver;
+    KeymapKey  key_a(0, 0, 0, KC_A);
+    KeymapKey  key_1(0, 1, 0, KC_1);
+    set_keymap({key_a, key_1});
+
+    {
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_EMPTY_REPORT(driver);
+        EXPECT_REPORT(driver, (KC_LSFT, KC_A));
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_EMPTY_REPORT(driver);
+        EXPECT_REPORT(driver, (KC_1));
+        EXPECT_EMPTY_REPORT(driver);
+    }
+
+    caps_word_on();
+
+    key_a.press();
+    idle_for(10);
+    key_1.press();
+    idle_for(10);
+    key_a.release();
+    idle_for(10);
+    key_1.release();
+    idle_for(10);
+
+    testing::Mock::VerifyAndClearExpectations(&driver);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+// Rolls "1" into "b": types "1B".
+TEST_F(CapsWord, AutoShiftDigitRolledIntoLetter) {
+    TestDriver driver;
+    KeymapKey  key_1(0, 0, 0, KC_1);
+    KeymapKey  key_b(0, 1, 0, KC_B);
+    set_keymap({key_1, key_b});
+
+    {
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_REPORT(driver, (KC_1));
+        EXPECT_EMPTY_REPORT(driver);
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_B));
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_EMPTY_REPORT(driver);
+    }
+
+    caps_word_on();
+
+    key_1.press();
+    idle_for(10);
+    key_b.press();
+    idle_for(10);
+    key_1.release();
+    idle_for(10);
+    key_b.release();
+    idle_for(10);
+
+    testing::Mock::VerifyAndClearExpectations(&driver);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+// Presses a layer key, which Caps Word ignores, while "a" is down: types "A".
+TEST_F(CapsWord, AutoShiftLetterThenLayerKey) {
+    TestDriver driver;
+    KeymapKey  key_a(0, 0, 0, KC_A);
+    KeymapKey  key_mo(0, 1, 0, MO(1));
+    set_keymap({key_a, key_mo});
+
+    {
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_A));
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_EMPTY_REPORT(driver);
+    }
+
+    caps_word_on();
+
+    key_a.press();
+    idle_for(10);
+    key_mo.press();
+    idle_for(10);
+    key_a.release();
+    idle_for(10);
+    key_mo.release();
+    idle_for(10);
+
+    testing::Mock::VerifyAndClearExpectations(&driver);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+// Similar to above, but with a key queued behind an undecided tap-hold key.
+// LCTL_T(KC_D) tapped with "1" pressed while it was undecided: types "D1".
+TEST_F(CapsWord, AutoShiftDigitBehindTappedModTap) {
+    TestDriver driver;
+    KeymapKey  mt_d(0, 0, 0, LCTL_T(KC_D));
+    KeymapKey  key_1(0, 1, 0, KC_1);
+    set_keymap({mt_d, key_1});
+
+    {
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_D));
+        EXPECT_REPORT(driver, (KC_D));
+        EXPECT_EMPTY_REPORT(driver);
+        EXPECT_REPORT(driver, (KC_1));
+        EXPECT_EMPTY_REPORT(driver);
+    }
+
+    caps_word_on();
+
+    mt_d.press();
+    idle_for(10);
+    key_1.press();
+    idle_for(10);
+    mt_d.release();
+    idle_for(10);
+    key_1.release();
+    idle_for(10);
+
+    testing::Mock::VerifyAndClearExpectations(&driver);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+// LT(1, KC_D) tapped with "a" rolled into "1" while undecided: types "DA1".
+TEST_F(CapsWord, AutoShiftLetterRolledIntoDigitBehindTappedLayerTap) {
+    TestDriver driver;
+    KeymapKey  lt_d(0, 0, 0, LT(1, KC_D));
+    KeymapKey  key_a(0, 1, 0, KC_A);
+    KeymapKey  key_1(0, 2, 0, KC_1);
+    set_keymap({lt_d, key_a, key_1});
+
+    {
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_D));
+        EXPECT_REPORT(driver, (KC_D));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_D, KC_A));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_D));
+        EXPECT_REPORT(driver, (KC_D));
+        EXPECT_EMPTY_REPORT(driver);
+        EXPECT_REPORT(driver, (KC_1));
+        EXPECT_EMPTY_REPORT(driver);
+    }
+
+    caps_word_on();
+
+    lt_d.press();
+    idle_for(10);
+    key_a.press();
+    idle_for(10);
+    key_1.press();
+    idle_for(10);
+    lt_d.release();
+    idle_for(10);
+    key_a.release();
+    idle_for(10);
+    key_1.release();
+    idle_for(10);
+
+    testing::Mock::VerifyAndClearExpectations(&driver);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+// LT(1, KC_D) tapped with "a" and then a layer key pressed while it was
+// undecided: types "DA".
+TEST_F(CapsWord, AutoShiftLetterThenLayerKeyBehindTappedLayerTap) {
+    TestDriver driver;
+    KeymapKey  lt_d(0, 0, 0, LT(1, KC_D));
+    KeymapKey  key_a(0, 1, 0, KC_A);
+    KeymapKey  key_mo(0, 2, 0, MO(1));
+    set_keymap({lt_d, key_a, key_mo});
+
+    {
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_D));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_D, KC_A));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_D));
+        EXPECT_REPORT(driver, (KC_D));
+        EXPECT_EMPTY_REPORT(driver);
+    }
+
+    caps_word_on();
+
+    lt_d.press();
+    idle_for(10);
+    key_a.press();
+    idle_for(10);
+    key_mo.press();
+    idle_for(10);
+    lt_d.release();
+    idle_for(10);
+    key_a.release();
+    idle_for(10);
+    key_mo.release();
+    idle_for(10);
+
+    testing::Mock::VerifyAndClearExpectations(&driver);
+    EXPECT_EQ(get_weak_mods(), 0);
+}

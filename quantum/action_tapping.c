@@ -147,6 +147,19 @@ static void waiting_buffer_scan_tap(void);
 static void debug_tapping_key(void);
 static void debug_waiting_buffer(void);
 
+/** \brief Call process_record(), clearing weak mods on press.
+ *
+ * Tap-hold handling may postpone a press event, in which time other keys might
+ * set weak mods, so we clear them before delivering a press. Releases are
+ * delivered unchanged.
+ */
+static void process_record_clearing_weak_mods(keyrecord_t *record) {
+    if (record->event.pressed) {
+        clear_weak_mods();
+    }
+    process_record(record);
+}
+
 /** \brief Action Tapping Process
  *
  * FIXME: Needs doc
@@ -286,7 +299,7 @@ bool process_tapping(keyrecord_t *keyp) {
         } else {
             // the current key is just a regular key, pass it on for regular
             // processing
-            process_record(keyp);
+            process_record_clearing_weak_mods(keyp);
         }
 
         return true;
@@ -310,7 +323,7 @@ bool process_tapping(keyrecord_t *keyp) {
                     ac_dprintf("Tapping: First tap(0->1).\n");
                     tapping_key.tap.count = 1;
                     debug_tapping_key();
-                    process_record(&tapping_key);
+                    process_record_clearing_weak_mods(&tapping_key);
 
                     // copy tapping state
                     keyp->tap = tapping_key.tap;
@@ -326,7 +339,7 @@ bool process_tapping(keyrecord_t *keyp) {
                         }
                         const int16_t next_time = record->event.time;
                         if (!is_tap_record(record)) {
-                            process_record(record);
+                            process_record_clearing_weak_mods(record);
                         } else if (!flow_tap_key_if_within_term(record, prev_time)) {
                             break;
                         }
@@ -347,7 +360,7 @@ bool process_tapping(keyrecord_t *keyp) {
                     ac_dprintf("Tapping: End. Chord considered a tap\n");
                     tapping_key.tap.count = 1;
                     registered_taps_add(tapping_key.event.key);
-                    process_record(&tapping_key);
+                    process_record_clearing_weak_mods(&tapping_key);
                     tapping_key = (keyrecord_t){0};
 
                     waiting_buffer_chordal_hold_taps_until(event.key);
@@ -373,7 +386,7 @@ bool process_tapping(keyrecord_t *keyp) {
                 ) {
                     // clang-format on
                     ac_dprintf("Tapping: End. No tap. Interfered by typing key\n");
-                    process_record(&tapping_key);
+                    process_record_clearing_weak_mods(&tapping_key);
 
 #    if defined(CHORDAL_HOLD)
                     uint8_t first_tap = waiting_buffer_find_chordal_hold_tap();
@@ -381,7 +394,7 @@ bool process_tapping(keyrecord_t *keyp) {
                     if (first_tap < WAITING_BUFFER_SIZE) {
                         for (; waiting_buffer_tail != first_tap; waiting_buffer_tail = (waiting_buffer_tail + 1) % WAITING_BUFFER_SIZE) {
                             ac_dprintf("Processing [%u]\n", waiting_buffer_tail);
-                            process_record(&waiting_buffer[waiting_buffer_tail]);
+                            process_record_clearing_weak_mods(&waiting_buffer[waiting_buffer_tail]);
                         }
                     }
 
@@ -439,7 +452,7 @@ bool process_tapping(keyrecord_t *keyp) {
                     }
                     // Release of key should be process immediately.
                     ac_dprintf("Tapping: release event of a key pressed before tapping\n");
-                    process_record(keyp);
+                    process_record_clearing_weak_mods(keyp);
                     return true;
                 } else {
                     // set interrupted flag when other key pressed during tapping
@@ -458,7 +471,7 @@ bool process_tapping(keyrecord_t *keyp) {
                                 tapping_key.tap.count = 1;
                                 registered_taps_add(tapping_key.event.key);
                                 debug_registered_taps();
-                                process_record(&tapping_key);
+                                process_record_clearing_weak_mods(&tapping_key);
                                 tapping_key = (keyrecord_t){0};
                             }
                         } else
@@ -473,7 +486,7 @@ bool process_tapping(keyrecord_t *keyp) {
                                 // Settle the tapping key as *held*, since
                                 // HOLD_ON_OTHER_KEY_PRESS is enabled for this key.
                                 ac_dprintf("Tapping: End. No tap. Interfered by pressed key\n");
-                                process_record(&tapping_key);
+                                process_record_clearing_weak_mods(&tapping_key);
 
 #    if defined(CHORDAL_HOLD)
                                 if (waiting_buffer_tail != waiting_buffer_head && waiting_buffer[waiting_buffer_tail].event.pressed && is_tap_record(&waiting_buffer[waiting_buffer_tail])) {
@@ -502,7 +515,7 @@ bool process_tapping(keyrecord_t *keyp) {
                 if (IS_TAPPING_RECORD(keyp) && !event.pressed) {
                     ac_dprintf("Tapping: Tap release(%u)\n", tapping_key.tap.count);
                     keyp->tap = tapping_key.tap;
-                    process_record(keyp);
+                    process_record_clearing_weak_mods(keyp);
                     tapping_key = *keyp;
                     debug_tapping_key();
                     return true;
@@ -510,7 +523,7 @@ bool process_tapping(keyrecord_t *keyp) {
                     if (tapping_key.tap.count > 1) {
                         ac_dprintf("Tapping: Start new tap with releasing last tap(>1).\n");
                         // unregister key
-                        process_record(&(keyrecord_t){
+                        process_record_clearing_weak_mods(&(keyrecord_t){
                             .tap           = tapping_key.tap,
                             .event.key     = tapping_key.event.key,
                             .event.time    = event.time,
@@ -532,7 +545,7 @@ bool process_tapping(keyrecord_t *keyp) {
 #    if defined(AUTO_SHIFT_ENABLE) && defined(RETRO_SHIFT)
                     retroshift_swap_times();
 #    endif
-                    process_record(keyp);
+                    process_record_clearing_weak_mods(keyp);
                     return true;
                 }
             }
@@ -543,7 +556,7 @@ bool process_tapping(keyrecord_t *keyp) {
                 ac_dprintf("Tapping: End. Timeout. Not tap(0): ");
                 debug_event(event);
                 ac_dprintf("\n");
-                process_record(&tapping_key);
+                process_record_clearing_weak_mods(&tapping_key);
                 tapping_key = (keyrecord_t){0};
                 debug_tapping_key();
                 return false;
@@ -554,14 +567,14 @@ bool process_tapping(keyrecord_t *keyp) {
                 if (IS_TAPPING_RECORD(keyp) && !event.pressed) {
                     ac_dprintf("Tapping: End. last timeout tap release(>0).");
                     keyp->tap = tapping_key.tap;
-                    process_record(keyp);
+                    process_record_clearing_weak_mods(keyp);
                     tapping_key = (keyrecord_t){0};
                     return true;
                 } else if (is_tap_record(keyp) && event.pressed) {
                     if (tapping_key.tap.count > 1) {
                         ac_dprintf("Tapping: Start new tap with releasing last timeout tap(>1).\n");
                         // unregister key
-                        process_record(&(keyrecord_t){
+                        process_record_clearing_weak_mods(&(keyrecord_t){
                             .tap           = tapping_key.tap,
                             .event.key     = tapping_key.event.key,
                             .event.time    = event.time,
@@ -580,7 +593,7 @@ bool process_tapping(keyrecord_t *keyp) {
                     return true;
                 } else {
                     ac_dprintf("Tapping: key event while last timeout tap(>0).\n");
-                    process_record(keyp);
+                    process_record_clearing_weak_mods(keyp);
                     return true;
                 }
             }
@@ -600,7 +613,7 @@ bool process_tapping(keyrecord_t *keyp) {
                         keyp->tap = tapping_key.tap;
                         if (keyp->tap.count < 15) keyp->tap.count += 1;
                         ac_dprintf("Tapping: Tap press(%u)\n", keyp->tap.count);
-                        process_record(keyp);
+                        process_record_clearing_weak_mods(keyp);
                         tapping_key = *keyp;
                         debug_tapping_key();
                         return true;
@@ -626,12 +639,12 @@ bool process_tapping(keyrecord_t *keyp) {
                     // should none in buffer
                     // FIX: interrupted when other key is pressed
                     tapping_key.tap.interrupted = true;
-                    process_record(keyp);
+                    process_record_clearing_weak_mods(keyp);
                     return true;
                 }
             } else {
                 ac_dprintf("Tapping: other key just after tap.\n");
-                process_record(keyp);
+                process_record_clearing_weak_mods(keyp);
                 return true;
             }
         } else {
@@ -725,7 +738,7 @@ void waiting_buffer_scan_tap(void) {
             // clang-format on
             tapping_key.tap.count = 1;
             candidate->tap.count  = 1;
-            process_record(&tapping_key);
+            process_record_clearing_weak_mods(&tapping_key);
 
             ac_dprintf("waiting_buffer_scan_tap: found at [%u]\n", i);
             debug_waiting_buffer();
@@ -917,7 +930,7 @@ static void registered_taps_del_index(uint8_t i) {
 }
 
 static bool registered_taps_match_release(keyrecord_t *record) {
-    if (!record->event.pressed) {
+    if (IS_EVENT(record->event) && !record->event.pressed) {
         const int8_t i = registered_tap_find(record->event.key);
         if (i != -1) {
             // Key was previously settled as tapped, set its tap.count
@@ -991,7 +1004,7 @@ static void waiting_buffer_chordal_hold_taps_until(keypos_t key) {
             registered_taps_add(record->event.key);
         }
         registered_taps_match_release(record);
-        process_record(record);
+        process_record_clearing_weak_mods(record);
         waiting_buffer_tail = (waiting_buffer_tail + 1) % WAITING_BUFFER_SIZE;
 
         if (KEYEQ(key, record->event.key) && record->event.pressed) {
@@ -1006,7 +1019,7 @@ static void waiting_buffer_process_regular(void) {
             break; // Stop once a tap-hold key event is reached.
         }
         ac_dprintf("waiting_buffer_process_regular: processing [%u]\n", waiting_buffer_tail);
-        process_record(&waiting_buffer[waiting_buffer_tail]);
+        process_record_clearing_weak_mods(&waiting_buffer[waiting_buffer_tail]);
     }
     debug_waiting_buffer();
 }
@@ -1073,7 +1086,7 @@ static bool flow_tap_key_if_within_term(keyrecord_t *record, uint16_t prev_time)
             record->tap.count = 1;
             registered_taps_add(record->event.key);
             debug_registered_taps();
-            process_record(record);
+            process_record_clearing_weak_mods(record);
             return true;
         }
     }

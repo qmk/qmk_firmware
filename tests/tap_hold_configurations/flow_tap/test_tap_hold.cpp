@@ -117,7 +117,7 @@ TEST_F(FlowTapTest, hotkey_taps) {
 
     set_keymap({ctrl_key, shft_key, alt_key, gui_key, regular_key, mod_tap_key});
 
-    for (KeymapKey* mod_key : {&ctrl_key, &alt_key, &gui_key}) {
+    for (KeymapKey *mod_key : {&ctrl_key, &alt_key, &gui_key}) {
         // Hold mod key.
         EXPECT_REPORT(driver, (mod_key->code));
         mod_key->press();
@@ -801,6 +801,78 @@ TEST_F(FlowTapTest, rolling_mt_mt_mt) {
     run_one_scan_loop();
     mod_tap_key3.release();
     run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+}
+
+// Check that presses delivered by the Flow Tap sub-loop clears weak mods.
+TEST_F(FlowTapTest, queued_flow_tap_clear_weak_shift) {
+    TestDriver driver;
+    InSequence s;
+    auto       mt_a        = KeymapKey(0, 0, 0, LSFT_T(KC_A));
+    auto       mt_s        = KeymapKey(0, 1, 0, LCTL_T(KC_S));
+    auto       shifted_key = KeymapKey(0, 5, 0, S(KC_1));
+    auto       key_2       = KeymapKey(0, 6, 0, KC_2);
+
+    set_keymap({mt_a, mt_s, shifted_key, key_2});
+
+    // Regular key press KC_2 delivered by the Flow Tap sub-loop after S(KC_1).
+    EXPECT_NO_REPORT(driver);
+    idle_for(FLOW_TAP_TERM + 1);
+    mt_a.press();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    key_2.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_A));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_A));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_A, KC_1));
+    EXPECT_REPORT(driver, (KC_A, KC_1, KC_2));
+    EXPECT_REPORT(driver, (KC_1, KC_2));
+    mt_a.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_1));
+    key_2.release();
+    run_one_scan_loop();
+    EXPECT_EMPTY_REPORT(driver);
+    shifted_key.release();
+    idle_for(FLOW_TAP_TERM + 1);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+    VERIFY_AND_CLEAR(driver);
+
+    // Next, tap-hold key LCTL_T(KC_S) is settled as tapped by
+    // flow_tap_key_if_within_term() after S(KC_1).
+    EXPECT_NO_REPORT(driver);
+    mt_a.press();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    mt_s.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_A));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_A));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_A, KC_1));
+    EXPECT_REPORT(driver, (KC_A, KC_1, KC_S));
+    EXPECT_REPORT(driver, (KC_1, KC_S));
+    mt_a.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_1));
+    mt_s.release();
+    run_one_scan_loop();
+    EXPECT_EMPTY_REPORT(driver);
+    shifted_key.release();
+    idle_for(FLOW_TAP_TERM + 1);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
     VERIFY_AND_CLEAR(driver);
 }
 
