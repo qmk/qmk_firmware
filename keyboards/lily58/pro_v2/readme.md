@@ -1,5 +1,7 @@
 # Lily58 Pro v2
 
+![lily58_pro_v2](https://i.imgur.com/et9Xsam.png)
+
 ![lily58_pro_v2_pcb_front](https://i.imgur.com/wNebH1k.png)
 
 ![lily58_pro_v2_pcb_back](https://i.imgur.com/nwOlBGu.png)
