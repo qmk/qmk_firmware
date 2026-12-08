@@ -89,9 +89,8 @@ static void render_rgb(void) {
 }
 
 static void render_layer(uint8_t layer) {
-    char name[sizeof("Layer 255")];
-    snprintf(name, sizeof(name), "Layer %u", layer);
-    oled_write_ln(name, false);
+    oled_write_P(PSTR("Layer "), false);
+    oled_write_ln(get_u8_str(layer, ' '), false);
     render_rgb();
 }
 
