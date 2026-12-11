@@ -1,7 +1,7 @@
 // KeyboardHelper: Windows side of the wulkan_split keyboard's PC-control keys.
 //
 //   Lower+Raise+S        -> F13 -> audio output: Speakers
-//   Lower+Raise+H        -> F14 -> audio output: headphones ("Realtek HD Audio 2nd output")
+//   Lower+Raise+H        -> F14 -> audio output: headphones (JBL TUNE 310C USB-C earbuds)
 //   Lower+Raise+D        -> F18 -> audio output: the monitor (Dell AW3420DW, over the display cable)
 //   Lower+D, then Up / = -> F15 -> monitor brightness +10%  (DDC/CI over the display cable)
 //   Lower+D, then Down/- -> F16 -> monitor brightness -10%
@@ -33,7 +33,7 @@ static class KeyboardHelper
 {
     // Exact names as shown in the taskbar sound menu / Settings > System > Sound.
     const string SpeakersName   = "Speakers (Realtek(R) Audio)";
-    const string HeadphonesName = "Realtek HD Audio 2nd output (Realtek(R) Audio)";
+    const string HeadphonesName = "Headphones (JBL TUNE 310C USB-C)";
     const string MonitorName    = "Dell AW3420DW (NVIDIA High Definition Audio)";
 
     const int VK_F13 = 0x7C, VK_F14 = 0x7D, VK_F15 = 0x7E, VK_F16 = 0x7F, VK_F17 = 0x80, VK_F18 = 0x81;

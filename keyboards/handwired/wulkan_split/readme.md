@@ -91,7 +91,7 @@ The keyboard sends F13-F18; `windows/KeyboardHelper.exe` runs in the background 
 
 | Key sent | Keyboard keys | Action |
 |---|---|---|
-| F13 / F14 / F18 | Lower+Raise+S / +H / +D | Default audio output: "Speakers (Realtek(R) Audio)" / "Realtek HD Audio 2nd output (Realtek(R) Audio)" / "Dell AW3420DW (NVIDIA High Definition Audio)" |
+| F13 / F14 / F18 | Lower+Raise+S / +H / +D | Default audio output: "Speakers (Realtek(R) Audio)" / "Headphones (JBL TUNE 310C USB-C)" / "Dell AW3420DW (NVIDIA High Definition Audio)" |
 | F15 / F16 | Lower+D then Up / Down | Monitor brightness +-10% over DDC/CI |
 | F17 | Lower+D then n | Night light toggle (registry setting; original saved to `bin\nightlight-backup.bin` on first use) |
 

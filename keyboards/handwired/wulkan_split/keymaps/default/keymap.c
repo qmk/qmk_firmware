@@ -159,7 +159,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |      |      |      |      |      |      |      |      |      |      | BRID |      |
  * `-----------------------------------------------------------------------------------'
  * SPKR* = F13, HDPH* = F14, DISP* = F18: on Windows, ../../windows/KeyboardHelper catches these
- *         and switches the default audio output to Speakers / the headphones (2nd) output /
+ *         and switches the default audio output to Speakers / the USB earbuds (JBL) /
  *         the monitor's speakers (Dell AW3420DW over the display cable).
  */
 [_ADJUST] = LAYOUT_ortho_5x12(
