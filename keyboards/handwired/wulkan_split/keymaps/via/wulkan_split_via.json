@@ -28,6 +28,11 @@
       "name": "German",
       "title": "German prefix: then a/o/u/s for ä ö ü ß (Shift = uppercase)",
       "shortName": "German"
+    },
+    {
+      "name": "Display",
+      "title": "Display prefix: then Up/= or Down/- for brightness, n for Night light",
+      "shortName": "Display"
     }
   ],
   "layouts": {

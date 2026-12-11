@@ -55,6 +55,7 @@ enum my_keycodes {
   GAME_OFF,
   MATH_PFX, // Lower+M, then a letter: Greek / math symbol (see math_char)
   GER_PFX,  // Lower+G, then a letter: German letter (see german_char)
+  DISP_PFX, // Lower+D, then a key: display control (see display_key)
 };
 
 // How long after the prefix key (Lower+M / Lower+G) the next key still counts.
@@ -108,7 +109,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |  [{  |  ]}  |  \|  | Del  |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |German|      |      |      |      |      | `~   |
+ * |      |      |      |Displ.|      |German|      |      |      |      |      | `~   |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |  _   |ISO ~ | Math | Prev | Next | Vol+ | Play |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
@@ -118,7 +119,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_LOWER] = LAYOUT_ortho_5x12(
     KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,      KC_F8,      KC_F9,  KC_F10,  KC_F11,  KC_F12,
   _______, _______, _______, _______, _______, _______, _______,    _______,    KC_LBRC, KC_RBRC, KC_BSLS,  KC_DEL,
-  _______, _______, _______, _______, _______, GER_PFX, _______,    _______,    _______, _______, _______,  KC_GRV,
+  _______, _______, _______, DISP_PFX, _______, GER_PFX, _______,   _______,    _______, _______, _______,  KC_GRV,
   _______, _______, _______, _______, _______, KC_UNDS, S(KC_NUHS), MATH_PFX,   KC_MPRV, KC_MNXT, KC_VOLU, KC_MPLY,
   _______, _______, _______, _______, _______, _______, _______,    _______,    _______, KC_HOME, KC_VOLD,  KC_END
 ),
@@ -151,17 +152,19 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+-------------+------+------+------+------+------|
  * |      |      |WINCMP|      | Boot |      |      |      |      |      |      |      |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |      |      |      |      | Game |      |      |      | LINUX|      |      |
+ * |      |      |SPKR* |      |      | Game |HDPH* |      |      | LINUX|      |      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |  MAC |      |      | BRIU |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      | BRID |      |
  * `-----------------------------------------------------------------------------------'
+ * SPKR* = F13, HDPH* = F14: on Windows, ../../windows/KeyboardHelper catches these and
+ *         switches the default audio output to Speakers / the headphones (2nd) output.
  */
 [_ADJUST] = LAYOUT_ortho_5x12(
   _______, _______, _______,        _______, _______, _______, _______, _______, _______,      _______, _______, _______,
   _______, _______, UC_WINC,        _______,   QK_BOOT, _______, _______, _______, _______,      _______, _______, _______,
-  _______, _______, _______,        _______, _______, GAME_ON, _______, _______, _______,      UC_LINX, _______, _______,
+  _______, _______, KC_F13,         _______, _______, GAME_ON, KC_F14,  _______, _______,      UC_LINX, _______, _______,
   KC_RSFT, _______, _______,        _______, _______, _______, _______, UC_MAC, _______,      _______, KC_BRIU, _______,
   _______, _______, _______,        _______, _______, _______, _______, _______, KC_RSFT,      _______, KC_BRID, _______
 ),
@@ -207,6 +210,23 @@ void eeconfig_init_user(void) {
   set_unicode_input_mode(UNICODE_MODE_LINUX);
 }
 
+// Pick the unicode input mode automatically from the computer the keyboard is plugged into
+// (QMK OS detection, OS_DETECTION_ENABLE in rules.mk): Windows -> WinCompose, Linux -> Linux.
+// Runs once per plug-in. Lower+Raise+W / +L still override it until the next plug-in.
+bool process_detected_host_os_user(os_variant_t os) {
+  uint8_t mode;
+  switch (os) {
+    case OS_WINDOWS: mode = UNICODE_MODE_WINCOMPOSE; break;
+    case OS_LINUX:   mode = UNICODE_MODE_LINUX;      break;
+    case OS_MACOS:   mode = UNICODE_MODE_MACOS;      break;
+    default:         return true; // unsure: keep the saved mode
+  }
+  if (get_unicode_input_mode() != mode) {
+    set_unicode_input_mode(mode); // saved, so only written when it actually changes
+  }
+  return true;
+}
+
 // Lower+M, then:  a α  b β  g γ  d δ  p ∂  . ⋅      Shift (on either step) gives Α Β Γ Δ
 static uint32_t math_char(uint16_t base_keycode, bool shift) {
   switch (base_keycode) {
@@ -231,13 +251,24 @@ static uint32_t german_char(uint16_t base_keycode, bool shift) {
   }
 }
 
-static uint16_t pending_prefix = 0; // MATH_PFX, GER_PFX or 0
+// Lower+D, then:  Up or =  brightness up   Down or -  brightness down   n  Night light on/off
+// The keyboard sends F15 / F16 / F17; on Windows, ../../windows/KeyboardHelper does the work.
+static uint16_t display_key(uint16_t base_keycode) {
+  switch (base_keycode) {
+    case KC_UP:   case KC_EQL:  return KC_F15; // monitor brightness +10%
+    case KC_DOWN: case KC_MINS: return KC_F16; // monitor brightness -10%
+    case KC_N:                  return KC_F17; // Windows Night light toggle
+    default:                    return KC_NO;
+  }
+}
+
+static uint16_t pending_prefix = 0; // MATH_PFX, GER_PFX, DISP_PFX or 0
 static bool     pending_shift  = false;
 static uint16_t pending_timer  = 0;
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
   // Second step of a Lower+M / Lower+G sequence.
-  if (pending_prefix && record->event.pressed && keycode != MATH_PFX && keycode != GER_PFX) {
+  if (pending_prefix && record->event.pressed && keycode != MATH_PFX && keycode != GER_PFX && keycode != DISP_PFX) {
     // Shift and layer keys (e.g. still holding Lower) don't end the sequence.
     if (IS_MODIFIER_KEYCODE(keycode) || IS_QK_MOMENTARY(keycode)) {
       return true;
@@ -247,6 +278,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (timer_elapsed(pending_timer) < PREFIX_TIMEOUT_MS) {
       // Look the key up on the base layer, so it doesn't matter whether Lower is still held.
       uint16_t base  = keymap_key_to_keycode(_QWERTY, record->event.key);
+      if (prefix == DISP_PFX) {
+        uint16_t send = display_key(base);
+        if (send != KC_NO) {
+          tap_code(send);
+          return false;
+        }
+        return true; // not a display key: types normally
+      }
       bool     shift = pending_shift || (get_mods() & MOD_MASK_SHIFT);
       uint32_t cp    = (prefix == MATH_PFX) ? math_char(base, shift) : german_char(base, shift);
       if (cp) {
@@ -260,6 +299,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
   switch (keycode) {
     case MATH_PFX:
     case GER_PFX:
+    case DISP_PFX:
         if (record->event.pressed) {
             pending_prefix = keycode;
             pending_shift  = get_mods() & MOD_MASK_SHIFT;
