@@ -254,6 +254,8 @@ static uint32_t german_char(uint16_t base_keycode, bool shift) {
 
 // Lower+D, then:  Up or =  brightness up   Down or -  brightness down   n  Night light on/off
 // The keyboard sends F15 / F16 / F17; on Windows, ../../windows/KeyboardHelper does the work.
+// Repeats: after the first display key, more display keys keep working (Up Up Up...) until Lower
+// is released, another key is pressed, or PREFIX_TIMEOUT_MS passes without a display key.
 static uint16_t display_key(uint16_t base_keycode) {
   switch (base_keycode) {
     case KC_UP:   case KC_EQL:  return KC_F15; // monitor brightness +10%
@@ -265,9 +267,16 @@ static uint16_t display_key(uint16_t base_keycode) {
 
 static uint16_t pending_prefix = 0; // MATH_PFX, GER_PFX, DISP_PFX or 0
 static bool     pending_shift  = false;
+static bool     display_repeat = false; // Lower+D sequence is in its "repeat" phase
 static uint16_t pending_timer  = 0;
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+  // Releasing Lower ends a repeating Lower+D sequence, so arrows / - / = type normally again.
+  if (display_repeat && !record->event.pressed && keycode == LOWER) {
+    pending_prefix = 0;
+    display_repeat = false;
+  }
+
   // Second step of a Lower+M / Lower+G sequence.
   if (pending_prefix && record->event.pressed && keycode != MATH_PFX && keycode != GER_PFX && keycode != DISP_PFX) {
     // Shift and layer keys (e.g. still holding Lower) don't end the sequence.
@@ -276,6 +285,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
     uint16_t prefix = pending_prefix;
     pending_prefix  = 0;
+    display_repeat  = false;
     if (timer_elapsed(pending_timer) < PREFIX_TIMEOUT_MS) {
       // Look the key up on the base layer, so it doesn't matter whether Lower is still held.
       uint16_t base  = keymap_key_to_keycode(_QWERTY, record->event.key);
@@ -283,6 +293,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         uint16_t send = display_key(base);
         if (send != KC_NO) {
           tap_code(send);
+          pending_prefix = DISP_PFX; // stay in the display group for the next press
+          pending_timer  = timer_read();
+          display_repeat = true;
           return false;
         }
         return true; // not a display key: types normally
@@ -303,6 +316,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     case DISP_PFX:
         if (record->event.pressed) {
             pending_prefix = keycode;
+            display_repeat = false;
             pending_shift  = get_mods() & MOD_MASK_SHIFT;
             pending_timer  = timer_read();
         }

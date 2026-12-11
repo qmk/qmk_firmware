@@ -33,7 +33,7 @@ Layers: Qwerty, Lower, Raise, Adjust (= hold Lower + Raise), Gaming.
 | Lower+Raise+W / +L / +M | Unicode mode WinCompose / Linux / Mac (normally automatic, see below) |
 | Lower+Raise+R | Left half (the USB half) into flash mode |
 
-Prefix keys (Lower+M / G / D): the next key must come within 3 seconds; any other key cancels and types normally. Lower can be held or released before the second key.
+Prefix keys (Lower+M / G / D): the next key must come within 3 seconds; any other key cancels and types normally. Lower can be held or released before the second key. Lower+D repeats: Up Up Up... keeps changing brightness until Lower is released, another key is pressed, or 3 seconds pass.
 
 **Unicode mode is automatic**: on plug-in the keyboard detects the OS (QMK OS detection) and picks WinCompose on Windows, Linux on Linux. Lower+Raise+W/L override it until the next plug-in. Windows needs [WinCompose](https://github.com/samhocevar/wincompose) running.
 
