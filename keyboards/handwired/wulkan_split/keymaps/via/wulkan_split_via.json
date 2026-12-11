@@ -1,6 +1,6 @@
 {
   "name": "Wulkan Split",
-  "vendorId": "0xFEED",
+  "vendorId": "0x4F50",
   "productId": "0x6061",
   "matrix": {
     "rows": 10,
@@ -18,6 +18,16 @@
       "name": "Game Off",
       "title": "Leave gaming layer",
       "shortName": "GameOff"
+    },
+    {
+      "name": "Math",
+      "title": "Math prefix: then a/b/g/d/p/. for α β γ δ ∂ ⋅ (Shift = uppercase)",
+      "shortName": "Math"
+    },
+    {
+      "name": "German",
+      "title": "German prefix: then a/o/u/s for ä ö ü ß (Shift = uppercase)",
+      "shortName": "German"
     }
   ],
   "layouts": {

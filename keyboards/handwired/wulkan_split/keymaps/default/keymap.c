@@ -43,10 +43,22 @@ const uint32_t PROGMEM unicode_map[] = {
 
 // these are custom keycodes
 // refer to "Defining a New Keycode" in https://beta.docs.qmk.fm/using-qmk/guides/custom_quantum_functions
+// With VIA, custom keycodes must start at QK_KB_0 so VIA shows them by name ("customKeycodes" in
+// ../via/wulkan_split_via.json, same order). The via keymap #includes this file.
+#ifdef VIA_ENABLE
+#  define MY_KEYCODES_START QK_KB_0
+#else
+#  define MY_KEYCODES_START SAFE_RANGE
+#endif
 enum my_keycodes {
-  GAME_ON = SAFE_RANGE,
-  GAME_OFF
+  GAME_ON = MY_KEYCODES_START,
+  GAME_OFF,
+  MATH_PFX, // Lower+M, then a letter: Greek / math symbol (see math_char)
+  GER_PFX,  // Lower+G, then a letter: German letter (see german_char)
 };
+
+// How long after the prefix key (Lower+M / Lower+G) the next key still counts.
+#define PREFIX_TIMEOUT_MS 3000
 
 // // when adding combos don't forget to update COMBO_COUNT in conig.h
 // enum combos {
@@ -96,9 +108,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |  [{  |  ]}  |  \|  | Del  |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      |      | `~   |
+ * |      |      |      |      |      |German|      |      |      |      |      | `~   |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |  _   |ISO ~ |ISO | | Prev | Next | Vol+ | Play |
+ * |      |      |      |      |      |  _   |ISO ~ | Math | Prev | Next | Vol+ | Play |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      | Home | Vol+ |  End |
  * `-----------------------------------------------------------------------------------'
@@ -106,8 +118,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_LOWER] = LAYOUT_ortho_5x12(
     KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,      KC_F8,      KC_F9,  KC_F10,  KC_F11,  KC_F12,
   _______, _______, _______, _______, _______, _______, _______,    _______,    KC_LBRC, KC_RBRC, KC_BSLS,  KC_DEL,
-  _______, _______, _______, _______, _______, _______, _______,    _______,    _______, _______, _______,  KC_GRV,
-  _______, _______, _______, _______, _______, KC_UNDS, S(KC_NUHS), S(KC_NUBS), KC_MPRV, KC_MNXT, KC_VOLU, KC_MPLY,
+  _______, _______, _______, _______, _______, GER_PFX, _______,    _______,    _______, _______, _______,  KC_GRV,
+  _______, _______, _______, _______, _______, KC_UNDS, S(KC_NUHS), MATH_PFX,   KC_MPRV, KC_MNXT, KC_VOLU, KC_MPLY,
   _______, _______, _______, _______, _______, _______, _______,    _______,    _______, KC_HOME, KC_VOLD,  KC_END
 ),
 
@@ -135,22 +147,22 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /* Adjust (Lower + Raise)
 
  * ,-----------------------------------------------------------------------------------.
- * |   α  |   β  |   γ  |  δΔ  |      |      |      |      |      |      |   Å  |  Del |
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |      |  WIN |      | Reset|      |      |      |      |   Ö  |   Ä  |      |
+ * |      |      |WINCMP|      | Boot |      |      |      |      |      |      |      |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |      |      |   ∂  |      | Game |      |      |      | LINUX|   Ä  |      |
+ * |      |      |      |   ∂  |      | Game |      |      |      | LINUX|      |      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |  MAC |      |   ⋅  | BRIU |      |
+ * |      |      |      |      |      |      |      |  MAC |      |      | BRIU |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      | BRID |      |
  * `-----------------------------------------------------------------------------------'
  */
 [_ADJUST] = LAYOUT_ortho_5x12(
-  UM(SC_ALPHA_LOW), UM(SC_BETA_LOW), UM(SC_GAMMA_LOW), UP(SC_DELTA_LOW, SC_DELTA_HIGH), _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, _______, _______,        _______, _______, _______, _______, _______, _______,      _______, _______, _______,
   _______, _______, UC_WINC,        _______,   QK_BOOT, _______, _______, _______, _______,      _______, _______, _______,
   _______, _______, _______, UM(SC_PART_DER), _______, GAME_ON, _______, _______, _______,      UC_LINX, _______, _______,
-  KC_RSFT, _______, _______,        _______, _______, _______, _______, UC_MAC, _______,   UM(SC_MULT), KC_BRIU, _______,
+  KC_RSFT, _______, _______,        _______, _______, _______, _______, UC_MAC, _______,      _______, KC_BRIU, _______,
   _______, _______, _______,        _______, _______, _______, _______, _______, KC_RSFT,      _______, KC_BRID, _______
 ),
 
@@ -177,15 +189,83 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 
 layer_state_t layer_state_set_user(layer_state_t state) {
-  return update_tri_layer_state(state, _LOWER, _RAISE, _ADJUST);
+  state = update_tri_layer_state(state, _LOWER, _RAISE, _ADJUST);
+
+  // The Raise numpad (KC_P0..KC_P9, KC_PDOT) only types digits while the host's Num Lock is on,
+  // and there is no Num Lock key. So when Raise turns on, turn the host's Num Lock on if needed.
+  static bool raise_was_on = false;
+  bool raise_on = layer_state_cmp(state, _RAISE);
+  if (raise_on && !raise_was_on && !host_keyboard_led_state().num_lock) {
+    tap_code(KC_NUM_LOCK);
+  }
+  raise_was_on = raise_on;
+
+  return state;
 }
 
 void eeconfig_init_user(void) {
   set_unicode_input_mode(UNICODE_MODE_LINUX);
 }
 
+// Lower+M, then:  a α  b β  g γ  d δ  p ∂  . ⋅      Shift (on either step) gives Α Β Γ Δ
+static uint32_t math_char(uint16_t base_keycode, bool shift) {
+  switch (base_keycode) {
+    case KC_A:   return shift ? 0x0391 : 0x03B1; // Α α
+    case KC_B:   return shift ? 0x0392 : 0x03B2; // Β β
+    case KC_G:   return shift ? 0x0393 : 0x03B3; // Γ γ
+    case KC_D:   return shift ? 0x0394 : 0x03B4; // Δ δ
+    case KC_P:   return 0x2202;                  // ∂
+    case KC_DOT: return 0x22C5;                  // ⋅ (multiplication dot)
+    default:     return 0;
+  }
+}
+
+// Lower+G, then:  a ä  o ö  u ü  s ß      Lower+Shift+G (or Shift on the letter) gives Ä Ö Ü ẞ
+static uint32_t german_char(uint16_t base_keycode, bool shift) {
+  switch (base_keycode) {
+    case KC_A: return shift ? 0x00C4 : 0x00E4; // Ä ä
+    case KC_O: return shift ? 0x00D6 : 0x00F6; // Ö ö
+    case KC_U: return shift ? 0x00DC : 0x00FC; // Ü ü
+    case KC_S: return shift ? 0x1E9E : 0x00DF; // ẞ ß
+    default:   return 0;
+  }
+}
+
+static uint16_t pending_prefix = 0; // MATH_PFX, GER_PFX or 0
+static bool     pending_shift  = false;
+static uint16_t pending_timer  = 0;
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+  // Second step of a Lower+M / Lower+G sequence.
+  if (pending_prefix && record->event.pressed && keycode != MATH_PFX && keycode != GER_PFX) {
+    // Shift and layer keys (e.g. still holding Lower) don't end the sequence.
+    if (IS_MODIFIER_KEYCODE(keycode) || IS_QK_MOMENTARY(keycode)) {
+      return true;
+    }
+    uint16_t prefix = pending_prefix;
+    pending_prefix  = 0;
+    if (timer_elapsed(pending_timer) < PREFIX_TIMEOUT_MS) {
+      // Look the key up on the base layer, so it doesn't matter whether Lower is still held.
+      uint16_t base  = keymap_key_to_keycode(_QWERTY, record->event.key);
+      bool     shift = pending_shift || (get_mods() & MOD_MASK_SHIFT);
+      uint32_t cp    = (prefix == MATH_PFX) ? math_char(base, shift) : german_char(base, shift);
+      if (cp) {
+        register_unicode(cp);
+        return false;
+      }
+    }
+    // Not part of a sequence (or too late): the key types normally.
+  }
+
   switch (keycode) {
+    case MATH_PFX:
+    case GER_PFX:
+        if (record->event.pressed) {
+            pending_prefix = keycode;
+            pending_shift  = get_mods() & MOD_MASK_SHIFT;
+            pending_timer  = timer_read();
+        }
+        return false;
     case GAME_ON:
         if (record->event.pressed) {
             #ifdef AUDIO_ENABLE

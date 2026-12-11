@@ -4,7 +4,7 @@
     "maintainer": "ofekp",
     "development_board": "elite_c",
     "usb": {
-        "vid": "0xFEED",
+        "vid": "0x4F50",
         "pid": "0x6061",
         "device_version": "0.0.1"
     },
@@ -14,7 +14,7 @@
         }
     },
     "features": {
-        "bootmagic": false,
+        "bootmagic": true,
         "mousekey": true,
         "extrakey": true,
         "nkro": true
@@ -39,6 +39,9 @@
     "diode_direction": "COL2ROW",
     "split": {
         "enabled": true,
+        "bootmagic": {
+            "matrix": [5, 0]
+        },
         "transport": {
             "protocol": "i2c"
         }
