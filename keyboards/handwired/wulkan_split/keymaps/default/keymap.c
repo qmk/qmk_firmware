@@ -152,19 +152,20 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+-------------+------+------+------+------+------|
  * |      |      |WINCMP|      | Boot |      |      |      |      |      |      |      |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |      |SPKR* |      |      | Game |HDPH* |      |      | LINUX|      |      |
+ * |      |      |SPKR* | DISP*|      | Game |HDPH* |      |      | LINUX|      |      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |  MAC |      |      | BRIU |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      | BRID |      |
  * `-----------------------------------------------------------------------------------'
- * SPKR* = F13, HDPH* = F14: on Windows, ../../windows/KeyboardHelper catches these and
- *         switches the default audio output to Speakers / the headphones (2nd) output.
+ * SPKR* = F13, HDPH* = F14, DISP* = F18: on Windows, ../../windows/KeyboardHelper catches these
+ *         and switches the default audio output to Speakers / the headphones (2nd) output /
+ *         the monitor's speakers (Dell AW3420DW over the display cable).
  */
 [_ADJUST] = LAYOUT_ortho_5x12(
   _______, _______, _______,        _______, _______, _______, _______, _______, _______,      _______, _______, _______,
   _______, _______, UC_WINC,        _______,   QK_BOOT, _______, _______, _______, _______,      _______, _______, _______,
-  _______, _______, KC_F13,         _______, _______, GAME_ON, KC_F14,  _______, _______,      UC_LINX, _______, _______,
+  _______, _______, KC_F13,         KC_F18,  _______, GAME_ON, KC_F14,  _______, _______,      UC_LINX, _______, _______,
   KC_RSFT, _______, _______,        _______, _______, _______, _______, UC_MAC, _______,      _______, KC_BRIU, _______,
   _______, _______, _______,        _______, _______, _______, _______, _______, KC_RSFT,      _______, KC_BRID, _______
 ),

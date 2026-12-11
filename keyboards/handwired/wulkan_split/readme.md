@@ -27,7 +27,7 @@ Layers: Qwerty, Lower, Raise, Adjust (= hold Lower + Raise), Gaming.
 | Lower+Shift+G, then a / o / u / s | Ä Ö Ü ẞ |
 | Lower+D, then Up or = / Down or - | Monitor brightness +10% / -10% (Windows, KeyboardHelper) |
 | Lower+D, then n | Windows Night light on/off (KeyboardHelper) |
-| Lower+Raise+S / +H | Audio output: Speakers / headphones (Windows, KeyboardHelper) |
+| Lower+Raise+S / +H / +D | Audio output: Speakers / headphones / monitor (Windows, KeyboardHelper) |
 | Raise + right half | Numpad (Num Lock is turned on automatically when Raise is pressed) |
 | Lower+Raise+G / Raise position on Gaming layer | Gaming layer on / off |
 | Lower+Raise+W / +L / +M | Unicode mode WinCompose / Linux / Mac (normally automatic, see below) |
@@ -87,11 +87,11 @@ If "Authorize device" lists nothing, the USB half is running a firmware without 
 
 ## KeyboardHelper (Windows side of the PC-control keys)
 
-The keyboard sends F13-F17; `windows/KeyboardHelper.exe` runs in the background and does the work, with an on-screen banner:
+The keyboard sends F13-F18; `windows/KeyboardHelper.exe` runs in the background and does the work, with an on-screen banner:
 
 | Key sent | Keyboard keys | Action |
 |---|---|---|
-| F13 / F14 | Lower+Raise+S / +H | Default audio output: "Speakers (Realtek(R) Audio)" / "Realtek HD Audio 2nd output (Realtek(R) Audio)" |
+| F13 / F14 / F18 | Lower+Raise+S / +H / +D | Default audio output: "Speakers (Realtek(R) Audio)" / "Realtek HD Audio 2nd output (Realtek(R) Audio)" / "Dell AW3420DW (NVIDIA High Definition Audio)" |
 | F15 / F16 | Lower+D then Up / Down | Monitor brightness +-10% over DDC/CI |
 | F17 | Lower+D then n | Night light toggle (registry setting; original saved to `bin\nightlight-backup.bin` on first use) |
 

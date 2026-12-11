@@ -2,6 +2,7 @@
 //
 //   Lower+Raise+S        -> F13 -> audio output: Speakers
 //   Lower+Raise+H        -> F14 -> audio output: headphones ("Realtek HD Audio 2nd output")
+//   Lower+Raise+D        -> F18 -> audio output: the monitor (Dell AW3420DW, over the display cable)
 //   Lower+D, then Up / = -> F15 -> monitor brightness +10%  (DDC/CI over the display cable)
 //   Lower+D, then Down/- -> F16 -> monitor brightness -10%
 //   Lower+D, then n      -> F17 -> Windows Night light on/off
@@ -33,9 +34,10 @@ static class KeyboardHelper
     // Exact names as shown in the taskbar sound menu / Settings > System > Sound.
     const string SpeakersName   = "Speakers (Realtek(R) Audio)";
     const string HeadphonesName = "Realtek HD Audio 2nd output (Realtek(R) Audio)";
+    const string MonitorName    = "Dell AW3420DW (NVIDIA High Definition Audio)";
 
-    const int VK_F13 = 0x7C, VK_F14 = 0x7D, VK_F15 = 0x7E, VK_F16 = 0x7F, VK_F17 = 0x80;
-    const int HOTKEY_SPEAKERS = 1, HOTKEY_HEADPHONES = 2, HOTKEY_BRIGHTER = 3, HOTKEY_DIMMER = 4, HOTKEY_NIGHTLIGHT = 5;
+    const int VK_F13 = 0x7C, VK_F14 = 0x7D, VK_F15 = 0x7E, VK_F16 = 0x7F, VK_F17 = 0x80, VK_F18 = 0x81;
+    const int HOTKEY_SPEAKERS = 1, HOTKEY_HEADPHONES = 2, HOTKEY_BRIGHTER = 3, HOTKEY_DIMMER = 4, HOTKEY_NIGHTLIGHT = 5, HOTKEY_MONITOR_AUDIO = 6;
     const int BrightnessStep = 10; // percent
 
     static Banner banner;
@@ -61,8 +63,9 @@ static class KeyboardHelper
                 ok &= hotkeys.Register(HOTKEY_BRIGHTER, VK_F15);
                 ok &= hotkeys.Register(HOTKEY_DIMMER, VK_F16);
                 ok &= hotkeys.Register(HOTKEY_NIGHTLIGHT, VK_F17);
+                ok &= hotkeys.Register(HOTKEY_MONITOR_AUDIO, VK_F18);
                 if (!ok)
-                    banner.Flash("KeyboardHelper: one of F13-F17 is already used by another program", true);
+                    banner.Flash("KeyboardHelper: one of F13-F18 is already used by another program", true);
                 Application.Run();
             }
         }
@@ -73,6 +76,7 @@ static class KeyboardHelper
     {
         if (id == HOTKEY_SPEAKERS)   SwitchTo(SpeakersName, "Speakers");
         if (id == HOTKEY_HEADPHONES) SwitchTo(HeadphonesName, "Headphones");
+        if (id == HOTKEY_MONITOR_AUDIO) SwitchTo(MonitorName, "Monitor");
         if (id == HOTKEY_BRIGHTER)   ChangeBrightness(+BrightnessStep);
         if (id == HOTKEY_DIMMER)     ChangeBrightness(-BrightnessStep);
         if (id == HOTKEY_NIGHTLIGHT) ToggleNightLight();
@@ -256,16 +260,18 @@ static class KeyboardHelper
     {
         if (GetStdHandle(-11) == IntPtr.Zero) AttachConsole(-1); // started from a console window
         var report = new StringBuilder();
-        bool speakers = false, headphones = false;
+        bool speakers = false, headphones = false, monitor = false;
         report.AppendLine("Active output devices:");
         ForEachOutputDevice((name, id) =>
         {
             report.AppendLine("  " + name);
             if (name == SpeakersName) speakers = true;
             if (name == HeadphonesName) headphones = true;
+            if (name == MonitorName) monitor = true;
         });
         report.AppendLine("F13 -> " + SpeakersName + ": " + (speakers ? "FOUND" : "NOT FOUND"));
         report.AppendLine("F14 -> " + HeadphonesName + ": " + (headphones ? "FOUND" : "NOT FOUND"));
+        report.AppendLine("F18 -> " + MonitorName + ": " + (monitor ? "FOUND" : "NOT FOUND"));
         int monitors = 0;
         ForEachPhysicalMonitor(h =>
         {
@@ -283,7 +289,7 @@ static class KeyboardHelper
                 (data == null ? "NOT FOUND" : ToggledNightLightData(data, out isOn) == null ? "UNKNOWN FORMAT" : (isOn ? "on" : "off") + " (format OK)"));
         }
         Console.Write(report.ToString());
-        return speakers && headphones ? 0 : 1;
+        return speakers && headphones && monitor ? 0 : 1;
     }
 
     // ---- Hotkeys ----
@@ -314,6 +320,7 @@ static class KeyboardHelper
             UnregisterHotKey(Handle, HOTKEY_BRIGHTER);
             UnregisterHotKey(Handle, HOTKEY_DIMMER);
             UnregisterHotKey(Handle, HOTKEY_NIGHTLIGHT);
+            UnregisterHotKey(Handle, HOTKEY_MONITOR_AUDIO);
             DestroyHandle();
         }
     }
