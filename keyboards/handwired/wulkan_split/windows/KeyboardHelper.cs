@@ -10,14 +10,15 @@
 // Runs in the background (no window, no tray icon) and shows a short banner after each action.
 // Audio: sets the default output for all three roles (console, multimedia, communications), the
 // same as picking it in the taskbar's sound menu.
-// Night light: Windows has no API for it; this flips the setting Windows stores in the registry
-// (the same one the Settings toggle writes). The format is checked first; on anything unexpected
+// Night light: Windows has no API for it; this writes the registry setting exactly the way Windows 11
+// (26H2) writes it when you toggle Night light in Quick Settings (format captured 2026-12-12). The format is checked first; on anything unexpected
 // it shows an error and changes nothing. The first toggle saves the original value next to the exe
 // (nightlight-backup.bin).
 //
 // Build:  build.cmd  (uses the C# compiler that ships with Windows; output: bin\KeyboardHelper.exe)
 // Test:   bin\KeyboardHelper.exe --list   checks audio device names, monitor brightness and the
 //                                         Night light setting, without changing anything.
+//         bin\KeyboardHelper.exe --nightlight   toggles Night light once (no banner).
 // Stop:   Task Manager -> KeyboardHelper -> End task.
 
 using System;
@@ -47,6 +48,13 @@ static class KeyboardHelper
     {
         if (args.Length > 0 && args[0] == "--list")
             return ListDevices();
+        if (args.Length > 0 && args[0] == "--nightlight")
+        {
+            if (GetStdHandle(-11) == IntPtr.Zero) AttachConsole(-1);
+            bool isError;
+            Console.WriteLine(ToggleNightLightCore(out isError));
+            return isError ? 1 : 0;
+        }
 
         bool firstInstance;
         using (new Mutex(true, "wulkan_split.KeyboardHelper", out firstInstance))
@@ -123,6 +131,15 @@ static class KeyboardHelper
 
     static void ToggleNightLight()
     {
+        bool isError;
+        string message = ToggleNightLightCore(out isError);
+        banner.Flash(message, isError);
+    }
+
+    // Flips Night light; returns the message to show.
+    static string ToggleNightLightCore(out bool isError)
+    {
+        isError = true;
         try
         {
             using (var key = Registry.CurrentUser.OpenSubKey(NightLightKey, true))
@@ -131,54 +148,71 @@ static class KeyboardHelper
                 bool isOn = false;
                 byte[] toggled = data == null ? null : ToggledNightLightData(data, out isOn);
                 if (toggled == null)
-                {
-                    banner.Flash("Night light: unknown settings format\n(nothing changed)", true);
-                    return;
-                }
+                    return "Night light: unknown settings format\n(nothing changed)";
                 string backup = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "nightlight-backup.bin");
                 if (!File.Exists(backup)) File.WriteAllBytes(backup, data);
                 key.SetValue("Data", toggled, RegistryValueKind.Binary);
-                banner.Flash(isOn ? "Night light: off" : "Night light: on", false);
+                isError = false;
+                return isOn ? "Night light: off" : "Night light: on";
             }
         }
         catch (Exception e)
         {
-            banner.Flash("Night light failed:\n" + e.Message, true);
+            return "Night light failed:\n" + e.Message;
         }
     }
 
-    // Layout: 43 42 01 00 | 0A 02 01 00 | 2A 06 <timestamp varint> | 2A 2B 0E <len> | inner | rest
-    // inner:  43 42 01 00 [02 01 when on] ...
-    // Returns the toggled blob with a fresh timestamp, or null if the layout isn't what we expect.
+    // Layout (as written by Windows 11 26H2 itself when toggling Night light in Quick Settings):
+    //   43 42 01 00 | 0A 02 01 00 | 2A 06 <unix seconds varint> | 2A 2B 0E <len> | inner | rest
+    //   inner: 43 42 01 00 [10 00 = on] [D0 0A 02] C6 14 <FILETIME varint of the change> 00
+    // Returns the toggled blob (with fresh timestamps), or null if the layout isn't exactly that.
     static byte[] ToggledNightLightData(byte[] d, out bool isOn)
     {
         isOn = false;
         byte[] header = { 0x43, 0x42, 0x01, 0x00, 0x0A, 0x02, 0x01, 0x00, 0x2A, 0x06 };
         if (d.Length < 24 || !StartsWith(d, 0, header)) return null;
-        int p = header.Length;
-        while (p < d.Length && (d[p] & 0x80) != 0) p++;  // skip timestamp varint
-        p++;
-        if (p + 8 > d.Length || d[p] != 0x2A || d[p + 1] != 0x2B || d[p + 2] != 0x0E) return null;
-        int lenPos = p + 3, innerStart = p + 4, innerLen = d[lenPos];
-        if (innerStart + innerLen > d.Length || !StartsWith(d, innerStart, new byte[] { 0x43, 0x42, 0x01, 0x00 })) return null;
-        isOn = d[innerStart + 4] == 0x02 && d[innerStart + 5] == 0x01;
+        int p = SkipVarint(d, header.Length);
+        if (p < 0 || p + 4 > d.Length || d[p] != 0x2A || d[p + 1] != 0x2B || d[p + 2] != 0x0E) return null;
+        int lenPos = p + 3, innerStart = p + 4, innerLen = d[lenPos], innerEnd = innerStart + innerLen;
+        if (innerEnd > d.Length || !StartsWith(d, innerStart, new byte[] { 0x43, 0x42, 0x01, 0x00 })) return null;
+
+        // Walk the inner fields: optional "10 00" (on), optional "D0 0A 02", then "C6 14 <varint>".
+        int q = innerStart + 4;
+        if (StartsWith(d, q, new byte[] { 0x10, 0x00 })) { isOn = true; q += 2; }
+        if (StartsWith(d, q, new byte[] { 0xD0, 0x0A, 0x02 })) q += 3;
+        if (!StartsWith(d, q, new byte[] { 0xC6, 0x14 })) return null;
+        int afterTime = SkipVarint(d, q + 2);
+        if (afterTime < 0 || afterTime > innerEnd) return null;
 
         var inner = new MemoryStream();
-        inner.Write(d, innerStart, 4);
-        if (!isOn) { inner.WriteByte(0x02); inner.WriteByte(0x01); }
-        int skip = isOn ? 6 : 4;
-        inner.Write(d, innerStart + skip, innerLen - skip);
+        inner.Write(header, 0, 4);                                   // 43 42 01 00
+        if (!isOn) { inner.WriteByte(0x10); inner.WriteByte(0x00); } // turning on
+        inner.WriteByte(0xD0); inner.WriteByte(0x0A); inner.WriteByte(0x02);
+        inner.WriteByte(0xC6); inner.WriteByte(0x14);
+        WriteVarint(inner, (ulong)DateTime.UtcNow.ToFileTimeUtc());
+        inner.Write(d, afterTime, innerEnd - afterTime);              // trailing 00
         if (inner.Length > 0x7F) return null;
 
         var o = new MemoryStream();
         o.Write(header, 0, header.Length);
-        ulong now = (ulong)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds;
-        do { byte b = (byte)(now & 0x7F); now >>= 7; o.WriteByte((byte)(now != 0 ? b | 0x80 : b)); } while (now != 0);
+        WriteVarint(o, (ulong)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds);
         o.WriteByte(0x2A); o.WriteByte(0x2B); o.WriteByte(0x0E);
         o.WriteByte((byte)inner.Length);
         inner.WriteTo(o);
-        o.Write(d, innerStart + innerLen, d.Length - (innerStart + innerLen));
+        o.Write(d, innerEnd, d.Length - innerEnd);                    // trailing 00 00 00 00
         return o.ToArray();
+    }
+
+    // Index just past the varint at 'at', or -1 if it runs off the end.
+    static int SkipVarint(byte[] d, int at)
+    {
+        while (at < d.Length && (d[at] & 0x80) != 0) at++;
+        return at < d.Length ? at + 1 : -1;
+    }
+
+    static void WriteVarint(Stream s, ulong v)
+    {
+        do { byte b = (byte)(v & 0x7F); v >>= 7; s.WriteByte((byte)(v != 0 ? b | 0x80 : b)); } while (v != 0);
     }
 
     static bool StartsWith(byte[] d, int at, byte[] prefix)
