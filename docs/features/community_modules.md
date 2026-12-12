@@ -103,6 +103,8 @@ This file will be automatically added to the build as if it were present in the 
 
 These two files follows standard QMK build system logic, allowing for `Makefile`-style customisation as if it were present in the keyboard or keymap.
 
+If module generates source files during the build, they may be written to `$(COMMUNITY_MODULES_OUTPUT)`. This directory is automatically included on the compiler include path and `VPATH`.
+
 ### `<module>.c`
 
 This file will be automatically added to the build if the filename matches the directory name. For example, the `qmk/hello_world` module contains a `hello_world.c` file, which is automatically added to the build.
