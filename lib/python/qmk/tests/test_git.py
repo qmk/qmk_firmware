@@ -5,7 +5,7 @@ import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import List, Union, override
+from typing import List, Union
 
 import qmk.git
 
@@ -36,7 +36,6 @@ def run_git(dir: Union[Path, None], args: List[Union[str, Path]]):
 class GitTest(unittest.TestCase):
     temp_dir: Union[TemporaryDirectory[str], None] = None
 
-    @override
     def setUp(self) -> None:
         try:
             self.temp_dir = TemporaryDirectory()
@@ -90,7 +89,6 @@ class GitTest(unittest.TestCase):
 
             raise
 
-    @override
     def tearDown(self) -> None:
         if self.temp_dir is not None:
             self.temp_dir.cleanup()
