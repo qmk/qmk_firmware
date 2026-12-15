@@ -4,7 +4,7 @@ const _sfc_main = { name: "reference_info_json.md" };
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_Badge = resolveComponent("Badge");
   return openBlock(), createElementBlock("div", null, [
-    _cache[1116] || (_cache[1116] = createStaticVNode("", 4)),
+    _cache[1120] || (_cache[1120] = createStaticVNode("", 4)),
     createBaseVNode("ul", null, [
       createBaseVNode("li", null, [
         _cache[2] || (_cache[2] = createBaseVNode("code", null, "keyboard_name", -1)),
@@ -157,7 +157,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ], -1))
       ])
     ]),
-    _cache[1117] || (_cache[1117] = createBaseVNode("h2", {
+    _cache[1121] || (_cache[1121] = createBaseVNode("h2", {
       id: "hardware-configuration",
       tabindex: "-1"
     }, [
@@ -257,7 +257,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ], -1))
       ])
     ]),
-    _cache[1118] || (_cache[1118] = createBaseVNode("h2", {
+    _cache[1122] || (_cache[1122] = createBaseVNode("h2", {
       id: "firmware-configuration",
       tabindex: "-1"
     }, [
@@ -577,7 +577,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1119] || (_cache[1119] = createBaseVNode("h2", {
+    _cache[1123] || (_cache[1123] = createBaseVNode("h2", {
       id: "apa102",
       tabindex: "-1"
     }, [
@@ -588,7 +588,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "APA102 {#apa102}"'
       }, "​")
     ], -1)),
-    _cache[1120] || (_cache[1120] = createBaseVNode("p", null, [
+    _cache[1124] || (_cache[1124] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./drivers/apa102" }, "APA102"),
       createTextVNode(" driver.")
@@ -665,7 +665,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1121] || (_cache[1121] = createBaseVNode("h2", {
+    _cache[1125] || (_cache[1125] = createBaseVNode("h2", {
       id: "audio",
       tabindex: "-1"
     }, [
@@ -676,7 +676,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Audio {#audio}"'
       }, "​")
     ], -1)),
-    _cache[1122] || (_cache[1122] = createBaseVNode("p", null, [
+    _cache[1126] || (_cache[1126] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/audio" }, "Audio"),
       createTextVNode(" feature.")
@@ -846,7 +846,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1123] || (_cache[1123] = createBaseVNode("h2", {
+    _cache[1127] || (_cache[1127] = createBaseVNode("h2", {
       id: "backlight",
       tabindex: "-1"
     }, [
@@ -857,7 +857,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Backlight {#backlight}"'
       }, "​")
     ], -1)),
-    _cache[1124] || (_cache[1124] = createBaseVNode("p", null, [
+    _cache[1128] || (_cache[1128] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/backlight" }, "Backlight"),
       createTextVNode(" feature.")
@@ -1088,7 +1088,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1125] || (_cache[1125] = createBaseVNode("h2", {
+    _cache[1129] || (_cache[1129] = createBaseVNode("h2", {
       id: "battery",
       tabindex: "-1"
     }, [
@@ -1099,7 +1099,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Battery"'
       }, "​")
     ], -1)),
-    _cache[1126] || (_cache[1126] = createBaseVNode("p", null, [
+    _cache[1130] || (_cache[1130] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/battery" }, "Battery"),
       createTextVNode(" feature.")
@@ -1250,7 +1250,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1127] || (_cache[1127] = createBaseVNode("h2", {
+    _cache[1131] || (_cache[1131] = createBaseVNode("h2", {
       id: "bluetooth",
       tabindex: "-1"
     }, [
@@ -1261,7 +1261,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Wireless/Bluetooth {#bluetooth}"'
       }, "​")
     ], -1)),
-    _cache[1128] || (_cache[1128] = createBaseVNode("p", null, [
+    _cache[1132] || (_cache[1132] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/wireless" }, "Wireless"),
       createTextVNode(" feature.")
@@ -1294,7 +1294,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1129] || (_cache[1129] = createBaseVNode("h2", {
+    _cache[1133] || (_cache[1133] = createBaseVNode("h2", {
       id: "bootmagic",
       tabindex: "-1"
     }, [
@@ -1305,7 +1305,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Bootmagic {#bootmagic}"'
       }, "​")
     ], -1)),
-    _cache[1130] || (_cache[1130] = createBaseVNode("p", null, [
+    _cache[1134] || (_cache[1134] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/bootmagic" }, "Bootmagic"),
       createTextVNode(" feature.")
@@ -1351,7 +1351,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1131] || (_cache[1131] = createBaseVNode("h2", {
+    _cache[1135] || (_cache[1135] = createBaseVNode("h2", {
       id: "caps-word",
       tabindex: "-1"
     }, [
@@ -1362,7 +1362,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Caps Word {#caps-word}"'
       }, "​")
     ], -1)),
-    _cache[1132] || (_cache[1132] = createBaseVNode("p", null, [
+    _cache[1136] || (_cache[1136] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/caps_word" }, "Caps Word"),
       createTextVNode(" feature.")
@@ -1460,7 +1460,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1133] || (_cache[1133] = createBaseVNode("h2", {
+    _cache[1137] || (_cache[1137] = createBaseVNode("h2", {
       id: "combo",
       tabindex: "-1"
     }, [
@@ -1471,7 +1471,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Combo {#combo}"'
       }, "​")
     ], -1)),
-    _cache[1134] || (_cache[1134] = createBaseVNode("p", null, [
+    _cache[1138] || (_cache[1138] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/combo" }, "Combo"),
       createTextVNode(" feature.")
@@ -1501,7 +1501,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1135] || (_cache[1135] = createBaseVNode("h2", {
+    _cache[1139] || (_cache[1139] = createBaseVNode("h2", {
       id: "dip-switch",
       tabindex: "-1"
     }, [
@@ -1512,7 +1512,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "DIP Switches {#dip-switch}"'
       }, "​")
     ], -1)),
-    _cache[1136] || (_cache[1136] = createBaseVNode("p", null, [
+    _cache[1140] || (_cache[1140] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/dip_switch" }, "DIP Switches"),
       createTextVNode(" feature.")
@@ -1571,7 +1571,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1137] || (_cache[1137] = createBaseVNode("h2", {
+    _cache[1141] || (_cache[1141] = createBaseVNode("h2", {
       id: "eeprom",
       tabindex: "-1"
     }, [
@@ -1582,7 +1582,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "EEPROM {#eeprom}"'
       }, "​")
     ], -1)),
-    _cache[1138] || (_cache[1138] = createBaseVNode("p", null, [
+    _cache[1142] || (_cache[1142] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./drivers/eeprom" }, "EEPROM"),
       createTextVNode(" driver.")
@@ -1661,7 +1661,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1139] || (_cache[1139] = createBaseVNode("h2", {
+    _cache[1143] || (_cache[1143] = createBaseVNode("h2", {
       id: "encoder",
       tabindex: "-1"
     }, [
@@ -1672,7 +1672,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Encoder {#encoder}"'
       }, "​")
     ], -1)),
-    _cache[1140] || (_cache[1140] = createBaseVNode("p", null, [
+    _cache[1144] || (_cache[1144] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/encoders" }, "Encoder"),
       createTextVNode(" feature.")
@@ -1766,7 +1766,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1141] || (_cache[1141] = createBaseVNode("h2", {
+    _cache[1145] || (_cache[1145] = createBaseVNode("h2", {
       id: "host",
       tabindex: "-1"
     }, [
@@ -1806,7 +1806,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1142] || (_cache[1142] = createBaseVNode("h2", {
+    _cache[1146] || (_cache[1146] = createBaseVNode("h2", {
       id: "indicators",
       tabindex: "-1"
     }, [
@@ -1817,7 +1817,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Indicators {#indicators}"'
       }, "​")
     ], -1)),
-    _cache[1143] || (_cache[1143] = createBaseVNode("p", null, [
+    _cache[1147] || (_cache[1147] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/led_indicators" }, "LED Indicators"),
       createTextVNode(" feature.")
@@ -1912,7 +1912,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1144] || (_cache[1144] = createBaseVNode("h2", {
+    _cache[1148] || (_cache[1148] = createBaseVNode("h2", {
       id: "keycodes",
       tabindex: "-1"
     }, [
@@ -1923,7 +1923,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "(Custom) Keycodes {#keycodes}"'
       }, "​")
     ], -1)),
-    _cache[1145] || (_cache[1145] = createBaseVNode("p", null, [
+    _cache[1149] || (_cache[1149] = createBaseVNode("p", null, [
       createTextVNode("Defines "),
       createBaseVNode("a", { href: "./custom_quantum_functions#definining-a-new-keycode" }, "custom keycodes"),
       createTextVNode(" for use within keymaps.")
@@ -2001,7 +2001,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1146] || (_cache[1146] = createStaticVNode("", 5)),
+    _cache[1150] || (_cache[1150] = createStaticVNode("", 5)),
     createBaseVNode("ul", null, [
       createBaseVNode("li", null, [
         _cache[404] || (_cache[404] = createBaseVNode("code", null, "community_layouts", -1)),
@@ -2273,7 +2273,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1147] || (_cache[1147] = createBaseVNode("h2", {
+    _cache[1151] || (_cache[1151] = createBaseVNode("h2", {
       id: "leader-key",
       tabindex: "-1"
     }, [
@@ -2284,7 +2284,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Leader Key {#leader-key}"'
       }, "​")
     ], -1)),
-    _cache[1148] || (_cache[1148] = createBaseVNode("p", null, [
+    _cache[1152] || (_cache[1152] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/leader_key" }, "Leader Key"),
       createTextVNode(" feature.")
@@ -2352,7 +2352,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1149] || (_cache[1149] = createBaseVNode("h2", {
+    _cache[1153] || (_cache[1153] = createBaseVNode("h2", {
       id: "led-matrix",
       tabindex: "-1"
     }, [
@@ -2363,7 +2363,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "LED Matrix {#led-matrix}"'
       }, "​")
     ], -1)),
-    _cache[1150] || (_cache[1150] = createBaseVNode("p", null, [
+    _cache[1154] || (_cache[1154] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/led_matrix" }, "LED Matrix"),
       createTextVNode(" feature.")
@@ -2790,7 +2790,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1151] || (_cache[1151] = createBaseVNode("h2", {
+    _cache[1155] || (_cache[1155] = createBaseVNode("h2", {
       id: "matrix",
       tabindex: "-1"
     }, [
@@ -2996,7 +2996,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1152] || (_cache[1152] = createBaseVNode("h2", {
+    _cache[1156] || (_cache[1156] = createBaseVNode("h2", {
       id: "mouse-keys",
       tabindex: "-1"
     }, [
@@ -3007,7 +3007,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Mouse Keys {#mouse-keys}"'
       }, "​")
     ], -1)),
-    _cache[1153] || (_cache[1153] = createBaseVNode("p", null, [
+    _cache[1157] || (_cache[1157] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/mouse_keys" }, "Mouse Keys"),
       createTextVNode(" feature.")
@@ -3086,7 +3086,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1154] || (_cache[1154] = createBaseVNode("h2", {
+    _cache[1158] || (_cache[1158] = createBaseVNode("h2", {
       id: "one-shot",
       tabindex: "-1"
     }, [
@@ -3097,7 +3097,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "One Shot {#one-shot}"'
       }, "​")
     ], -1)),
-    _cache[1155] || (_cache[1155] = createBaseVNode("p", null, [
+    _cache[1159] || (_cache[1159] = createBaseVNode("p", null, [
       createTextVNode("Configures "),
       createBaseVNode("a", { href: "./one_shot_keys" }, "One Shot keys"),
       createTextVNode(".")
@@ -3135,7 +3135,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1156] || (_cache[1156] = createBaseVNode("h2", {
+    _cache[1160] || (_cache[1160] = createBaseVNode("h2", {
       id: "ps2",
       tabindex: "-1"
     }, [
@@ -3146,7 +3146,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "PS/2 {#ps2}"'
       }, "​")
     ], -1)),
-    _cache[1157] || (_cache[1157] = createBaseVNode("p", null, [
+    _cache[1161] || (_cache[1161] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/ps2_mouse" }, "PS/2"),
       createTextVNode(" feature.")
@@ -3253,7 +3253,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1158] || (_cache[1158] = createBaseVNode("h2", {
+    _cache[1162] || (_cache[1162] = createBaseVNode("h2", {
       id: "qmk-lufa-bootloader",
       tabindex: "-1"
     }, [
@@ -3345,7 +3345,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1159] || (_cache[1159] = createBaseVNode("h2", {
+    _cache[1163] || (_cache[1163] = createBaseVNode("h2", {
       id: "rgblight",
       tabindex: "-1"
     }, [
@@ -3356,7 +3356,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "RGBLight {#rgblight}"'
       }, "​")
     ], -1)),
-    _cache[1160] || (_cache[1160] = createBaseVNode("p", null, [
+    _cache[1164] || (_cache[1164] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/rgblight" }, "RGB Lighting"),
       createTextVNode(" feature.")
@@ -3730,7 +3730,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1161] || (_cache[1161] = createBaseVNode("h2", {
+    _cache[1165] || (_cache[1165] = createBaseVNode("h2", {
       id: "rgb-matrix",
       tabindex: "-1"
     }, [
@@ -3741,7 +3741,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "RGB Matrix {#rgb-matrix}"'
       }, "​")
     ], -1)),
-    _cache[1162] || (_cache[1162] = createBaseVNode("p", null, [
+    _cache[1166] || (_cache[1166] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/rgb_matrix" }, "RGB Matrix"),
       createTextVNode(" feature.")
@@ -4236,7 +4236,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1163] || (_cache[1163] = createBaseVNode("h2", {
+    _cache[1167] || (_cache[1167] = createBaseVNode("h2", {
       id: "secure",
       tabindex: "-1"
     }, [
@@ -4247,7 +4247,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Secure {#secure}"'
       }, "​")
     ], -1)),
-    _cache[1164] || (_cache[1164] = createBaseVNode("p", null, [
+    _cache[1168] || (_cache[1168] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/secure" }, "Secure"),
       createTextVNode(" feature.")
@@ -4337,7 +4337,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1165] || (_cache[1165] = createBaseVNode("h2", {
+    _cache[1169] || (_cache[1169] = createBaseVNode("h2", {
       id: "split-keyboard",
       tabindex: "-1"
     }, [
@@ -4348,7 +4348,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Split Keyboard {#split-keyboard}"'
       }, "​")
     ], -1)),
-    _cache[1166] || (_cache[1166] = createBaseVNode("p", null, [
+    _cache[1170] || (_cache[1170] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/split_keyboard" }, "Split Keyboard"),
       createTextVNode(" feature.")
@@ -4803,7 +4803,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1167] || (_cache[1167] = createBaseVNode("h2", {
+    _cache[1171] || (_cache[1171] = createBaseVNode("h2", {
       id: "stenography",
       tabindex: "-1"
     }, [
@@ -4814,7 +4814,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "Stenography {#stenography}"'
       }, "​")
     ], -1)),
-    _cache[1168] || (_cache[1168] = createBaseVNode("p", null, [
+    _cache[1172] || (_cache[1172] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./features/stenography" }, "Stenography"),
       createTextVNode(" feature.")
@@ -4915,7 +4915,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1169] || (_cache[1169] = createBaseVNode("h2", {
+    _cache[1173] || (_cache[1173] = createBaseVNode("h2", {
       id: "usb",
       tabindex: "-1"
     }, [
@@ -5138,7 +5138,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    _cache[1170] || (_cache[1170] = createBaseVNode("h2", {
+    _cache[1174] || (_cache[1174] = createBaseVNode("h2", {
       id: "ws2812",
       tabindex: "-1"
     }, [
@@ -5149,14 +5149,14 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         "aria-label": 'Permalink to "WS2812 {#ws2812}"'
       }, "​")
     ], -1)),
-    _cache[1171] || (_cache[1171] = createBaseVNode("p", null, [
+    _cache[1175] || (_cache[1175] = createBaseVNode("p", null, [
       createTextVNode("Configures the "),
       createBaseVNode("a", { href: "./drivers/ws2812" }, "WS2812"),
       createTextVNode(" driver.")
     ], -1)),
     createBaseVNode("ul", null, [
       createBaseVNode("li", null, [
-        _cache[1115] || (_cache[1115] = createBaseVNode("code", null, "ws2812", -1)),
+        _cache[1119] || (_cache[1119] = createBaseVNode("code", null, "ws2812", -1)),
         createBaseVNode("ul", null, [
           createBaseVNode("li", null, [
             _cache[1094] || (_cache[1094] = createBaseVNode("code", null, "driver", -1)),
@@ -5170,22 +5170,43 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
             _cache[1096] || (_cache[1096] = createStaticVNode("", 1))
           ]),
           createBaseVNode("li", null, [
-            _cache[1099] || (_cache[1099] = createBaseVNode("code", null, "pin", -1)),
-            _cache[1100] || (_cache[1100] = createTextVNode()),
+            _cache[1098] || (_cache[1098] = createBaseVNode("code", null, "external_pullup", -1)),
+            _cache[1099] || (_cache[1099] = createTextVNode()),
             createVNode(_component_Badge, { type: "info" }, {
               default: withCtx(() => [..._cache[1097] || (_cache[1097] = [
+                createTextVNode("Boolean", -1)
+              ])]),
+              _: 1
+            }),
+            _cache[1100] || (_cache[1100] = createBaseVNode("ul", null, [
+              createBaseVNode("li", null, [
+                createTextVNode("Use the "),
+                createBaseVNode("code", null, "DI"),
+                createTextVNode(" pin in open drain configurations.")
+              ]),
+              createBaseVNode("li", null, [
+                createTextVNode("Default: "),
+                createBaseVNode("code", null, "false")
+              ])
+            ], -1))
+          ]),
+          createBaseVNode("li", null, [
+            _cache[1103] || (_cache[1103] = createBaseVNode("code", null, "pin", -1)),
+            _cache[1104] || (_cache[1104] = createTextVNode()),
+            createVNode(_component_Badge, { type: "info" }, {
+              default: withCtx(() => [..._cache[1101] || (_cache[1101] = [
                 createTextVNode("Pin", -1)
               ])]),
               _: 1
             }),
-            _cache[1101] || (_cache[1101] = createTextVNode()),
+            _cache[1105] || (_cache[1105] = createTextVNode()),
             createVNode(_component_Badge, null, {
-              default: withCtx(() => [..._cache[1098] || (_cache[1098] = [
+              default: withCtx(() => [..._cache[1102] || (_cache[1102] = [
                 createTextVNode("Required", -1)
               ])]),
               _: 1
             }),
-            _cache[1102] || (_cache[1102] = createBaseVNode("ul", null, [
+            _cache[1106] || (_cache[1106] = createBaseVNode("ul", null, [
               createBaseVNode("li", null, [
                 createTextVNode("The GPIO pin connected to "),
                 createBaseVNode("code", null, "DI"),
@@ -5202,15 +5223,15 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
             ], -1))
           ]),
           createBaseVNode("li", null, [
-            _cache[1104] || (_cache[1104] = createBaseVNode("code", null, "i2c_address", -1)),
-            _cache[1105] || (_cache[1105] = createTextVNode()),
+            _cache[1108] || (_cache[1108] = createBaseVNode("code", null, "i2c_address", -1)),
+            _cache[1109] || (_cache[1109] = createTextVNode()),
             createVNode(_component_Badge, { type: "info" }, {
-              default: withCtx(() => [..._cache[1103] || (_cache[1103] = [
+              default: withCtx(() => [..._cache[1107] || (_cache[1107] = [
                 createTextVNode("String", -1)
               ])]),
               _: 1
             }),
-            _cache[1106] || (_cache[1106] = createBaseVNode("ul", null, [
+            _cache[1110] || (_cache[1110] = createBaseVNode("ul", null, [
               createBaseVNode("li", null, [
                 createTextVNode("The I²C address of the WS2812 controller ("),
                 createBaseVNode("code", null, "i2c"),
@@ -5223,15 +5244,15 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
             ], -1))
           ]),
           createBaseVNode("li", null, [
-            _cache[1108] || (_cache[1108] = createBaseVNode("code", null, "i2c_timeout", -1)),
-            _cache[1109] || (_cache[1109] = createTextVNode()),
+            _cache[1112] || (_cache[1112] = createBaseVNode("code", null, "i2c_timeout", -1)),
+            _cache[1113] || (_cache[1113] = createTextVNode()),
             createVNode(_component_Badge, { type: "info" }, {
-              default: withCtx(() => [..._cache[1107] || (_cache[1107] = [
+              default: withCtx(() => [..._cache[1111] || (_cache[1111] = [
                 createTextVNode("Number", -1)
               ])]),
               _: 1
             }),
-            _cache[1110] || (_cache[1110] = createBaseVNode("ul", null, [
+            _cache[1114] || (_cache[1114] = createBaseVNode("ul", null, [
               createBaseVNode("li", null, [
                 createTextVNode("The I²C timeout in milliseconds ("),
                 createBaseVNode("code", null, "i2c"),
@@ -5245,15 +5266,15 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
             ], -1))
           ]),
           createBaseVNode("li", null, [
-            _cache[1112] || (_cache[1112] = createBaseVNode("code", null, "rgbw", -1)),
-            _cache[1113] || (_cache[1113] = createTextVNode()),
+            _cache[1116] || (_cache[1116] = createBaseVNode("code", null, "rgbw", -1)),
+            _cache[1117] || (_cache[1117] = createTextVNode()),
             createVNode(_component_Badge, { type: "info" }, {
-              default: withCtx(() => [..._cache[1111] || (_cache[1111] = [
+              default: withCtx(() => [..._cache[1115] || (_cache[1115] = [
                 createTextVNode("Boolean", -1)
               ])]),
               _: 1
             }),
-            _cache[1114] || (_cache[1114] = createBaseVNode("ul", null, [
+            _cache[1118] || (_cache[1118] = createBaseVNode("ul", null, [
               createBaseVNode("li", null, "Enable RGBW LEDs."),
               createBaseVNode("li", null, [
                 createTextVNode("Default: "),
