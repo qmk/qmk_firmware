@@ -2,15 +2,14 @@
 
 ChibiOS and ChibiOS-Contrib need to be updated in tandem -- the latter has a branch tied to the ChibiOS version in use and should not be mixed with different versions.
 
-## Getting ChibiOS
+## Getting ChibiOS and ChibiOS-Contrib
 
-The `mirror/master` and `mirror/stable-21.11.x` branches of [qmk/ChibiOS](https://github.com/qmk/ChibiOS) track `master` and `stable-21.11.x` of [chibios-upstream/chibios](https://github.com/chibios-upstream/chibios).
+* The `mirror/master` and `mirror/stable-21.11.x` branches of [qmk/ChibiOS](https://github.com/qmk/ChibiOS) track `master` and `stable-21.11.x` of [chibios-upstream/chibios](https://github.com/chibios-upstream/chibios).
+* The `mirror/chibios-21.11.x` branch of [qmk/ChibiOS-Contrib](https://github.com/qmk/ChibiOS-Contrib) tracks `chibios-21.11.x` of [ChibiOS/ChibiOS-Contrib](https://github.com/ChibiOS/ChibiOS-Contrib).
 
-## Getting ChibiOS-Contrib
-
-The `mirror/chibios-21.11.x` branch of [qmk/ChibiOS-Contrib](https://github.com/qmk/ChibiOS-Contrib) tracks `chibios-21.11.x` of [ChibiOS/ChibiOS-Contrib](https://github.com/ChibiOS/ChibiOS-Contrib).
-
+::: info
 Both mirrors are kept in sync automatically. If either is behind upstream, ask a QMK maintainer to execute the "QMK ChibiOS Maintenance workflow".
+:::
 
 ## Updating submodules
 
