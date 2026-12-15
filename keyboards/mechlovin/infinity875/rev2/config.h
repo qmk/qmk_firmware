@@ -1,5 +1,5 @@
 /*
-Copyright 2022 Stefan Sundin "4pplet" <mail@4pplet.com>
+Copyright 2024 Mechlovin'
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -14,6 +14,8 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+
 #pragma once
 
-#define WS2812_EXTERNAL_PULLUP
+#define WS2812_SPI_DRIVER SPID2 // default: SPID1
+#define WS2812_SPI_USE_CIRCULAR_BUFFER
