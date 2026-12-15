@@ -165,10 +165,8 @@ void add_key_to_report(uint8_t key) {
  */
 void del_key_from_report(uint8_t key) {
 #ifdef NKRO_ENABLE
-    if (host_can_send_nkro() && keymap_config.nkro) {
-        del_key_bit(nkro_report, key);
-        return;
-    }
+    // The active report format can change between a key's press and release.
+    del_key_bit(nkro_report, key);
 #endif
     del_key_byte(keyboard_report, key);
 }
@@ -180,10 +178,7 @@ void del_key_from_report(uint8_t key) {
 void clear_keys_from_report(void) {
     // not clear mods
 #ifdef NKRO_ENABLE
-    if (host_can_send_nkro() && keymap_config.nkro) {
-        memset(nkro_report->bits, 0, sizeof(nkro_report->bits));
-        return;
-    }
+    memset(nkro_report->bits, 0, sizeof(nkro_report->bits));
 #endif
     memset(keyboard_report->keys, 0, sizeof(keyboard_report->keys));
 }
