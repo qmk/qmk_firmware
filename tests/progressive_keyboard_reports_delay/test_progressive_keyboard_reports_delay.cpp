@@ -24,14 +24,11 @@ using testing::AnyNumber;
 using testing::InSequence;
 using testing::InvokeWithoutArgs;
 
-// Delay counterpart of tests/progressive_keyboard_reports. The test platform's
-// wait_ms() advances the emulated timer deterministically, so the delay between
-// sub-reports is observable as an exact timestamp difference at the driver mock.
+// The test platform's wait_ms() advances the emulated timer, so the delay between reports shows
+// up as an exact timestamp difference at the driver mock.
 
 class ProgressiveKeyboardReportsDelay : public TestFixture {};
 
-// A split press must still emit modifier-then-key, with PROGRESSIVE_REPORT_DELAY
-// milliseconds elapsing between the sub-report and the final report.
 TEST_F(ProgressiveKeyboardReportsDelay, DelayIsInsertedBetweenSubReports) {
     TestDriver driver;
     InSequence s;
@@ -49,8 +46,6 @@ TEST_F(ProgressiveKeyboardReportsDelay, DelayIsInsertedBetweenSubReports) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// A split release must likewise separate the key-release sub-report from the
-// modifier release by PROGRESSIVE_REPORT_DELAY milliseconds.
 TEST_F(ProgressiveKeyboardReportsDelay, DelayIsInsertedBetweenReleaseSubReports) {
     TestDriver driver;
 
@@ -73,14 +68,11 @@ TEST_F(ProgressiveKeyboardReportsDelay, DelayIsInsertedBetweenReleaseSubReports)
     send_keyboard_report();
 
     EXPECT_EQ(second_time - first_time, PROGRESSIVE_REPORT_DELAY);
-    /* The mods sub-report is the last report of this change; nothing follows it, so no trailing
-       delay may stall the caller after it is sent. */
+    /* Nothing follows the last report, so no delay may run after it. */
     EXPECT_EQ(timer_read32(), second_time);
     VERIFY_AND_CLEAR(driver);
 }
 
-// A mods-only change goes out as a single report with no sub-report before or
-// after it, so the whole send must complete without any delay stalling the caller.
 TEST_F(ProgressiveKeyboardReportsDelay, ModsOnlyChangeInsertsNoDelay) {
     TestDriver driver;
 
@@ -94,8 +86,6 @@ TEST_F(ProgressiveKeyboardReportsDelay, ModsOnlyChangeInsertsNoDelay) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// An unsplit change — a plain key press with no modifier change — must not
-// insert any delay before its single report.
 TEST_F(ProgressiveKeyboardReportsDelay, UnsplitReportInsertsNoDelay) {
     TestDriver driver;
 

@@ -22,17 +22,12 @@ using testing::_;
 using testing::AnyNumber;
 using testing::InSequence;
 
-// These tests drive the QMK core report builders directly (add_mods/add_key/... then a single
-// send_keyboard_report()) so that a modifier and a key change land in one report transition,
-// which is what exercises the progressive reporting. The calls are qualified with `::` because the
-// test body is a TestFixture member, and TestFixture::add_key(KeymapKey) would otherwise shadow
-// the global core function ::add_key(uint8_t). The mod helpers have no such collision, but are
-// qualified too for symmetry and to make clear these are core functions, not fixture helpers.
+// These tests call the core report builders directly, so that a modifier change and a key change
+// land in the same send_keyboard_report(). The calls are qualified with `::` because
+// TestFixture::add_key(KeymapKey) shadows the core ::add_key(uint8_t) inside a test body.
 
 class ProgressiveKeyboardReports : public TestFixture {};
 
-// On press, a single logical change that adds both a modifier and a key must be
-// split so the modifier reaches the host first, guaranteeing the key is shifted.
 TEST_F(ProgressiveKeyboardReports, ModifierIsReportedBeforeKeyOnPress) {
     TestDriver driver;
     InSequence s;
@@ -47,8 +42,6 @@ TEST_F(ProgressiveKeyboardReports, ModifierIsReportedBeforeKeyOnPress) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// On release, the same change in reverse must clear the key while the modifier
-// is still held, then clear the modifier, so the key never registers unshifted.
 TEST_F(ProgressiveKeyboardReports, KeyIsReleasedBeforeModifierOnRelease) {
     TestDriver driver;
 
@@ -71,7 +64,6 @@ TEST_F(ProgressiveKeyboardReports, KeyIsReleasedBeforeModifierOnRelease) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// With no modifier change, a plain key press still collapses to a single report.
 TEST_F(ProgressiveKeyboardReports, PlainKeyPressSendsSingleReport) {
     TestDriver driver;
 
@@ -83,9 +75,6 @@ TEST_F(ProgressiveKeyboardReports, PlainKeyPressSendsSingleReport) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// A key that swaps for another within a single scan, with the modifiers unchanged,
-// is not split into a release sub-report: splitting only happens when the modifier
-// byte changes, so the swap arrives as one report.
 TEST_F(ProgressiveKeyboardReports, KeySwapSendsSingleReport) {
     TestDriver driver;
 
@@ -104,8 +93,6 @@ TEST_F(ProgressiveKeyboardReports, KeySwapSendsSingleReport) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// A change that only alters the modifier byte collapses to a single report: the
-// mods sub-report already is the final state, so nothing further is sent.
 TEST_F(ProgressiveKeyboardReports, ModsOnlyChangeSendsSingleReport) {
     TestDriver driver;
 
@@ -117,9 +104,8 @@ TEST_F(ProgressiveKeyboardReports, ModsOnlyChangeSendsSingleReport) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// When a slot is reused within a single scan (release A, press B) while the mods
-// also change, the old key must be released before the new mods are applied: the
-// host must never see the stale key together with the new modifier byte.
+// B takes over A's slot in the same report as the mods change. The host must never see A with
+// the new mods.
 TEST_F(ProgressiveKeyboardReports, ReusedSlotKeyIsReleasedBeforeModsApply) {
     TestDriver driver;
 

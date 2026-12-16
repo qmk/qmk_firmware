@@ -25,17 +25,11 @@ using testing::InSequence;
 using testing::InvokeWithoutArgs;
 using testing::SaveArg;
 
-// NKRO counterpart of tests/progressive_keyboard_reports: NKRO_DEFAULT_ON routes
-// send_keyboard_report() through send_nkro_report(), exercising the bitmap
-// intersection logic (last_report.bits[i] &= nkro_report->bits[i]) instead of the
-// positional 6KRO key slots. PROGRESSIVE_REPORT_DELAY is also defined here so the
-// delay insertion is covered on the NKRO path. See that suite for why the core
-// calls are `::`-qualified.
+// NKRO_DEFAULT_ON routes send_keyboard_report() through send_nkro_report(). See
+// tests/progressive_keyboard_reports for why the core calls are `::`-qualified.
 
 class ProgressiveKeyboardReportsNkro : public TestFixture {};
 
-// On press, a single logical change that adds both a modifier and a key must be
-// split so the modifier reaches the host first, guaranteeing the key is shifted.
 TEST_F(ProgressiveKeyboardReportsNkro, ModifierIsReportedBeforeKeyOnPress) {
     TestDriver driver;
     InSequence s;
@@ -50,8 +44,6 @@ TEST_F(ProgressiveKeyboardReportsNkro, ModifierIsReportedBeforeKeyOnPress) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// On release, the same change in reverse must clear the key while the modifier
-// is still held, then clear the modifier, so the key never registers unshifted.
 TEST_F(ProgressiveKeyboardReportsNkro, KeyIsReleasedBeforeModifierOnRelease) {
     TestDriver driver;
 
@@ -74,7 +66,6 @@ TEST_F(ProgressiveKeyboardReportsNkro, KeyIsReleasedBeforeModifierOnRelease) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// With no modifier change, a plain key press still collapses to a single report.
 TEST_F(ProgressiveKeyboardReportsNkro, PlainKeyPressSendsSingleReport) {
     TestDriver driver;
 
@@ -86,8 +77,6 @@ TEST_F(ProgressiveKeyboardReportsNkro, PlainKeyPressSendsSingleReport) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// A change that only alters the modifier byte collapses to a single report: the
-// mods sub-report already is the final state, so nothing further is sent.
 TEST_F(ProgressiveKeyboardReportsNkro, ModsOnlyChangeSendsSingleReport) {
     TestDriver driver;
 
@@ -99,9 +88,6 @@ TEST_F(ProgressiveKeyboardReportsNkro, ModsOnlyChangeSendsSingleReport) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// When a key swaps for another in the same scan as a mods change, the old key must
-// be released before the new mods are applied: the host must never see the stale
-// key together with the new modifier byte.
 TEST_F(ProgressiveKeyboardReportsNkro, SwappedKeyIsReleasedBeforeModsApply) {
     TestDriver driver;
 
@@ -125,8 +111,6 @@ TEST_F(ProgressiveKeyboardReportsNkro, SwappedKeyIsReleasedBeforeModsApply) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// A key that swaps for another within a single scan, with the modifiers unchanged,
-// must not be split into a release sub-report — matching 6KRO's behaviour.
 TEST_F(ProgressiveKeyboardReportsNkro, KeySwapSendsSingleReport) {
     TestDriver driver;
 
@@ -145,9 +129,7 @@ TEST_F(ProgressiveKeyboardReportsNkro, KeySwapSendsSingleReport) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// Sub-reports are sent from a copy of the internal comparison cache; the host layer
-// must still stamp every transmitted report with the NKRO report ID. The NkroReport
-// matcher deliberately ignores report_id, so this is asserted explicitly here.
+// The NkroReport matcher ignores report_id, so it is checked explicitly here.
 TEST_F(ProgressiveKeyboardReportsNkro, SubReportsCarryNkroReportId) {
     TestDriver driver;
     InSequence s;
@@ -166,8 +148,6 @@ TEST_F(ProgressiveKeyboardReportsNkro, SubReportsCarryNkroReportId) {
     VERIFY_AND_CLEAR(driver);
 }
 
-// A split press must still emit modifier-then-key, with PROGRESSIVE_REPORT_DELAY
-// milliseconds elapsing between the sub-report and the final report.
 TEST_F(ProgressiveKeyboardReportsNkro, DelayIsInsertedBetweenSubReports) {
     TestDriver driver;
     InSequence s;

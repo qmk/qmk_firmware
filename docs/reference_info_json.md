@@ -309,9 +309,9 @@ Configures the [Encoder](features/encoders) feature.
             * Default: `false`
     * `progressive_reports`
         * `delay` <Badge type="info">Number</Badge>
-            * The delay in milliseconds between a sub-report and the report that follows it. Requires `enabled`. If not set, no delay is added.
+            * The delay in milliseconds between the reports in that sequence. Requires `enabled`. If not set, no delay is added.
         * `enabled` <Badge type="info">Boolean</Badge>
-            * Split keyboard report changes that alter the modifier byte into ordered sub-reports.
+            * Send a keyboard report change that alters the modifiers as an ordered sequence of reports.
             * Default: `false`
 
 ## Indicators {#indicators}

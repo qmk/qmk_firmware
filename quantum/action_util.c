@@ -322,15 +322,12 @@ void send_6kro_report(void) {
     last_report.report_id = keyboard_report->report_id;
 #        endif // KEYBOARD_SHARED_EP
 
-    /* When the mods change, stage the transition so the host applies each modifier state to the
-       correct keys: release the keys that are no longer held, apply the new mods against the
-       surviving keys, then send the full report below. A change that leaves the mods untouched
-       goes out as a single report. */
+    /* When the mods change, release the keys that are no longer held, then apply the new mods to
+       the keys still held, so the host never pairs a key with the wrong mods. The full report
+       follows below. */
     if (keyboard_report->mods != last_report.mods) {
-        /* Release any keys that are no longer held before applying the new mods. A held key never
-           moves slots (see add_key_byte()), so a slot whose keycode changed also means the
-           previous occupant was released and the slot reused; it is cleared here too, so the old
-           key is never seen with the new mods. */
+        /* A held key never moves slots (see add_key_byte()), so a slot whose keycode changed held
+           a key that has since been released. */
         bool changed = false;
         for (uint8_t i = 0; i < KEYBOARD_REPORT_KEYS; ++i) {
             if (last_report.keys[i] != 0 && last_report.keys[i] != keyboard_report->keys[i]) {
@@ -347,8 +344,7 @@ void send_6kro_report(void) {
             progressive_report_delay();
         }
 
-        /* Send the new mods alongside the keys that are still held. Only delay afterwards if the
-           final report below still has changes to send. */
+        /* Delay only if the full report still has to follow. */
         last_report.mods             = keyboard_report->mods;
         report_keyboard_t sub_report = last_report;
         host_keyboard_send(&sub_report);
@@ -377,7 +373,7 @@ void send_nkro_report(void) {
 
     /* Stage the transition exactly as in send_6kro_report() above. */
     if (nkro_report->mods != last_report.mods) {
-        /* Release any keys that are no longer held before applying the new mods. */
+        /* Clear the keys that are no longer held. */
         bool changed = false;
         for (uint8_t i = 0; i < NKRO_REPORT_BITS; ++i) {
             uint8_t orig = last_report.bits[i];
@@ -394,8 +390,7 @@ void send_nkro_report(void) {
             progressive_report_delay();
         }
 
-        /* Send the new mods alongside the keys that are still held. Only delay afterwards if the
-           final report below still has changes to send. */
+        /* Delay only if the full report still has to follow. */
         last_report.mods         = nkro_report->mods;
         report_nkro_t sub_report = last_report;
         host_nkro_send(&sub_report);
