@@ -322,6 +322,39 @@ static void send_keyboard_nkro_report(void) {
     memcpy(report.keys, keyboard_report->keys, sizeof(report.keys));
     memcpy(report.bits, nkro_report->bits, sizeof(report.bits));
 
+#    ifdef PROGRESSIVE_KEYBOARD_REPORTS
+    /* Stage the transition as send_6kro_report() and send_nkro_report() do below, in both views
+       at once. */
+    if (report.mods != last_report.mods) {
+        /* Clear the keys that are no longer held. */
+        bool changed = false;
+        for (uint8_t i = 0; i < KEYBOARD_REPORT_KEYS; ++i) {
+            if (last_report.keys[i] != 0 && last_report.keys[i] != report.keys[i]) {
+                last_report.keys[i] = 0;
+                changed             = true;
+            }
+        }
+        for (uint8_t i = 0; i < NKRO_REPORT_BITS; ++i) {
+            uint8_t orig = last_report.bits[i];
+            last_report.bits[i] &= report.bits[i];
+            if (last_report.bits[i] != orig) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            host_keyboard_nkro_send(&last_report);
+            progressive_report_delay();
+        }
+
+        /* Delay only if the full report still has to follow. */
+        last_report.mods = report.mods;
+        host_keyboard_nkro_send(&last_report);
+        if (memcmp(&report, &last_report, sizeof(report)) != 0) {
+            progressive_report_delay();
+        }
+    }
+#    endif // PROGRESSIVE_KEYBOARD_REPORTS
+
     /* Only send the report if there are changes to propagate to the host. */
     if (memcmp(&report, &last_report, sizeof(report)) != 0) {
         memcpy(&last_report, &report, sizeof(report));
