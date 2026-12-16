@@ -260,7 +260,9 @@ __attribute__((weak)) bool caps_word_press_user(uint16_t keycode) {
     switch (keycode) {
         // Keycodes that continue Caps Word, with shift applied.
         case KC_A ... KC_Z:
+#ifndef CAPS_WORD_MINS_BREAKS_WORD
         case KC_MINS:
+#endif // CAPS_WORD_MINS_BREAKS_WORD
             add_weak_mods(MOD_BIT(KC_LSFT)); // Apply shift to next key.
             return true;
 

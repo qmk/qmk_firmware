@@ -110,6 +110,16 @@ keys, and one-shot Shift keys. Note that while Caps Word is on, one-shot Shift
 keys behave like regular Shift keys, and have effect only while they are held.
 
 
+### Dash is word-breaking {#dash-is-word-breaking}
+
+By default, `-` (`KC_MINS`) continues Caps Word and is shifted to `_`, which is
+convenient for typing constant names like `PROGRAM_CONSTANTS`. To have `-` end
+Caps Word like other punctuation instead, add in config.h
+
+```c
+#define CAPS_WORD_MINS_BREAKS_WORD
+```
+
 ### Idle timeout {#idle-timeout}
 
 Caps Word turns off automatically if no keys are pressed for
