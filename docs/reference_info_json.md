@@ -307,6 +307,12 @@ Configures the [Encoder](features/encoders) feature.
         * `nkro` <Badge type="info">Boolean</Badge>
             * The default nkro state.
             * Default: `false`
+    * `progressive_reports`
+        * `delay` <Badge type="info">Number</Badge>
+            * The delay in milliseconds between a sub-report and the report that follows it. Requires `enabled`. If not set, no delay is added.
+        * `enabled` <Badge type="info">Boolean</Badge>
+            * Split keyboard report changes that alter the modifier byte into ordered sub-reports.
+            * Default: `false`
 
 ## Indicators {#indicators}
 

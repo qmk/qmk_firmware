@@ -76,6 +76,8 @@
 
     // host
     "NKRO_DEFAULT_ON": {"info_key": "host.default.nkro", "value_type": "bool"},
+    "PROGRESSIVE_KEYBOARD_REPORTS": {"info_key": "host.progressive_reports.enabled", "value_type": "flag"},
+    "PROGRESSIVE_REPORT_DELAY": {"info_key": "host.progressive_reports.delay", "value_type": "int"},
 
     // Layer locking
     "LAYER_LOCK_IDLE_TIMEOUT": {"info_key": "layer_lock.timeout", "value_type": "int"},
