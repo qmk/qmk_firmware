@@ -29,41 +29,53 @@ def _geometry(info):
     return frozenset((_quantise(key['x'] - min_x), _quantise(key['y'] - min_y), _quantise(key.get('w', 1)), _quantise(key.get('h', 1))) for key in keys)
 
 
-def _matrix_pins(side, matrix_pins):
-    for kind in ('rows', 'cols'):
-        for index, pin in enumerate(matrix_pins.get(kind) or []):
-            yield (side, kind, index, pin)
-    for row, pins in enumerate(matrix_pins.get('direct') or []):
-        for col, pin in enumerate(pins or []):
-            yield (side, 'direct', row, col, pin)
+# The info.json keys which tie the firmware to a specific PCB.
+ELECTRICAL_KEYS = [
+    'processor', 'bootloader', 'board', 'development_board', 'pin_compatible', 'qmk_lufa_bootloader',
+    'diode_direction', 'matrix_size', 'matrix_pins', 'bootmagic.matrix',
+    'split.matrix_pins', 'split.serial', 'split.handedness', 'split.transport.protocol', 'split.usb_detect.enabled', 'split.bootmagic.matrix',
+    'encoder.rotary', 'encoder.driver', 'split.encoder', 'dip_switch.pins', 'dip_switch.matrix_grid', 'split.dip_switch', 'indicators',
+    'ws2812.pin', 'ws2812.driver', 'ws2812.rgbw', 'ws2812.external_pullup', 'apa102',
+    'rgblight.pin', 'rgblight.driver', 'rgblight.led_count', 'rgblight.split_count', 'rgblight.led_map',
+    'rgb_matrix.driver', 'rgb_matrix.led_count', 'rgb_matrix.split_count', 'led_matrix.driver', 'led_matrix.led_count', 'led_matrix.split_count',
+    'backlight.pin', 'backlight.pins', 'backlight.driver', 'backlight.on_state', 'audio.pins', 'audio.driver', 'audio.power_control',
+    'eeprom.driver', 'eeprom.wear_leveling.driver', 'eeprom.wear_leveling.backing_size', 'bluetooth.driver', 'haptic.driver', 'battery',
+    'ps2.clock_pin', 'ps2.data_pin', 'ps2.driver', 'joystick.driver', 'joystick.axes',
+]  # yapf: disable
+
+# Features which imply additional hardware on the PCB, beyond what the keys above describe.
+HARDWARE_FEATURES = ['oled', 'st7565', 'quantum_painter', 'pointing_device', 'ps2_mouse', 'usbpd']
 
 
-def _electrical(info):
-    """Returns the MCU and pin assignments which tie the firmware to a specific PCB.
+def _leaves(path, value):
+    """Yields a `(path, value)` pair for every scalar found under `value`.
     """
-    items = {
-        ('processor', info.get('processor')),
-        ('diode_direction', info.get('diode_direction')),
-    }
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield from _leaves(f'{path}.{key}', child)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from _leaves(f'{path}.{index}', child)
+    elif value is not None:
+        yield (path, value)
 
-    items.update(_matrix_pins('left', info.get('matrix_pins', {})))
-    items.update(_matrix_pins('right', info.get('split', {}).get('matrix_pins', {}).get('right', {})))
 
-    for index, encoder in enumerate(info.get('encoder', {}).get('rotary', [])):
-        items.add(('encoder', index, encoder.get('pin_a'), encoder.get('pin_b')))
+def _electrical(target: BuildTarget):
+    """Returns the MCU, pin assignments and drivers of a keyboard.
+    """
+    dotty = target.dotty
+    keys = ELECTRICAL_KEYS + [f'features.{feature}' for feature in HARDWARE_FEATURES]
+    return frozenset(leaf for key in keys for leaf in _leaves(key, dotty.get(key)) if leaf[1] is not False)
 
-    for feature in ('ws2812', 'backlight', 'audio'):
-        config = info.get(feature, {})
-        pins = config.get('pins') or [config.get('pin')]
-        items.update((feature, index, pin) for index, pin in enumerate(pins) if pin)
 
-    return frozenset(items)
+def _has_matrix_pins(electrical):
+    return any(path.startswith(('matrix_pins.rows', 'matrix_pins.cols', 'matrix_pins.direct')) for path, _ in electrical)
 
 
 def _signature(target: BuildTarget):
     with ignore_logging():
         info = target.json
-        return (target.keyboard, _geometry(info), _electrical(info), list(info.get('layouts', {}).keys()))
+        return (target.keyboard, _geometry(info), _electrical(target), list(info.get('layouts', {}).keys()))
 
 
 def _overlap(a, b):
@@ -88,6 +100,9 @@ def similarity(cli):
     cli.log.info(f'Comparing {{fg_cyan}}{cli.args.keyboard}{{fg_reset}} to all other keyboards...')
     signatures = {keyboard: (geometry, electrical, layouts) for keyboard, geometry, electrical, layouts in parallel_map(_signature, all_targets)}
     geometry, electrical, _ = signatures.pop(cli.args.keyboard)
+
+    if not _has_matrix_pins(electrical):
+        cli.log.warning(f'{{fg_cyan}}{cli.args.keyboard}{{fg_reset}} has no matrix pins in its keyboard data, so its electrical scores only reflect the remaining {len(electrical)} settings.')
 
     scores = []
     for keyboard, (other_geometry, other_electrical, layouts) in signatures.items():
