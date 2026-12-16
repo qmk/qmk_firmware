@@ -194,6 +194,11 @@ If you define these options you will enable the associated feature, which may in
   * Sets the key repeat interval for [key overrides](features/key_overrides).
 * `#define LEGACY_MAGIC_HANDLING`
   * Enables magic configuration handling for advanced keycodes (such as Mod Tap and Layer Tap)
+* `#define PROGRESSIVE_KEYBOARD_REPORTS`
+  * Sends a keyboard report change that alters the modifiers as an ordered sequence of reports, so the host sees a modifier such as `Shift` pressed before the key it modifies and released after it. This avoids mis-shifted characters on fast or chorded input.
+  * Released keys are reported first, then the new modifiers, then newly pressed keys. A change that leaves the modifiers untouched is sent as a single report. Has no effect on `PROTOCOL_VUSB` boards.
+* `#define PROGRESSIVE_REPORT_DELAY 1`
+  * Sets the delay in milliseconds between the reports in that sequence. Requires `PROGRESSIVE_KEYBOARD_REPORTS`. If not defined, no delay is added.
 
 
 ## RGB Light Configuration
