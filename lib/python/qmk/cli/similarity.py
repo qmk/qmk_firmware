@@ -36,13 +36,17 @@ def _compare_targets(target_str: str, other: BuildTarget):
 
 
 @cli.argument('-n', '--count', type=int, default=10, help='The number of similar keyboards to display.')
-@cli.argument('-kb', '--keyboard', type=keyboard_folder, completer=keyboard_completer, help='The keyboard to run a similarity check for.')
+@cli.argument('-kb', '--keyboard', type=keyboard_folder, completer=keyboard_completer, required=True, help='The keyboard to run a similarity check for.')
 @cli.subcommand('Lists the similarity of one keyboard to all others')
 def similarity(cli):
     os.environ.setdefault('SKIP_SCHEMA_VALIDATION', '1')
-    all_targets = search_keymap_targets()
+    all_targets = search_keymap_targets([('all', 'default')])
 
     target = next((t for t in all_targets if t.keyboard == cli.args.keyboard), None)
+    if target is None:
+        cli.log.error(f'Keyboard {{fg_cyan}}{cli.args.keyboard}{{fg_reset}} has no {{fg_cyan}}default{{fg_reset}} keymap.')
+        return False
+
     others = [t for t in all_targets if t.keyboard != cli.args.keyboard]
 
     t = _generic_dump(target)
