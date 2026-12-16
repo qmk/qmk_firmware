@@ -408,3 +408,11 @@ def test_find_multiple_conditions():
     assert len(ws2812_pin_values) > 0
     for s in ws2812_pin_values:
         assert '=D3' in s
+
+
+def test_similarity_ranks_sibling_revision_first():
+    result = check_subcommand('similarity', '-kb', 'tzarc/djinn/rev2', '-n', '1')
+    check_returncode(result)
+    table = [s for s in result.stdout.splitlines() if s.startswith('|')]
+    assert len(table) == 3
+    assert table[2].startswith('| tzarc/djinn/rev1 ')
