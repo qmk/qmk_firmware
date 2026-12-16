@@ -217,6 +217,51 @@ options:
                         Filter the list of keyboards based on their info.json data. Accepts the formats key=value, function(key), or function(key,value), eg. 'features.rgblight==true'. Valid functions are 'absent', 'contains', 'exists' and 'length'. May be passed multiple times; all filters need to match. Value may include wildcards such as '*' and '?'.
 ```
 
+## `qmk similarity`
+
+This command ranks all other keyboards by how closely they resemble the one specified. It compares the `info.json` data of each keyboard's `default` keymap and reports two scores:
+
+ - Geometry: the share of keys with the same position and size. The comparison uses each keyboard's largest layout and rounds positions to the nearest 0.25u.
+ - Electrical: the share of matching hardware configuration. This covers the MCU, the diode direction, and the matrix, encoder, WS2812, backlight and audio pins.
+
+A high geometry score with a low electrical score suggests the same physical layout on a different PCB. A high electrical score suggests the same PCB or a close derivative.
+
+```
+qmk similarity -kb skyloong/gk61/pro -n 5
+```
+
+The command prints the results as a Markdown table:
+
+```
+| Keyboard             | Geometry | Electrical | Layouts                           |
+| -------------------- | -------: | ---------: | --------------------------------- |
+| skyloong/gk61/v1     |      88% |        79% | all, 60_ansi, 60_ansi_split_space |
+| skyloong/gk61/pro_48 |     100% |         5% | all, 60_ansi, 60_ansi_split_space |
+| fjlabs/mk61rgbansi   |      92% |         7% | 60_ansi                           |
+| fjlabs/tf60ansi      |      92% |         7% | 60_ansi                           |
+| keygem/kg60ansi      |      92% |         7% | 60_ansi                           |
+```
+
+The table is ordered by the mean of the two scores. Use `--sort` to order it by one score:
+
+```
+qmk similarity -kb skyloong/gk61/pro -s geometry
+```
+
+**Usage**:
+
+```
+qmk similarity [-h] -kb KEYBOARD [-n COUNT] [-s {combined,geometry,electrical}]
+
+options:
+  -kb KEYBOARD, --keyboard KEYBOARD
+                        The keyboard to run a similarity check for.
+  -n COUNT, --count COUNT
+                        The number of similar keyboards to display.
+  -s {combined,geometry,electrical}, --sort {combined,geometry,electrical}
+                        The score to rank by. Default: combined, the mean of geometry and electrical.
+```
+
 ## `qmk console`
 
 This command lets you connect to keyboard consoles to get debugging messages. It only works if your keyboard firmware has been compiled with `CONSOLE_ENABLE=yes`.
