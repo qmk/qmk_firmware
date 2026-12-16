@@ -139,7 +139,7 @@ If you define these options you will enable the associated feature, which may in
 * `#define TAPPING_TOGGLE 2`
   * how many taps before triggering the toggle
 * `#define WAITING_BUFFER_SIZE 8`
-  * size of the buffer holding key events while a tap-hold key is undecided; it holds `WAITING_BUFFER_SIZE - 1` events (default 8, maximum 255)
+  * size of the buffer holding key events while a tap-hold key is undecided; it holds `WAITING_BUFFER_SIZE - 1` events (default 8; must be a power of two, at most 128)
   * if more events arrive before the tap-hold key is settled, all queued events are dropped
   * each additional entry costs `sizeof(keyrecord_t)` bytes of RAM
   * See [Waiting Buffer Size](tap_hold#waiting-buffer-size) for details

@@ -881,7 +881,7 @@ With a long tapping term and fast typing, for example with home row mods, 7 even
 #define WAITING_BUFFER_SIZE 16
 ```
 
-The maximum value is 255. Each entry costs `sizeof(keyrecord_t)` bytes of RAM, so keep this in mind on memory-constrained controllers.
+The value must be a power of two (2, 4, 8, 16, 32, 64 or 128), which keeps the buffer index wrapping cheap, especially on AVR, which lacks a hardware division instruction. Each entry costs `sizeof(keyrecord_t)` bytes of RAM, so keep this in mind on memory-constrained controllers.
 
 
 ## Why do we include the key record for the per key functions?
