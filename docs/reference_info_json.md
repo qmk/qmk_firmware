@@ -307,6 +307,12 @@ Configures the [Encoder](features/encoders) feature.
         * `nkro` <Badge type="info">Boolean</Badge>
             * The default nkro state.
             * Default: `false`
+    * `progressive_reports`
+        * `delay` <Badge type="info">Number</Badge>
+            * The delay in milliseconds between the reports in that sequence. Requires `enabled`. If not set, no delay is added.
+        * `enabled` <Badge type="info">Boolean</Badge>
+            * Send a keyboard report change that alters the modifiers as an ordered sequence of reports.
+            * Default: `false`
 
 ## Indicators {#indicators}
 
@@ -920,6 +926,9 @@ Configures the [WS2812](drivers/ws2812) driver.
     * `driver` <Badge type="info">String</Badge>
         * The driver to use. Must be one of `bitbang`, `custom`, `i2c`, `pwm`, `spi`, `vendor`.
         * Default: `"bitbang"`
+    * `external_pullup` <Badge type="info">Boolean</Badge>
+        * Use the `DI` pin in open drain configurations.
+        * Default: `false`
     * `pin` <Badge type="info">Pin</Badge> <Badge>Required</Badge>
         * The GPIO pin connected to `DI` on the first LED in the chain (`bitbang`, `pwm`, `spi` and `vendor` drivers only).
     * `i2c_address` <Badge type="info">String</Badge>
