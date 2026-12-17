@@ -1592,7 +1592,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
                 }),
                 createVNode(_component_PluginTabsTab, { label: "SSD1306" }, {
                   default: withCtx(() => [..._cache[15] || (_cache[15] = [
-                    createBaseVNode("p", null, "SSD1306 and SH1106 are almost entirely identical, to the point of being indisinguishable by Quantum Painter. Enable SH1106 support in Quantum Painter and create SH1106 devices in firmware to perform drawing operations on SSD1306 displays.", -1)
+                    createBaseVNode("p", null, "SSD1306 and SH1106 are almost entirely identical, to the point of being indistinguishable by Quantum Painter. Enable SH1106 support in Quantum Painter and create SH1106 devices in firmware to perform drawing operations on SSD1306 displays.", -1)
                   ])]),
                   _: 1
                 }),
