@@ -83,9 +83,9 @@
       "KC_SPC",
       "KC_SPC",
       "KC_SPC",
+      "KC_RALT",  
       "MO(1)",
-      "MO(2)",
-      "KC_RCTL"
+      "MO(2)"
     ],
     [
       "QK_BOOT",
