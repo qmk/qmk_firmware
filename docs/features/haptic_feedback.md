@@ -57,7 +57,7 @@ For a regular solenoid,  you will need a build a circuit to drive the solenoid t
 
 [Wiring diagram provided by Adafruit](https://cdn-shop.adafruit.com/product-files/412/solenoid_driver.pdf)
 
-For relay switches, the hardware may already contain all of that ciruitry, and just require VCC, GND and a data pin.
+For relay switches, the hardware may already contain all of that circuitry, and just require VCC, GND and a data pin.
 
 | Settings                   | Default              | Description                                                  |
 |----------------------------|----------------------|--------------------------------------------------------------|
