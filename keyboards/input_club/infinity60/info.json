@@ -12,8 +12,7 @@
         "nkro": true
     },
     "usb": {
-        "vid": "0x1C11",
-        "pid": "0xB04D",
+        "vid": "0x308F",
         "device_version": "0.0.1"
     },
     "processor": "MK20DX128",
