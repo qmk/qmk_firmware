@@ -149,18 +149,4 @@ const is31fl3733_led_t PROGMEM g_is31fl3733_leds[IS31FL3733_LED_COUNT] = {
     { 1, SW11_CS6,  SW10_CS6,  SW12_CS6  },
     { 1, SW11_CS7,  SW10_CS7,  SW12_CS7  }
 };
-
-void matrix_init_kb(void) {
-    // put your keyboard start-up code here
-    // runs once when the firmware starts up
-
-    /*
-     * Since K20x is stuck with a 32 byte EEPROM (see tmk_core/common/chibios/eeprom_teensy.c),
-     * and neither led_matrix_eeconfig.speed or .flags fit in this boundary, just force their values to default on boot.
-     */
-    rgb_matrix_set_speed(RGB_MATRIX_DEFAULT_SPD),
-    rgb_matrix_set_flags(LED_FLAG_ALL);
-
-    matrix_init_user();
-}
 #endif
