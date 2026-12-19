@@ -1,6 +1,6 @@
 # Tightyl
 
-![Tightyl Layout](https://raw.githubusercontent.com/BillyLjm/Tightyl/master/img/tightyl_layout.png)
+![Tightyl Layout](https://i.imgur.com/bRmphGv.png)
 
 This is the 5x6 Dactyl Manuform, but with a more compact 3-key Minidox-esque thumb cluster (and more compact case).
 
