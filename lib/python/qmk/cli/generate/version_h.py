@@ -42,7 +42,7 @@ def generate_version_h(cli):
         userspace_version = "NA"
     else:
         git_dirty = git_is_dirty()
-        git_version = git_get_version() or current_time
+        git_version = git_get_version(semver_only=True) or current_time
         git_qmk_hash = git_get_qmk_hash() or "Unknown"
         git_bcd_version = triplet_to_bcd(git_version)
         chibios_version = git_get_version(Path('lib') / "chibios", "os") or current_time
