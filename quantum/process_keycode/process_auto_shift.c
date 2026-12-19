@@ -56,9 +56,11 @@ static struct {
     // Whether the user is holding a shift and we removed it.
     bool cancelling_lshift : 1;
     bool cancelling_rshift : 1;
+    // Whether Caps Word shifted the key that is in progress.
+    bool caps_word_shifted : 1;
     // clang-format wants to remove the true for some reason.
     // clang-format off
-} autoshift_flags = {AUTO_SHIFT_STARTUP_STATE, false, false, false, false, false};
+} autoshift_flags = {AUTO_SHIFT_STARTUP_STATE, false, false, false, false, false, false};
 // clang-format on
 
 /** \brief Called on physical press, returns whether key should be added to Auto Shift */
@@ -131,12 +133,7 @@ bool get_autoshift_shift_state(uint16_t keycode) {
 /** \brief Restores the shift key if it was cancelled by Auto Shift */
 static void autoshift_flush_shift(void) {
     autoshift_flags.holding_shift = false;
-#ifdef CAPS_WORD_ENABLE
-    if (!is_caps_word_on())
-#endif // CAPS_WORD_ENABLE
-    {
-        del_weak_mods(MOD_BIT(KC_LSFT));
-    }
+    del_weak_mods(MOD_BIT(KC_LSFT));
     if (autoshift_flags.cancelling_lshift) {
         autoshift_flags.cancelling_lshift = false;
         add_mods(MOD_BIT(KC_LSFT));
@@ -219,6 +216,11 @@ static bool autoshift_press(uint16_t keycode, uint16_t now, keyrecord_t *record)
 #else
     autoshift_flags.lastshifted = get_mods() & MOD_BIT(KC_LSFT);
 #endif
+#ifdef CAPS_WORD_ENABLE
+    // Caps Word shifts by setting weak shift on key press. Auto Shift sends the
+    // key later, so remember the shift so we can apply it when sending.
+    autoshift_flags.caps_word_shifted = is_caps_word_on() && (get_weak_mods() & MOD_BIT(KC_LSFT));
+#endif // CAPS_WORD_ENABLE
     // Record the keycode so we can simulate it later.
     autoshift_lastkey           = keycode;
     autoshift_time              = now;
@@ -263,6 +265,11 @@ static void autoshift_end(uint16_t keycode, uint16_t now, bool matrix_trigger, k
             autoshift_flags.cancelling_rshift = true;
             del_mods(MOD_BIT(KC_RSFT));
         }
+#ifdef CAPS_WORD_ENABLE
+        if (autoshift_flags.caps_word_shifted) {
+            add_weak_mods(MOD_BIT(KC_LSFT));
+        }
+#endif // CAPS_WORD_ENABLE
         autoshift_press_user(autoshift_lastkey, autoshift_flags.lastshifted, record);
 
         // clang-format off
@@ -379,7 +386,15 @@ bool process_auto_shift(uint16_t keycode, keyrecord_t *record) {
     if (record->event.pressed) {
         if (autoshift_flags.in_progress) {
             // Evaluate previous key if there is one.
+#ifdef CAPS_WORD_ENABLE
+            // Caps Word's weak shift doesn't apply to this key.
+            const uint8_t caps_word_shift = is_caps_word_on() ? (get_weak_mods() & MOD_BIT(KC_LSFT)) : 0;
+            del_weak_mods(caps_word_shift);
+#endif // CAPS_WORD_ENABLE
             autoshift_end(KC_NO, now, false, &autoshift_lastrecord);
+#ifdef CAPS_WORD_ENABLE
+            add_weak_mods(caps_word_shift);
+#endif // CAPS_WORD_ENABLE
         }
 
         switch (keycode) {
