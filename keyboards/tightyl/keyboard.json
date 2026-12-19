@@ -22,7 +22,6 @@
         "rows": ["GP21", "GP20", "GP19", "GP18", "GP17", "GP16"]
     },
     "features": {
-        "oled": false,
         "bootmagic": true,
         "extrakey": true,
         "mousekey": true,

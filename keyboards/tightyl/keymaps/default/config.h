@@ -1,4 +1,6 @@
 // Copyright 2026 Billy.Ljm
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 
 #pragma once
 
