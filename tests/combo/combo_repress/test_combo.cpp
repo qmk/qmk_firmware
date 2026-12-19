@@ -156,3 +156,46 @@ TEST_F(ComboRepress, combo_repress_normal_combo) {
     run_one_scan_loop();
     VERIFY_AND_CLEAR(driver);
 }
+
+TEST_F(ComboRepress, active_modifier_release_precedes_buffered_combo_press) {
+    TestDriver driver;
+    InSequence s;
+    KeymapKey  key_f(0, 0, 0, KC_F);
+    KeymapKey  key_c(0, 0, 1, KC_C);
+    KeymapKey  other_c(0, 0, 2, KC_C);
+    KeymapKey  key_d(0, 0, 3, KC_D);
+    set_keymap({key_f, key_c, other_c, key_d});
+
+    EXPECT_REPORT(driver, (KC_LEFT_ALT));
+    key_f.press();
+    run_one_scan_loop();
+    key_c.press();
+    run_one_scan_loop();
+    idle_for(COMBO_TERM + 1);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_NO_REPORT(driver);
+    other_c.press();
+    run_one_scan_loop();
+    key_d.press();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EMPTY_REPORT(driver);
+    EXPECT_REPORT(driver, (KC_E));
+    key_c.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EMPTY_REPORT(driver);
+    key_d.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_NO_REPORT(driver);
+    key_f.release();
+    run_one_scan_loop();
+    other_c.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+}
