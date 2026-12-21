@@ -478,7 +478,7 @@ Native color format mono2 is compatible with SH1106
 
 ==== SSD1306
 
-SSD1306 and SH1106 are almost entirely identical, to the point of being indisinguishable by Quantum Painter. Enable SH1106 support in Quantum Painter and create SH1106 devices in firmware to perform drawing operations on SSD1306 displays.
+SSD1306 and SH1106 are almost entirely identical, to the point of being indistinguishable by Quantum Painter. Enable SH1106 support in Quantum Painter and create SH1106 devices in firmware to perform drawing operations on SSD1306 displays.
 
 ==== LD7032
 

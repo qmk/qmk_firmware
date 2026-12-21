@@ -307,6 +307,12 @@ Configures the [Encoder](features/encoders) feature.
         * `nkro` <Badge type="info">Boolean</Badge>
             * The default nkro state.
             * Default: `false`
+    * `progressive_reports`
+        * `delay` <Badge type="info">Number</Badge>
+            * The delay in milliseconds between the reports in that sequence. Requires `enabled`. If not set, no delay is added.
+        * `enabled` <Badge type="info">Boolean</Badge>
+            * Send a keyboard report change that alters the modifiers as an ordered sequence of reports.
+            * Default: `false`
 
 ## Indicators {#indicators}
 
