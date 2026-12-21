@@ -179,18 +179,11 @@ void add_key_to_report(uint8_t key) {
  * FIXME: Needs doc
  */
 void del_key_from_report(uint8_t key) {
-#ifdef NKRO_BOOT_COMPAT_ENABLE
-    del_key_byte(keyboard_report, key);
+#ifdef NKRO_ENABLE
+    // The active report format can change between a key's press and release.
     del_key_bit(nkro_report, key);
-#else
-#    ifdef NKRO_ENABLE
-    if (USING_NKRO_REPORT()) {
-        del_key_bit(nkro_report, key);
-        return;
-    }
-#    endif
-    del_key_byte(keyboard_report, key);
 #endif
+    del_key_byte(keyboard_report, key);
 }
 
 /** \brief clear key from report
@@ -199,18 +192,10 @@ void del_key_from_report(uint8_t key) {
  */
 void clear_keys_from_report(void) {
     // not clear mods
-#ifdef NKRO_BOOT_COMPAT_ENABLE
-    memset(keyboard_report->keys, 0, sizeof(keyboard_report->keys));
+#ifdef NKRO_ENABLE
     memset(nkro_report->bits, 0, sizeof(nkro_report->bits));
-#else
-#    ifdef NKRO_ENABLE
-    if (USING_NKRO_REPORT()) {
-        memset(nkro_report->bits, 0, sizeof(nkro_report->bits));
-        return;
-    }
-#    endif
-    memset(keyboard_report->keys, 0, sizeof(keyboard_report->keys));
 #endif
+    memset(keyboard_report->keys, 0, sizeof(keyboard_report->keys));
 }
 
 #ifdef MOUSE_ENABLE
