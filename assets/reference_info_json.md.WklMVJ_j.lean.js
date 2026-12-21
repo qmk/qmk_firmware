@@ -3665,7 +3665,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
               _: 1
             }),
             _cache[778] || (_cache[778] = createBaseVNode("ul", null, [
-              createBaseVNode("li", null, "The value by which to increment the suturation."),
+              createBaseVNode("li", null, "The value by which to increment the saturation."),
               createBaseVNode("li", null, [
                 createTextVNode("Default: "),
                 createBaseVNode("code", null, "17")
