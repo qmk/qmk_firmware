@@ -70,6 +70,7 @@ TEST_F(Combo, combo_single_key_twice) {
     VERIFY_AND_CLEAR(driver);
 }
 
+// Check that KC_NO is ignored in KC_Y + KC_U -> KC_SPACE combo.
 TEST_F(Combo, combo_ignores_kc_no) {
     TestDriver driver;
     InSequence s;
@@ -78,15 +79,41 @@ TEST_F(Combo, combo_ignores_kc_no) {
     KeymapKey  key_no(0, 0, 3, KC_NO);
     set_keymap({key_y, key_u, key_no});
 
-    // KC_NO is ignored in KC_Y + KC_U -> KC_SPACE combo.
-    EXPECT_REPORT(driver, (KC_SPACE));
-    EXPECT_EMPTY_REPORT(driver);
+    // Quickly press KC_Y, KC_U, KC_NO.
+    EXPECT_NO_REPORT(driver);
     key_y.press();
     run_one_scan_loop();
     key_u.press();
     run_one_scan_loop();
     key_no.press();
     run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_SPACE));
+    EXPECT_EMPTY_REPORT(driver);
+    key_y.release();
+    run_one_scan_loop();
+    key_u.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_NO_REPORT(driver);
+    key_no.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    // Quickly press KC_NO, KC_Y, KC_U.
+    EXPECT_NO_REPORT(driver);
+    key_no.press();
+    run_one_scan_loop();
+    key_y.press();
+    run_one_scan_loop();
+    key_u.press();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_SPACE));
+    EXPECT_EMPTY_REPORT(driver);
     key_y.release();
     run_one_scan_loop();
     key_u.release();
