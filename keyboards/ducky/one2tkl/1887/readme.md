@@ -10,6 +10,10 @@ Make example for this keyboard (after setting up your build environment):
 
     make ducky/one2tkl/1887:default
 
+Flashing example for this keyboard (Linux only, needs [ducky_flash](https://github.com/igorklochko/ducky-tools)):
+
+    make ducky/one2tkl/1887:default:flash
+
 See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_tools) and the [make instructions](https://docs.qmk.fm/#/getting_started_make_guide) for more information. Brand new to QMK? Start with our [Complete Newbs Guide](https://docs.qmk.fm/#/newbs).
 
 ## DIP switches
@@ -18,7 +22,9 @@ The `default` keymap ignores the DIP switches. The `default_ducky` keymap gives 
 
 ## Bootloader
 
-This firmware runs behind the stock Holtek/Ducky bootloader (USB ID `04d9:1295`), which stays in place. It speaks the same protocol as the bootloaders supported by [pok3rtool](https://github.com/pok3r-custom/pok3rtool). `make ...:flash` is not supported.
+This firmware runs behind the stock Holtek/Ducky bootloader (USB ID `04d9:1295`), which stays in place.
+
+This bootloader needs its own flashing tool, [ducky_flash](https://github.com/igorklochko/ducky-tools). It can also put the stock firmware back; see its readme for installation and use.
 
 Enter the bootloader in 3 ways:
 
