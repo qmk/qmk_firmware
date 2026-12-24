@@ -1,0 +1,23 @@
+# Ducky One 2 TKL (non-backlit)
+
+A tenkeyless keyboard by Ducky, without a backlight. Do not use this firmware on the RGB or white-backlit versions: they have different hardware.
+
+* Keyboard Maintainer: [Igor Klochko](https://github.com/igorklochko)
+* Hardware Supported: Ducky One 2 TKL (non-backlit, product number DKON1887), ANSI, tested on the Skyline version, USB ID `04d9:0295`; Holtek HT32F52352-family MCU
+* Hardware Availability: [Ducky](https://ducky.global/)
+
+Make example for this keyboard (after setting up your build environment):
+
+    make ducky/one2tkl/1887:default
+
+See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_tools) and the [make instructions](https://docs.qmk.fm/#/getting_started_make_guide) for more information. Brand new to QMK? Start with our [Complete Newbs Guide](https://docs.qmk.fm/#/newbs).
+
+## Bootloader
+
+This firmware runs behind the stock Holtek/Ducky bootloader (USB ID `04d9:1295`), which stays in place. It speaks the same protocol as the bootloaders supported by [pok3rtool](https://github.com/pok3r-custom/pok3rtool). `make ...:flash` is not supported.
+
+Enter the bootloader in 3 ways:
+
+* **Hold Esc** while plugging in the keyboard
+* **Keycode in layout**: press the key mapped to `QK_BOOT`, Fn+Esc by default
+* **Automatically**, after three boots in a row that hang or crash
