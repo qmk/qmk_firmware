@@ -3,6 +3,7 @@
 #include "quantum.h"
 #include "usb_device_state.h"
 #include "ducky_iap.h"
+#include "lock_leds.h"
 
 void bootloader_jump(void) {
     ducky_enter_bootloader();
@@ -25,6 +26,13 @@ void notify_usb_device_state_change_kb(struct usb_device_state state) {
     notify_usb_device_state_change_user(state);
 }
 
+bool led_update_kb(led_t led_state) {
+    if (led_update_user(led_state)) {
+        lock_leds_set(led_state.caps_lock, led_state.scroll_lock);
+    }
+    return true;
+}
+
 static void iap_task(void) {
     static uint32_t last_healthy = 0;
     ducky_watchdog_feed();
@@ -36,11 +44,16 @@ static void iap_task(void) {
 
 void housekeeping_task_kb(void) {
     iap_task();
+    // Started here, not on the wakeup event: that event can be skipped while USB is connecting.
+    if (usb_device_state_get_configure_state() == USB_DEVICE_STATE_CONFIGURED) {
+        lock_leds_start(); // no effect if already running
+    }
     housekeeping_task_user();
 }
 
 // The main loop does not run while the host is asleep, so feed the watchdog here too.
 void suspend_power_down_kb(void) {
     iap_task();
+    lock_leds_stop();
     suspend_power_down_user();
 }

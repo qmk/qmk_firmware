@@ -7,4 +7,4 @@ MCU_LDSCRIPT = HT32F52352_DUCKY
 MCU_STARTUP = ht32f523xx
 BOARD = HT_HT32F52342_52
 
-SRC += ducky_iap.c
+SRC += ducky_iap.c lock_leds.c
