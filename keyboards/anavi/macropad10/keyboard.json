@@ -15,7 +15,8 @@
         "extrakey": true,
         "mousekey": false,
         "nkro": true,
-        "rgblight": true
+        "rgblight": true,
+        "backlight": true
     },
     "rgblight": {
         "led_count": 4,
@@ -36,6 +37,9 @@
     "ws2812": {
         "pin": "GP3",
         "driver": "vendor"
+    },
+    "backlight": {
+        "pin": "GP26"
     },
     "encoder": {
         "enabled": true,
