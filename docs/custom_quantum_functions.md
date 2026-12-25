@@ -45,7 +45,9 @@ enum my_keycodes {
 
 When you want to override the behavior of an existing key, or define the behavior for a new key, you should use the `process_record_kb()` and `process_record_user()` functions. These are called by QMK during key processing before the actual key event is handled. If these functions return `true` QMK will process the keycodes as usual. That can be handy for extending the functionality of a key rather than replacing it. If these functions return `false` QMK will skip the normal key handling, and it will be up to you to send any key up or down events that are required.
 
-These function are called every time a key is pressed or released.
+These functions are called on key presses and releases. QMK records matrix activity before processing the keys from that scan. Inside `process_record_user()`, `last_matrix_activity_elapsed()` measures time since the most recent matrix change, which can be the current press or release. Replaying a key after a combo times out does not restart this timer.
+
+`last_input_activity_elapsed()` also tracks encoder and pointing device activity. To measure the interval between particular key presses, track their timestamps separately.
 
 ### Example `process_record_user()` Implementation
 
