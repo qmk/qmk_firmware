@@ -46,7 +46,6 @@ jobs:
       matrix:
         distribution:
           # Ubuntu/Debian based
-          - debian:11
           - debian:12
           - debian:13
           - ubuntu:22.04
@@ -57,6 +56,7 @@ jobs:
           - fedora:42
           - fedora:43
           - fedora:44
+          - fedora:45
           - rockylinux:8
           - rockylinux:9
           - rockylinux/rockylinux:10
@@ -194,7 +194,6 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - macos-14        # Apple Silicon ARM64
           - macos-15        # Apple Silicon ARM64
           - macos-15-intel  # Intel x64
           - macos-26        # Apple Silicon ARM64
@@ -253,7 +252,6 @@ jobs:
       fail-fast: false
       matrix:
         msys-variant:
-          - mingw64
           - clang64
           - ucrt64
 
