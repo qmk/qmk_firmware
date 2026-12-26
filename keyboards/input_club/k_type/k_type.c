@@ -16,6 +16,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 #include "quantum.h"
+#include "usb_main.h"
 
 #ifdef RGB_MATRIX_ENABLE
 #    include "is31fl3733-dual.h"
@@ -149,18 +150,66 @@ const is31fl3733_led_t PROGMEM g_is31fl3733_leds[IS31FL3733_LED_COUNT] = {
     { 1, SW11_CS6,  SW10_CS6,  SW12_CS6  },
     { 1, SW11_CS7,  SW10_CS7,  SW12_CS7  }
 };
-
-void matrix_init_kb(void) {
-    // put your keyboard start-up code here
-    // runs once when the firmware starts up
-
-    /*
-     * Since K20x is stuck with a 32 byte EEPROM (see tmk_core/common/chibios/eeprom_teensy.c),
-     * and neither led_matrix_eeconfig.speed or .flags fit in this boundary, just force their values to default on boot.
-     */
-    rgb_matrix_set_speed(RGB_MATRIX_DEFAULT_SPD),
-    rgb_matrix_set_flags(LED_FLAG_ALL);
-
-    matrix_init_user();
-}
 #endif
+
+// Automatic startup dual USB-C port selection via TI TS3USB30E mux (U3):
+//   A4 LOW  -> J1 (left USB-C port)
+//   A4 HIGH -> J2 (right USB-C port)
+// Uses a ChibiOS virtual timer because usb.wait_for_enumeration blocks QMK's
+// main task loop in protocol_pre_init() until the host configures USB.
+#define USB_MUX_SELECT_PIN A4
+#define USB_MUX_SWAP_INTERVAL_MS 1000
+#define USB_MUX_SWAP_STEP_MS 250
+#define USB_MUX_SWAP_MAX_INTERVAL_MS 2000
+#define USB_MUX_MAX_ACTIVITY_DEFERS 2
+
+static virtual_timer_t usb_mux_timer;
+static uint16_t        usb_mux_interval_ms = USB_MUX_SWAP_INTERVAL_MS;
+static uint16_t        usb_mux_last_frame  = 0;
+static uint8_t         usb_mux_defers      = 0;
+
+static void usb_mux_swap_cb(struct ch_virtual_timer *vtp, void *arg) {
+    (void)arg;
+    chSysLockFromISR();
+
+    usbstate_t state = usbGetDriverStateI(&USB_DRIVER);
+    if (state == USB_ACTIVE || state == USB_SUSPENDED) {
+        chSysUnlockFromISR();
+        return;
+    }
+
+    if (state == USB_READY || state == USB_SELECTED) {
+        uint16_t frame      = (uint16_t)usbGetFrameNumberX(&USB_DRIVER);
+        bool     bus_active = (state == USB_SELECTED) || (frame != usb_mux_last_frame);
+        usb_mux_last_frame  = frame;
+
+        // If a host is actively enumerating (SOF frames advancing or address
+        // assigned), defer switching briefly; still switch after a bounded
+        // number of defers so a stalled host cannot wedge the board.
+        if (bus_active && usb_mux_defers < USB_MUX_MAX_ACTIVITY_DEFERS) {
+            usb_mux_defers++;
+        } else {
+            gpio_toggle_pin(USB_MUX_SELECT_PIN);
+            usb_mux_defers = 0;
+            if (usb_mux_interval_ms + USB_MUX_SWAP_STEP_MS <= USB_MUX_SWAP_MAX_INTERVAL_MS) {
+                usb_mux_interval_ms += USB_MUX_SWAP_STEP_MS;
+            } else {
+                usb_mux_interval_ms = USB_MUX_SWAP_MAX_INTERVAL_MS;
+            }
+        }
+    }
+
+    chVTSetI(vtp, TIME_MS2I(usb_mux_interval_ms), usb_mux_swap_cb, NULL);
+
+    chSysUnlockFromISR();
+}
+
+void keyboard_pre_init_kb(void) {
+    gpio_set_pin_output(USB_MUX_SELECT_PIN);
+    gpio_write_pin_low(USB_MUX_SELECT_PIN);
+
+    chVTObjectInit(&usb_mux_timer);
+    chVTSet(&usb_mux_timer, TIME_MS2I(USB_MUX_SWAP_INTERVAL_MS), usb_mux_swap_cb, NULL);
+
+    keyboard_pre_init_user();
+}
