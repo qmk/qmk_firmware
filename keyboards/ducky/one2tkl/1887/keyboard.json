@@ -7,8 +7,17 @@
         "matrix": [0, 12]
     },
     "diode_direction": "ROW2COL",
+    "dip_switch": {
+        "matrix_grid": [
+            [3, 15],
+            [2, 15],
+            [1, 15],
+            [0, 15]
+        ]
+    },
     "features": {
         "bootmagic": true,
+        "dip_switch": true,
         "extrakey": true,
         "mousekey": true,
         "nkro": true

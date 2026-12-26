@@ -5,6 +5,10 @@
 #include "ducky_iap.h"
 #include "lock_leds.h"
 
+// The DIP switches are wired into the last matrix column. They must not count as held keys, or a
+// switch that is on would keep waking the host.
+const matrix_row_t matrix_mask[MATRIX_ROWS] = {[0 ... MATRIX_ROWS - 1] = 0x7FFF};
+
 void bootloader_jump(void) {
     ducky_enter_bootloader();
 }
