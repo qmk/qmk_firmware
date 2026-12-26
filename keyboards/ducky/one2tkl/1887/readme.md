@@ -12,6 +12,10 @@ Make example for this keyboard (after setting up your build environment):
 
 See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_tools) and the [make instructions](https://docs.qmk.fm/#/getting_started_make_guide) for more information. Brand new to QMK? Start with our [Complete Newbs Guide](https://docs.qmk.fm/#/newbs).
 
+## DIP switches
+
+The `default` keymap ignores the DIP switches. The `default_ducky` keymap gives them the functions of the stock firmware: switches 1-3 move the Fn key, switch 4 limits the keyboard to 6-key rollover. Other keymaps can use them with `dip_switch_update_mask_user()`.
+
 ## Bootloader
 
 This firmware runs behind the stock Holtek/Ducky bootloader (USB ID `04d9:1295`), which stays in place. It speaks the same protocol as the bootloaders supported by [pok3rtool](https://github.com/pok3r-custom/pok3rtool). `make ...:flash` is not supported.
