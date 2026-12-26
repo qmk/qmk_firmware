@@ -13,26 +13,27 @@ typedef struct lvgl_state_t {
     deferred_token defer_token;
 } lvgl_state_t;
 
-static deferred_executor_t lvgl_executors[2] = {0}; // For lv_tick_inc and lv_task_handler
-static lvgl_state_t        lvgl_states[2]    = {0}; // For lv_tick_inc and lv_task_handler
+static deferred_executor_t lvgl_executors[2] = {0}; // For lv_tick_inc and lv_timer_handler
+static lvgl_state_t        lvgl_states[2]    = {0}; // For lv_tick_inc and lv_timer_handler
 
-painter_device_t selected_display = NULL;
-void            *color_buffer     = NULL;
+painter_device_t     selected_display = NULL;
+void                *color_buffer     = NULL;
+static lv_display_t *lvgl_display     = NULL;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Quantum Painter LVGL Integration Internal: qp_lvgl_flush
 
-void qp_lvgl_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_t *color_p) {
+void qp_lvgl_flush(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map) {
     if (selected_display) {
         uint32_t number_pixels = (area->x2 - area->x1 + 1) * (area->y2 - area->y1 + 1);
         qp_viewport(selected_display, area->x1, area->y1, area->x2, area->y2);
-        qp_pixdata(selected_display, (void *)color_p, number_pixels);
+        qp_pixdata(selected_display, px_map, number_pixels);
         qp_flush(selected_display);
     }
     // Must always be signalled, even when there is no selected display:
     // skipping it leaves LVGL's flush permanently "in progress" and stalls
     // all further rendering.
-    lv_disp_flush_ready(disp);
+    lv_display_flush_ready(disp);
 }
 
 static uint32_t tick_task_callback(uint32_t trigger_time, void *cb_arg) {
@@ -45,7 +46,7 @@ static uint32_t tick_task_callback(uint32_t trigger_time, void *cb_arg) {
             last_tick = now;
         } break;
         case 1:
-            lv_task_handler();
+            lv_timer_handler();
             break;
 
         default:
@@ -96,34 +97,33 @@ bool qp_lvgl_attach(painter_device_t device) {
     // Init LVGL
     lv_init();
 
-    // Set up lvgl display buffer
-    static lv_disp_draw_buf_t draw_buf;
     // Allocate a buffer for 1/10 screen size
-    const size_t count_required   = driver->panel_width * driver->panel_height / 10;
-    void        *new_color_buffer = realloc(color_buffer, sizeof(lv_color_t) * count_required);
+    const size_t buffer_size      = (driver->panel_width * driver->panel_height / 10) * LV_COLOR_FORMAT_GET_SIZE(LV_COLOR_FORMAT_RGB565_SWAPPED);
+    void        *new_color_buffer = realloc(color_buffer, buffer_size);
     if (!new_color_buffer) {
         qp_dprintf("qp_lvgl_attach: fail (could not set up memory buffer)\n");
         qp_lvgl_detach();
         return false;
     }
     color_buffer = new_color_buffer;
-    memset(color_buffer, 0, sizeof(lv_color_t) * count_required);
-    // Initialize the display buffer.
-    lv_disp_draw_buf_init(&draw_buf, color_buffer, NULL, count_required);
+    memset(color_buffer, 0, buffer_size);
 
     selected_display = device;
 
     uint16_t panel_width, panel_height, offset_x, offset_y;
     qp_get_geometry(selected_display, &panel_width, &panel_height, NULL, &offset_x, &offset_y);
 
-    // Setting up display driver
-    static lv_disp_drv_t disp_drv;     /*Descriptor of a display driver*/
-    lv_disp_drv_init(&disp_drv);       /*Basic initialization*/
-    disp_drv.flush_cb = qp_lvgl_flush; /*Set your driver function*/
-    disp_drv.draw_buf = &draw_buf;     /*Assign the buffer to the display*/
-    disp_drv.hor_res  = panel_width;   /*Set the horizontal resolution of the display*/
-    disp_drv.ver_res  = panel_height;  /*Set the vertical resolution of the display*/
-    lv_disp_drv_register(&disp_drv);   /*Finally register the driver*/
+    // Set up the LVGL display
+    lvgl_display = lv_display_create(panel_width, panel_height);
+    if (!lvgl_display) {
+        qp_dprintf("qp_lvgl_attach: fail (could not create LVGL display)\n");
+        qp_lvgl_detach();
+        return false;
+    }
+    // The panel takes RGB565 with the high byte first
+    lv_display_set_color_format(lvgl_display, LV_COLOR_FORMAT_RGB565_SWAPPED);
+    lv_display_set_buffers(lvgl_display, color_buffer, NULL, buffer_size, LV_DISPLAY_RENDER_MODE_PARTIAL);
+    lv_display_set_flush_cb(lvgl_display, qp_lvgl_flush);
 
     return true;
 }
@@ -134,6 +134,10 @@ bool qp_lvgl_attach(painter_device_t device) {
 void qp_lvgl_detach(void) {
     for (int i = 0; i < 2; ++i) {
         cancel_deferred_exec_advanced(lvgl_executors, 2, lvgl_states[i].defer_token);
+    }
+    if (lvgl_display) {
+        lv_display_delete(lvgl_display);
+        lvgl_display = NULL;
     }
     if (color_buffer) {
         free(color_buffer);
