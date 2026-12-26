@@ -427,6 +427,9 @@ void rgb_matrix_task(void) {
             }
             break;
         case FLUSHING:
+            if (rgb_matrix_driver.flush_partial && rgb_matrix_driver.flush_partial()) {
+                break;
+            }
             rgb_task_flush(effect);
             break;
         case SYNCING:

@@ -97,6 +97,10 @@ void is31fl3731_update_led_control_registers(uint8_t index);
 
 void is31fl3731_flush(void);
 
+// Sends at most one changed chunk of the buffer.
+// Returns false once there is nothing left to send.
+bool is31fl3731_flush_partial(void);
+
 #define C1_1 0x00
 #define C1_2 0x01
 #define C1_3 0x02
