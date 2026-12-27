@@ -99,11 +99,18 @@ void is31fl3742a_select_page(uint8_t index, uint8_t page) {
     is31fl3742a_write_register(index, IS31FL3742A_REG_COMMAND, page);
 }
 
-static void is31fl3742a_write_pwm_chunk(uint8_t index, uint8_t chunk) {
-    // Assumes page 0 is already selected.
+static bool is31fl3742a_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
+    if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
+        return false;
+    }
+
     uint8_t offset = chunk * IS31FL3742A_PWM_REGISTERS_PER_CHUNK;
 
     driver_buffers[index].pwm_buffer_dirty[chunk] = false;
+
+    if (select_page) {
+        is31fl3742a_select_page(index, IS31FL3742A_COMMAND_PWM);
+    }
 
 #if IS31FL3742A_I2C_PERSISTENCE > 0
     for (uint8_t i = 0; i < IS31FL3742A_I2C_PERSISTENCE; i++) {
@@ -112,6 +119,8 @@ static void is31fl3742a_write_pwm_chunk(uint8_t index, uint8_t chunk) {
 #else
     i2c_write_register(i2c_addresses[index] << 1, offset, driver_buffers[index].pwm_buffer + offset, IS31FL3742A_PWM_REGISTERS_PER_CHUNK, IS31FL3742A_I2C_TIMEOUT);
 #endif
+
+    return true;
 }
 
 void is31fl3742a_init_drivers(void) {
@@ -202,16 +211,11 @@ void is31fl3742a_set_scaling_register(uint8_t index, uint8_t red, uint8_t green,
 }
 
 void is31fl3742a_update_pwm_buffers(uint8_t index) {
-    bool page_selected = false;
+    bool select_page = true;
 
     for (uint8_t i = 0; i < IS31FL3742A_CHUNK_COUNT; i++) {
-        if (driver_buffers[index].pwm_buffer_dirty[i]) {
-            if (!page_selected) {
-                is31fl3742a_select_page(index, IS31FL3742A_COMMAND_PWM);
-                page_selected = true;
-            }
-
-            is31fl3742a_write_pwm_chunk(index, i);
+        if (is31fl3742a_flush_chunk(index, i, select_page)) {
+            select_page = false;
         }
     }
 }
@@ -232,18 +236,6 @@ void is31fl3742a_flush(void) {
     for (uint8_t i = 0; i < IS31FL3742A_DRIVER_COUNT; i++) {
         is31fl3742a_update_pwm_buffers(i);
     }
-}
-
-static bool is31fl3742a_flush_chunk(uint8_t index, uint8_t chunk) {
-    if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
-        return false;
-    }
-
-    // The page may have been changed since the previous chunk.
-    is31fl3742a_select_page(index, IS31FL3742A_COMMAND_PWM);
-    is31fl3742a_write_pwm_chunk(index, chunk);
-
-    return true;
 }
 
 bool is31fl3742a_flush_partial(void) {

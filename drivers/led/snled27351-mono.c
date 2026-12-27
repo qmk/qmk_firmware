@@ -57,7 +57,7 @@ const uint8_t i2c_addresses[SNLED27351_DRIVER_COUNT] = {
 // The control buffers match the PG0 LED On/Off registers.
 // Storing them like this is optimal for I2C transfers to the registers.
 // We could optimize this and take out the unused registers from these
-// buffers and the transfers in snled27351_write_pwm_chunk() but it's
+// buffers and the transfers in snled27351_flush_chunk() but it's
 // probably not worth the extra complexity.
 typedef struct snled27351_driver_t {
     uint8_t pwm_buffer[SNLED27351_PWM_REGISTER_COUNT];
@@ -87,11 +87,18 @@ void snled27351_select_page(uint8_t index, uint8_t page) {
     snled27351_write_register(index, SNLED27351_REG_COMMAND, page);
 }
 
-static void snled27351_write_pwm_chunk(uint8_t index, uint8_t chunk) {
-    // Assumes PG1 is already selected.
+static bool snled27351_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
+    if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
+        return false;
+    }
+
     uint8_t offset = chunk * SNLED27351_PWM_REGISTERS_PER_CHUNK;
 
     driver_buffers[index].pwm_buffer_dirty[chunk] = false;
+
+    if (select_page) {
+        snled27351_select_page(index, SNLED27351_COMMAND_PWM);
+    }
 
 #if SNLED27351_I2C_PERSISTENCE > 0
     for (uint8_t i = 0; i < SNLED27351_I2C_PERSISTENCE; i++) {
@@ -100,6 +107,8 @@ static void snled27351_write_pwm_chunk(uint8_t index, uint8_t chunk) {
 #else
     i2c_write_register(i2c_addresses[index] << 1, offset, driver_buffers[index].pwm_buffer + offset, SNLED27351_PWM_REGISTERS_PER_CHUNK, SNLED27351_I2C_TIMEOUT);
 #endif
+
+    return true;
 }
 
 void snled27351_init_drivers(void) {
@@ -208,16 +217,11 @@ void snled27351_set_led_control_register(uint8_t index, bool value) {
 }
 
 void snled27351_update_pwm_buffers(uint8_t index) {
-    bool page_selected = false;
+    bool select_page = true;
 
     for (uint8_t i = 0; i < SNLED27351_CHUNK_COUNT; i++) {
-        if (driver_buffers[index].pwm_buffer_dirty[i]) {
-            if (!page_selected) {
-                snled27351_select_page(index, SNLED27351_COMMAND_PWM);
-                page_selected = true;
-            }
-
-            snled27351_write_pwm_chunk(index, i);
+        if (snled27351_flush_chunk(index, i, select_page)) {
+            select_page = false;
         }
     }
 }
@@ -238,18 +242,6 @@ void snled27351_flush(void) {
     for (uint8_t i = 0; i < SNLED27351_DRIVER_COUNT; i++) {
         snled27351_update_pwm_buffers(i);
     }
-}
-
-static bool snled27351_flush_chunk(uint8_t index, uint8_t chunk) {
-    if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
-        return false;
-    }
-
-    // The page may have been changed since the previous chunk.
-    snled27351_select_page(index, SNLED27351_COMMAND_PWM);
-    snled27351_write_pwm_chunk(index, chunk);
-
-    return true;
 }
 
 bool snled27351_flush_partial(void) {

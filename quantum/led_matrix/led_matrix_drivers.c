@@ -21,8 +21,8 @@
  *
  *    const led_matrix_driver_t led_matrix_driver;
  *
- * All members must be provided. Keyboard custom drivers must define this
- * in their own files.
+ * All members must be provided, except flush_partial. Keyboard custom
+ * drivers must define this in their own files.
  */
 
 #if defined(LED_MATRIX_IS31FL3218)

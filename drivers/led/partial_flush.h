@@ -14,25 +14,20 @@
  *
  * \param driver_count The number of driver ICs.
  * \param chunk_count The number of chunks in the buffer of each IC.
- * \param flush_chunk Sends the given chunk if it has changed. Returns whether it was sent.
+ * \param flush_chunk Sends the given chunk if it has changed, selecting its page first if asked to. Returns whether it was sent.
  *
  * \return false once the pass is complete.
  */
-static inline bool partial_flush(uint8_t driver_count, uint8_t chunk_count, bool (*flush_chunk)(uint8_t index, uint8_t chunk)) {
+static inline bool partial_flush(uint8_t driver_count, uint8_t chunk_count, bool (*flush_chunk)(uint8_t index, uint8_t chunk, bool select_page)) {
     static uint8_t index = 0;
     static uint8_t chunk = 0;
 
-    while (index < driver_count) {
-        uint8_t current_index = index;
-        uint8_t current_chunk = chunk;
-
-        if (++chunk == chunk_count) {
-            chunk = 0;
-            index++;
-        }
-
-        if (flush_chunk(current_index, current_chunk)) {
-            return true;
+    for (; index < driver_count; index++, chunk = 0) {
+        while (chunk < chunk_count) {
+            // The page may have been changed since the previous chunk.
+            if (flush_chunk(index, chunk++, true)) {
+                return true;
+            }
         }
     }
 

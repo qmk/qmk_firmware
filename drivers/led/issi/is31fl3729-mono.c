@@ -106,7 +106,7 @@ void is31fl3729_write_register(uint8_t index, uint8_t reg, uint8_t data) {
 #endif
 }
 
-static bool is31fl3729_flush_chunk(uint8_t index, uint8_t chunk) {
+static bool is31fl3729_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
     if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
         return false;
     }
@@ -199,7 +199,7 @@ void is31fl3729_set_scaling_register(uint8_t index, uint8_t value) {
 
 void is31fl3729_update_pwm_buffers(uint8_t index) {
     for (uint8_t i = 0; i < IS31FL3729_CHUNK_COUNT; i++) {
-        is31fl3729_flush_chunk(index, i);
+        is31fl3729_flush_chunk(index, i, false);
     }
 }
 

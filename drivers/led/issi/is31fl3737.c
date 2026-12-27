@@ -69,7 +69,7 @@ const uint8_t i2c_addresses[IS31FL3737_DRIVER_COUNT] = {
 // The control buffers match the page 0 LED On/Off registers.
 // Storing them like this is optimal for I2C transfers to the registers.
 // We could optimize this and take out the unused registers from these
-// buffers and the transfers in is31fl3737_write_pwm_chunk() but it's
+// buffers and the transfers in is31fl3737_flush_chunk() but it's
 // probably not worth the extra complexity.
 typedef struct is31fl3737_driver_t {
     uint8_t pwm_buffer[IS31FL3737_PWM_REGISTER_COUNT];
@@ -100,11 +100,18 @@ void is31fl3737_select_page(uint8_t index, uint8_t page) {
     is31fl3737_write_register(index, IS31FL3737_REG_COMMAND, page);
 }
 
-static void is31fl3737_write_pwm_chunk(uint8_t index, uint8_t chunk) {
-    // Assumes page 1 is already selected.
+static bool is31fl3737_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
+    if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
+        return false;
+    }
+
     uint8_t offset = chunk * IS31FL3737_PWM_REGISTERS_PER_CHUNK;
 
     driver_buffers[index].pwm_buffer_dirty[chunk] = false;
+
+    if (select_page) {
+        is31fl3737_select_page(index, IS31FL3737_COMMAND_PWM);
+    }
 
 #if IS31FL3737_I2C_PERSISTENCE > 0
     for (uint8_t i = 0; i < IS31FL3737_I2C_PERSISTENCE; i++) {
@@ -113,6 +120,8 @@ static void is31fl3737_write_pwm_chunk(uint8_t index, uint8_t chunk) {
 #else
     i2c_write_register(i2c_addresses[index] << 1, offset, driver_buffers[index].pwm_buffer + offset, IS31FL3737_PWM_REGISTERS_PER_CHUNK, IS31FL3737_I2C_TIMEOUT);
 #endif
+
+    return true;
 }
 
 void is31fl3737_init_drivers(void) {
@@ -229,16 +238,11 @@ void is31fl3737_set_led_control_register(uint8_t index, bool red, bool green, bo
 }
 
 void is31fl3737_update_pwm_buffers(uint8_t index) {
-    bool page_selected = false;
+    bool select_page = true;
 
     for (uint8_t i = 0; i < IS31FL3737_CHUNK_COUNT; i++) {
-        if (driver_buffers[index].pwm_buffer_dirty[i]) {
-            if (!page_selected) {
-                is31fl3737_select_page(index, IS31FL3737_COMMAND_PWM);
-                page_selected = true;
-            }
-
-            is31fl3737_write_pwm_chunk(index, i);
+        if (is31fl3737_flush_chunk(index, i, select_page)) {
+            select_page = false;
         }
     }
 }
@@ -259,18 +263,6 @@ void is31fl3737_flush(void) {
     for (uint8_t i = 0; i < IS31FL3737_DRIVER_COUNT; i++) {
         is31fl3737_update_pwm_buffers(i);
     }
-}
-
-static bool is31fl3737_flush_chunk(uint8_t index, uint8_t chunk) {
-    if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
-        return false;
-    }
-
-    // The page may have been changed since the previous chunk.
-    is31fl3737_select_page(index, IS31FL3737_COMMAND_PWM);
-    is31fl3737_write_pwm_chunk(index, chunk);
-
-    return true;
 }
 
 bool is31fl3737_flush_partial(void) {

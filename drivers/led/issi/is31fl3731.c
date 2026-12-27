@@ -81,7 +81,7 @@ void is31fl3731_select_page(uint8_t index, uint8_t page) {
     is31fl3731_write_register(index, IS31FL3731_REG_COMMAND, page);
 }
 
-static bool is31fl3731_flush_chunk(uint8_t index, uint8_t chunk) {
+static bool is31fl3731_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
     if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
         return false;
     }
@@ -233,7 +233,7 @@ void is31fl3731_set_led_control_register(uint8_t index, bool red, bool green, bo
 
 void is31fl3731_update_pwm_buffers(uint8_t index) {
     for (uint8_t i = 0; i < IS31FL3731_CHUNK_COUNT; i++) {
-        is31fl3731_flush_chunk(index, i);
+        is31fl3731_flush_chunk(index, i, false);
     }
 }
 
