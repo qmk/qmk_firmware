@@ -376,6 +376,9 @@ void led_matrix_task(void) {
             }
             break;
         case FLUSHING:
+            if (led_matrix_driver.flush_partial && led_matrix_driver.flush_partial()) {
+                break;
+            }
             led_task_flush(effect);
             break;
         case SYNCING:
