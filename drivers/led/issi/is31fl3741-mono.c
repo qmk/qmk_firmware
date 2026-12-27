@@ -20,10 +20,16 @@
 #include "is31fl3741-mono.h"
 #include "i2c_master.h"
 #include "gpio.h"
+#include "led/partial_flush.h"
 #include "wait.h"
 
 #define IS31FL3741_PWM_0_REGISTER_COUNT 180
 #define IS31FL3741_PWM_1_REGISTER_COUNT 171
+#define IS31FL3741_PWM_0_REGISTERS_PER_CHUNK 30
+#define IS31FL3741_PWM_1_REGISTERS_PER_CHUNK 19
+#define IS31FL3741_PWM_0_CHUNK_COUNT (IS31FL3741_PWM_0_REGISTER_COUNT / IS31FL3741_PWM_0_REGISTERS_PER_CHUNK)
+#define IS31FL3741_PWM_1_CHUNK_COUNT (IS31FL3741_PWM_1_REGISTER_COUNT / IS31FL3741_PWM_1_REGISTERS_PER_CHUNK)
+#define IS31FL3741_CHUNK_COUNT (IS31FL3741_PWM_0_CHUNK_COUNT + IS31FL3741_PWM_1_CHUNK_COUNT)
 #define IS31FL3741_SCALING_0_REGISTER_COUNT 180
 #define IS31FL3741_SCALING_1_REGISTER_COUNT 171
 
@@ -72,12 +78,12 @@ const uint8_t i2c_addresses[IS31FL3741_DRIVER_COUNT] = {
 // The scaling buffers match the page 2 and 3 LED On/Off registers.
 // Storing them like this is optimal for I2C transfers to the registers.
 // We could optimize this and take out the unused registers from these
-// buffers and the transfers in is31fl3741_write_pwm_buffer() but it's
+// buffers and the transfers in is31fl3741_write_pwm_chunk() but it's
 // probably not worth the extra complexity.
 typedef struct is31fl3741_driver_t {
     uint8_t pwm_buffer_0[IS31FL3741_PWM_0_REGISTER_COUNT];
     uint8_t pwm_buffer_1[IS31FL3741_PWM_1_REGISTER_COUNT];
-    bool    pwm_buffer_dirty;
+    bool    pwm_buffer_dirty[IS31FL3741_CHUNK_COUNT];
     uint8_t scaling_buffer_0[IS31FL3741_SCALING_0_REGISTER_COUNT];
     uint8_t scaling_buffer_1[IS31FL3741_SCALING_1_REGISTER_COUNT];
     bool    scaling_buffer_dirty;
@@ -86,7 +92,7 @@ typedef struct is31fl3741_driver_t {
 is31fl3741_driver_t driver_buffers[IS31FL3741_DRIVER_COUNT] = {{
     .pwm_buffer_0         = {0},
     .pwm_buffer_1         = {0},
-    .pwm_buffer_dirty     = false,
+    .pwm_buffer_dirty     = {false},
     .scaling_buffer_0     = {0},
     .scaling_buffer_1     = {0},
     .scaling_buffer_dirty = false,
@@ -107,36 +113,33 @@ void is31fl3741_select_page(uint8_t index, uint8_t page) {
     is31fl3741_write_register(index, IS31FL3741_REG_COMMAND, page);
 }
 
-void is31fl3741_write_pwm_buffer(uint8_t index) {
-    is31fl3741_select_page(index, IS31FL3741_COMMAND_PWM_0);
+static void is31fl3741_select_chunk_page(uint8_t index, uint8_t chunk) {
+    is31fl3741_select_page(index, chunk < IS31FL3741_PWM_0_CHUNK_COUNT ? IS31FL3741_COMMAND_PWM_0 : IS31FL3741_COMMAND_PWM_1);
+}
 
-    // Transmit PWM0 registers in 6 transfers of 30 bytes.
+static void is31fl3741_write_pwm_chunk(uint8_t index, uint8_t chunk) {
+    // Assumes the page of this chunk is already selected.
+    // Chunks 0-5 are the PWM0 registers, in transfers of 30 bytes.
+    // Chunks 6-14 are the PWM1 registers, in transfers of 19 bytes.
+    uint8_t *data   = driver_buffers[index].pwm_buffer_0;
+    uint8_t  size   = IS31FL3741_PWM_0_REGISTERS_PER_CHUNK;
+    uint8_t  offset = chunk * IS31FL3741_PWM_0_REGISTERS_PER_CHUNK;
 
-    // Iterate over the pwm_buffer_0 contents at 30 byte intervals.
-    for (uint8_t i = 0; i < IS31FL3741_PWM_0_REGISTER_COUNT; i += 30) {
-#if IS31FL3741_I2C_PERSISTENCE > 0
-        for (uint8_t j = 0; j < IS31FL3741_I2C_PERSISTENCE; j++) {
-            if (i2c_write_register(i2c_addresses[index] << 1, i, driver_buffers[index].pwm_buffer_0 + i, 30, IS31FL3741_I2C_TIMEOUT) == I2C_STATUS_SUCCESS) break;
-        }
-#else
-        i2c_write_register(i2c_addresses[index] << 1, i, driver_buffers[index].pwm_buffer_0 + i, 30, IS31FL3741_I2C_TIMEOUT);
-#endif
+    if (chunk >= IS31FL3741_PWM_0_CHUNK_COUNT) {
+        data   = driver_buffers[index].pwm_buffer_1;
+        size   = IS31FL3741_PWM_1_REGISTERS_PER_CHUNK;
+        offset = (chunk - IS31FL3741_PWM_0_CHUNK_COUNT) * IS31FL3741_PWM_1_REGISTERS_PER_CHUNK;
     }
 
-    is31fl3741_select_page(index, IS31FL3741_COMMAND_PWM_1);
+    driver_buffers[index].pwm_buffer_dirty[chunk] = false;
 
-    // Transmit PWM1 registers in 9 transfers of 19 bytes.
-
-    // Iterate over the pwm_buffer_1 contents at 19 byte intervals.
-    for (uint8_t i = 0; i < IS31FL3741_PWM_1_REGISTER_COUNT; i += 19) {
 #if IS31FL3741_I2C_PERSISTENCE > 0
-        for (uint8_t i = 0; i < IS31FL3741_I2C_PERSISTENCE; i++) {
-            if (i2c_write_register(i2c_addresses[index] << 1, i, driver_buffers[index].pwm_buffer_1 + i, 19, IS31FL3741_I2C_TIMEOUT) == I2C_STATUS_SUCCESS) break;
-        }
-#else
-        i2c_write_register(i2c_addresses[index] << 1, i, driver_buffers[index].pwm_buffer_1 + i, 19, IS31FL3741_I2C_TIMEOUT);
-#endif
+    for (uint8_t i = 0; i < IS31FL3741_I2C_PERSISTENCE; i++) {
+        if (i2c_write_register(i2c_addresses[index] << 1, offset, data + offset, size, IS31FL3741_I2C_TIMEOUT) == I2C_STATUS_SUCCESS) break;
     }
+#else
+    i2c_write_register(i2c_addresses[index] << 1, offset, data + offset, size, IS31FL3741_I2C_TIMEOUT);
+#endif
 }
 
 void is31fl3741_init_drivers(void) {
@@ -196,8 +199,12 @@ uint8_t get_pwm_value(uint8_t driver, uint16_t reg) {
 void set_pwm_value(uint8_t driver, uint16_t reg, uint8_t value) {
     if (reg & 0x100) {
         driver_buffers[driver].pwm_buffer_1[reg & 0xFF] = value;
+
+        driver_buffers[driver].pwm_buffer_dirty[IS31FL3741_PWM_0_CHUNK_COUNT + (reg & 0xFF) / IS31FL3741_PWM_1_REGISTERS_PER_CHUNK] = true;
     } else {
         driver_buffers[driver].pwm_buffer_0[reg] = value;
+
+        driver_buffers[driver].pwm_buffer_dirty[reg / IS31FL3741_PWM_0_REGISTERS_PER_CHUNK] = true;
     }
 }
 
@@ -212,7 +219,6 @@ void is31fl3741_set_value(int index, uint8_t value) {
         }
 
         set_pwm_value(led.driver, led.v, value);
-        driver_buffers[led.driver].pwm_buffer_dirty = true;
     }
 }
 
@@ -240,16 +246,26 @@ void is31fl3741_set_led_control_register(uint8_t index, bool value) {
 }
 
 void is31fl3741_update_pwm_buffers(uint8_t index) {
-    if (driver_buffers[index].pwm_buffer_dirty) {
-        is31fl3741_write_pwm_buffer(index);
+    bool page_selected = false;
 
-        driver_buffers[index].pwm_buffer_dirty = false;
+    for (uint8_t i = 0; i < IS31FL3741_CHUNK_COUNT; i++) {
+        if (i == IS31FL3741_PWM_0_CHUNK_COUNT) {
+            page_selected = false;
+        }
+
+        if (driver_buffers[index].pwm_buffer_dirty[i]) {
+            if (!page_selected) {
+                is31fl3741_select_chunk_page(index, i);
+                page_selected = true;
+            }
+
+            is31fl3741_write_pwm_chunk(index, i);
+        }
     }
 }
 
 void is31fl3741_set_pwm_buffer(const is31fl3741_led_t *pled, uint8_t value) {
     set_pwm_value(pled->driver, pled->v, value);
-    driver_buffers[pled->driver].pwm_buffer_dirty = true;
 }
 
 void is31fl3741_update_led_control_registers(uint8_t index) {
@@ -279,4 +295,20 @@ void is31fl3741_flush(void) {
     for (uint8_t i = 0; i < IS31FL3741_DRIVER_COUNT; i++) {
         is31fl3741_update_pwm_buffers(i);
     }
+}
+
+static bool is31fl3741_flush_chunk(uint8_t index, uint8_t chunk) {
+    if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
+        return false;
+    }
+
+    // The page may have been changed since the previous chunk.
+    is31fl3741_select_chunk_page(index, chunk);
+    is31fl3741_write_pwm_chunk(index, chunk);
+
+    return true;
+}
+
+bool is31fl3741_flush_partial(void) {
+    return partial_flush(IS31FL3741_DRIVER_COUNT, IS31FL3741_CHUNK_COUNT, is31fl3741_flush_chunk);
 }
