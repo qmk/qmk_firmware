@@ -19,6 +19,7 @@
 #include "is31fl3731.h"
 #include "i2c_master.h"
 #include "gpio.h"
+#include "led/partial_flush.h"
 #include "wait.h"
 
 #define IS31FL3731_PWM_REGISTER_COUNT 144
@@ -50,7 +51,7 @@ const uint8_t i2c_addresses[IS31FL3731_DRIVER_COUNT] = {
 // These buffers match the IS31FL3731 PWM registers 0x24-0xB3.
 // Storing them like this is optimal for I2C transfers to the registers.
 // We could optimize this and take out the unused registers from these
-// buffers and the transfers in is31fl3731_write_pwm_buffer() but it's
+// buffers and the transfers in is31fl3731_flush_chunk() but it's
 // probably not worth the extra complexity.
 typedef struct is31fl3731_driver_t {
     uint8_t pwm_buffer[IS31FL3731_PWM_REGISTER_COUNT];
@@ -80,7 +81,11 @@ void is31fl3731_select_page(uint8_t index, uint8_t page) {
     is31fl3731_write_register(index, IS31FL3731_REG_COMMAND, page);
 }
 
-static void is31fl3731_write_pwm_chunk(uint8_t index, uint8_t chunk) {
+static bool is31fl3731_flush_chunk(uint8_t index, uint8_t chunk) {
+    if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
+        return false;
+    }
+
     // Assumes page 0 is already selected.
     uint8_t offset = chunk * IS31FL3731_PWM_REGISTERS_PER_CHUNK;
 
@@ -93,6 +98,8 @@ static void is31fl3731_write_pwm_chunk(uint8_t index, uint8_t chunk) {
 #else
     i2c_write_register(i2c_addresses[index] << 1, IS31FL3731_FRAME_REG_PWM + offset, driver_buffers[index].pwm_buffer + offset, IS31FL3731_PWM_REGISTERS_PER_CHUNK, IS31FL3731_I2C_TIMEOUT);
 #endif
+
+    return true;
 }
 
 void is31fl3731_init_drivers(void) {
@@ -226,9 +233,7 @@ void is31fl3731_set_led_control_register(uint8_t index, bool red, bool green, bo
 
 void is31fl3731_update_pwm_buffers(uint8_t index) {
     for (uint8_t i = 0; i < IS31FL3731_CHUNK_COUNT; i++) {
-        if (driver_buffers[index].pwm_buffer_dirty[i]) {
-            is31fl3731_write_pwm_chunk(index, i);
-        }
+        is31fl3731_flush_chunk(index, i);
     }
 }
 
@@ -249,26 +254,5 @@ void is31fl3731_flush(void) {
 }
 
 bool is31fl3731_flush_partial(void) {
-    // Each chunk is visited once per pass, so that a chunk which is
-    // constantly being changed cannot hold back the others.
-    static uint8_t index = 0;
-    static uint8_t chunk = 0;
-
-    while (index < IS31FL3731_DRIVER_COUNT) {
-        uint8_t current_index = index;
-        uint8_t current_chunk = chunk;
-
-        if (++chunk == IS31FL3731_CHUNK_COUNT) {
-            chunk = 0;
-            index++;
-        }
-
-        if (driver_buffers[current_index].pwm_buffer_dirty[current_chunk]) {
-            is31fl3731_write_pwm_chunk(current_index, current_chunk);
-            return true;
-        }
-    }
-
-    index = 0;
-    return false;
+    return partial_flush(IS31FL3731_DRIVER_COUNT, IS31FL3731_CHUNK_COUNT, is31fl3731_flush_chunk);
 }
