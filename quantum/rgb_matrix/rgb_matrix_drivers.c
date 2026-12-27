@@ -138,6 +138,7 @@ const rgb_matrix_driver_t rgb_matrix_driver = {
 const rgb_matrix_driver_t rgb_matrix_driver = {
     .init          = snled27351_init_drivers,
     .flush         = snled27351_flush,
+    .flush_partial = snled27351_flush_partial,
     .set_color     = snled27351_set_color,
     .set_color_all = snled27351_set_color_all,
 };
