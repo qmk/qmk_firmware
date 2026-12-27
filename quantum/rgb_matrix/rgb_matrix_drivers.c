@@ -75,6 +75,7 @@ const rgb_matrix_driver_t rgb_matrix_driver = {
 const rgb_matrix_driver_t rgb_matrix_driver = {
     .init          = is31fl3736_init_drivers,
     .flush         = is31fl3736_flush,
+    .flush_partial = is31fl3736_flush_partial,
     .set_color     = is31fl3736_set_color,
     .set_color_all = is31fl3736_set_color_all,
 };
