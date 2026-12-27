@@ -15,6 +15,7 @@
  * \param driver_count The number of driver ICs.
  * \param chunk_count The number of chunks in the buffer of each IC.
  * \param flush_chunk Sends the given chunk if it has changed, selecting its page first if asked to. Returns whether it was sent.
+ *                    Should always be inlined, as it is called for every chunk, changed or not.
  *
  * \return false once the pass is complete.
  */

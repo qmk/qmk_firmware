@@ -142,7 +142,7 @@ void snled27351_update_led_control_registers(uint8_t index);
 void snled27351_flush(void);
 
 // Sends at most one changed chunk of the buffer.
-// Returns false once there is nothing left to send.
+// Returns false at the end of each pass over the buffer.
 bool snled27351_flush_partial(void);
 
 void snled27351_sw_return_normal(uint8_t index);

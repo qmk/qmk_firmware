@@ -94,7 +94,7 @@ void is31fl3741_set_pwm_buffer(const is31fl3741_led_t *pled, uint8_t value);
 void is31fl3741_flush(void);
 
 // Sends at most one changed chunk of the buffer.
-// Returns false once there is nothing left to send.
+// Returns false at the end of each pass over the buffer.
 bool is31fl3741_flush_partial(void);
 
 #define IS31FL3741_PDR_0_OHM 0b000   // No pull-down resistor

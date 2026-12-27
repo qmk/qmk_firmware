@@ -79,7 +79,7 @@ void is31fl3729_update_scaling_registers(uint8_t index);
 void is31fl3729_flush(void);
 
 // Sends at most one changed chunk of the buffer.
-// Returns false once there is nothing left to send.
+// Returns false at the end of each pass over the buffer.
 bool is31fl3729_flush_partial(void);
 
 #define IS31FL3729_SW_PULLDOWN_0_OHM 0b000

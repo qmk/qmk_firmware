@@ -106,11 +106,12 @@ void is31fl3729_write_register(uint8_t index, uint8_t reg, uint8_t data) {
 #endif
 }
 
-static bool is31fl3729_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
+static inline __attribute__((always_inline)) bool is31fl3729_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
     if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
         return false;
     }
 
+    // This driver has no pages, so select_page is not used.
     uint8_t offset = chunk * IS31FL3729_PWM_REGISTERS_PER_CHUNK;
 
     driver_buffers[index].pwm_buffer_dirty[chunk] = false;

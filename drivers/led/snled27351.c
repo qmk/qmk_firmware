@@ -87,7 +87,7 @@ void snled27351_select_page(uint8_t index, uint8_t page) {
     snled27351_write_register(index, SNLED27351_REG_COMMAND, page);
 }
 
-static bool snled27351_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
+static inline __attribute__((always_inline)) bool snled27351_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
     if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
         return false;
     }

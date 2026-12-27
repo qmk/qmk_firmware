@@ -97,7 +97,7 @@ void is31fl3743a_update_scaling_registers(uint8_t index);
 void is31fl3743a_flush(void);
 
 // Sends at most one changed chunk of the buffer.
-// Returns false once there is nothing left to send.
+// Returns false at the end of each pass over the buffer.
 bool is31fl3743a_flush_partial(void);
 
 #define IS31FL3743A_PDR_0_OHM 0b000          // No pull-down resistor

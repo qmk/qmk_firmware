@@ -44,7 +44,7 @@ typedef struct {
     void (*set_value_all)(uint8_t value);
     /* Flush any buffered changes to the hardware. */
     void (*flush)(void);
-    /* Optional. Flush a small part of the buffered changes, so that the matrix can be scanned in between. Returns false once there is nothing left to send. */
+    /* Optional. Flush a small part of the buffered changes, so that the matrix can be scanned in between. Returns false at the end of each pass over the buffers. */
     bool (*flush_partial)(void);
 } led_matrix_driver_t;
 

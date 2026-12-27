@@ -99,7 +99,7 @@ void is31fl3742a_select_page(uint8_t index, uint8_t page) {
     is31fl3742a_write_register(index, IS31FL3742A_REG_COMMAND, page);
 }
 
-static bool is31fl3742a_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
+static inline __attribute__((always_inline)) bool is31fl3742a_flush_chunk(uint8_t index, uint8_t chunk, bool select_page) {
     if (!driver_buffers[index].pwm_buffer_dirty[chunk]) {
         return false;
     }
