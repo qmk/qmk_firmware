@@ -345,7 +345,14 @@ static void led_task_render(uint8_t effect) {
     }
 }
 
-static void led_task_flush(uint8_t effect) {
+static void led_task_flush(uint8_t effect, bool allow_partial) {
+    // send one part per scan if the driver can, so that the matrix is scanned in between
+    if (allow_partial && led_matrix_driver.flush_partial && led_matrix_driver.flush_partial()) {
+        // only part of this render is shown, so if it gets interrupted then the next one has to init again
+        led_last_effect = UINT8_MAX;
+        return;
+    }
+
     // update last trackers after the first full render so we can init over several frames
     led_last_effect = effect;
     led_last_enable = led_matrix_eeconfig.enable;
@@ -376,10 +383,7 @@ void led_matrix_task(void) {
             }
             break;
         case FLUSHING:
-            if (led_matrix_driver.flush_partial && led_matrix_driver.flush_partial()) {
-                break;
-            }
-            led_task_flush(effect);
+            led_task_flush(effect, true);
             break;
         case SYNCING:
             led_task_sync();
@@ -482,7 +486,7 @@ void led_matrix_set_suspend_state(bool state) {
 #ifdef LED_MATRIX_SLEEP
     if (state && !suspend_state && is_keyboard_master()) { // only run if turning off, and only once
         led_task_render(0);                                // turn off all LEDs when suspending
-        led_task_flush(0);                                 // and actually flash led state to LEDs
+        led_task_flush(0, false);                          // and actually flash led state to LEDs
     }
     suspend_state = state;
 #endif
