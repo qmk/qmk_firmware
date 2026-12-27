@@ -45,6 +45,7 @@ const led_matrix_driver_t led_matrix_driver = {
 const led_matrix_driver_t led_matrix_driver = {
     .init          = is31fl3729_init_drivers,
     .flush         = is31fl3729_flush,
+    .flush_partial = is31fl3729_flush_partial,
     .set_value     = is31fl3729_set_value,
     .set_value_all = is31fl3729_set_value_all,
 };
