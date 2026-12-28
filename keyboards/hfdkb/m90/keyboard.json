@@ -8,7 +8,7 @@
     "usb": {
         "vid": "0xFFFE",
         "pid": "0x00AC",
-        "device_version": "1.1.0",
+        "device_version": "1.1.7",
         "suspend_wakeup_delay": 1000
     },
     "diode_direction": "ROW2COL",
@@ -36,11 +36,9 @@
     "rgb_matrix": {
         "driver": "snled27351",
         "react_on_keyup": true,
-        "max_brightness": 200,
-        "val_steps": 40,
-        "sat_steps": 48,
-        "speed_steps": 51,
         "sleep": true,
+        "val_steps": 51,
+        "speed_steps": 51,
         "animations": {
             "solid_color": true,
             "breathing": true,
@@ -56,7 +54,8 @@
             "multisplash": true
         },
         "default": {
-            "speed": 153,
+            "speed": 102,
+            "val": 102,
             "hue": 170,
             "animation": "cycle_all"
         },

@@ -49,14 +49,15 @@
 // Other config
 #    define USB_SUSPEND_CHECK_ENABLE
 #    define BT_KEY_NUM 8
-#    define USBLINK_Status readPin(MM_CABLE_PIN)
-#    define CHARGE_Status readPin(MM_CHARGE_PIN)
+#    define USBLINK_Status gpio_read_pin(MM_CABLE_PIN)
+#    define CHARGE_Status gpio_read_pin(MM_CHARGE_PIN)
 #endif
 
 #define LED_Q_INDEX 29
 #define LED_W_INDEX 30
 #define LED_E_INDEX 31
 #define LED_R_INDEX 32
+#define LED_Y_INDEX 34
 #define LED_LWIN_INDEX 72
 #define LED_CAPS_INDEX 43
 

@@ -160,22 +160,27 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
 
     switch (keycode) {
         case RM_TOGG: {
-            if (record->event.pressed) {
-                switch (rgb_matrix_get_flags()) {
-                    case LED_FLAG_ALL: {
-                        rgb_matrix_set_flags(LED_FLAG_NONE);
-                        rgb_matrix_set_color_all(RGB_OFF);
-                    } break;
-                    default: {
-                        rgb_matrix_set_flags(LED_FLAG_ALL);
-                    } break;
+            extern bool no_indicator_under_srgb;
+            if (!no_indicator_under_srgb) {
+                if (record->event.pressed) {
+                    switch (rgb_matrix_get_flags()) {
+                        case LED_FLAG_ALL: {
+                            rgb_matrix_set_flags(LED_FLAG_NONE);
+                            rgb_matrix_set_color_all(RGB_OFF);
+                        } break;
+                        default: {
+                            rgb_matrix_set_flags(LED_FLAG_ALL);
+                        } break;
+                    }
                 }
+                if (!rgb_matrix_is_enabled()) {
+                    rgb_matrix_set_flags(LED_FLAG_ALL);
+                    rgb_matrix_enable();
+                }
+                return false;
+            } else {
+                return false;
             }
-            if (!rgb_matrix_is_enabled()) {
-                rgb_matrix_set_flags(LED_FLAG_ALL);
-                rgb_matrix_enable();
-            }
-            return false;
         }
         default:
             break;

@@ -15,6 +15,7 @@
 #include "usb_main.h"
 #include "dynamic_keymap.h"
 #include "bled.h"
+#include "signalrgb.h"
 
 // #include "wwdg.h"
 
@@ -683,6 +684,10 @@ void bt_switch_mode(uint8_t last_mode, uint8_t now_mode, uint8_t reset) {
     // Reset wireless indicator timer if switching between different devices
     if (last_mode != now_mode) {
         last_total_time = timer_read32();
+
+#ifdef RGB_MATRIX_ENABLE
+        open_rgb();
+#endif
     }
 
     // Update device state
@@ -776,6 +781,8 @@ void bt_switch_mode(uint8_t last_mode, uint8_t now_mode, uint8_t reset) {
 // Other key processing functions
 // ===========================================
 static bool bt_process_record_other(uint16_t keycode, keyrecord_t *record) {
+    extern bool no_indicator_under_srgb;
+
     if (dev_info.devs == DEVS_2_4G) {
         if ((keycode == BT_USB) || (keycode >= BT_HOST1 && keycode <= BT_HOST3)) return false;
     }
@@ -846,26 +853,36 @@ static bool bt_process_record_other(uint16_t keycode, keyrecord_t *record) {
         } break;
 
         case RGB_TEST: {
-            if (record->event.pressed) {
-                if (!dev_info.rgb_test_en) {
-                    dev_info.rgb_test_en = true;
-                } else {
-                    dev_info.rgb_test_en = false;
+            if (!no_indicator_under_srgb) {
+                if (record->event.pressed) {
+                    if (!dev_info.rgb_test_en) {
+                        dev_info.rgb_test_en = true;
+                    } else {
+                        dev_info.rgb_test_en = false;
+                    }
+                    eeconfig_update_user(dev_info.raw);
                 }
-                eeconfig_update_user(dev_info.raw);
             }
         } break;
 
         case RM_NEXT: {
-            if (!record->event.pressed) {
-                if (dev_info.rgb_test_en) {
-                    dev_info.rgb_test_en = false;
-                    eeconfig_update_user(dev_info.raw);
-                    return false;
+            if (!no_indicator_under_srgb) {
+                if (!record->event.pressed) {
+                    if (dev_info.rgb_test_en) {
+                        dev_info.rgb_test_en = false;
+                        eeconfig_update_user(dev_info.raw);
+                        return false;
+                    }
+#ifdef SIGNALRGB_SUPPORT_ENABLE
+                    if (rgb_matrix_get_mode() == RGB_MATRIX_MULTISPLASH) {
+                        rgb_matrix_mode(RGB_MATRIX_SOLID_COLOR);
+                        break;
+                    }
+#endif
                 }
+                return true;
             }
-            return true;
-        }
+        } break;
 
         default:
             return true;
@@ -942,9 +959,8 @@ static void bt_used_pin_init(void) {
 
 static void bt_scan_mode(void) {
 #if defined(MM_BT_MODE_PIN) && defined(MM_2G4_MODE_PIN)
-    uint8_t        now_mode   = 0;
-    static uint8_t old_mode   = 0;
-    static bool    first_call = true;
+    uint8_t        now_mode = 0;
+    static uint8_t old_mode = 0;
 
     if (gpio_read_pin(MM_BT_MODE_PIN) && !gpio_read_pin(MM_2G4_MODE_PIN)) {
         now_mode = 0;
@@ -959,19 +975,13 @@ static void bt_scan_mode(void) {
         if (dev_info.devs != DEVS_USB) bt_switch_mode(dev_info.devs, DEVS_USB, false); // usb mode
     }
 
-    if (first_call) {
-        old_mode   = now_mode;
-        first_call = false;
-        return;
-    }
-
-    if ((old_mode != now_mode) && !Low_power) {
+    if ((old_mode != now_mode) && (USBLINK_Status != 0) && !Low_power) {
         old_mode = now_mode;
 
         gpio_write_pin_low(RGB_MATRIX_SHUTDOWN_PIN);
-        wait_ms(1);
+        wait_ms(10);
         gpio_write_pin_high(RGB_MATRIX_SHUTDOWN_PIN);
-
+        wait_ms(10);
         rgb_matrix_init();
     }
 #endif
@@ -1082,8 +1092,9 @@ static void open_rgb(void) {
 
 #ifdef RGB_MATRIX_SHUTDOWN_PIN
         gpio_write_pin_low(RGB_MATRIX_SHUTDOWN_PIN);
-        wait_ms(1);
+        wait_ms(10);
         gpio_write_pin_high(RGB_MATRIX_SHUTDOWN_PIN);
+        wait_ms(10);
         rgb_matrix_init();
 #endif
 
@@ -1421,15 +1432,69 @@ static void bt_bat_query_period(void) {
             // for (uint8_t i = 102; i <= 103; i++) {
             //     rgb_matrix_set_color(i, RGB_RED);
             // }
-            color = (RGB){0, 100, 0}; // 红色
+            color = (RGB){100, 0, 0}; // 红色
         } else {
-            color = (RGB){100, 0, 0}; // 绿色
+            color = (RGB){0, 100, 0}; // 绿色
         }
 
         for (uint8_t i = 0; i < led_count; i++) {
             rgb_matrix_set_color(query_index[i], color.r, color.g, color.b);
         }
     }
+}
+srgb_color_t bat_check_under_srgb(srgb_color_t color, uint8_t index) {
+    if (!query_vol_flag) {
+        return color; // 未显示电量时，保留 SignalRGB 原颜色
+    }
+
+    /*
+     * 显示电量时，先默认关闭所有灯。
+     * 只有命中的电量灯会在下面重新赋色。
+     */
+    color.r = 0;
+    color.g = 0;
+    color.b = 0;
+
+    uint8_t pvol = bts_info.bt_info.pvol;
+    uint8_t led_count;
+    uint8_t query_index[] = BAT_LEVEL_DISPLAY_INDEX;
+
+    if (pvol <= 10) {
+        led_count = 1;
+    } else if (pvol <= 20) {
+        led_count = 2;
+    } else if (pvol <= 40) {
+        led_count = 4;
+    } else if (pvol >= 100) {
+        led_count = 10;
+    } else {
+        led_count = pvol / 10;
+    }
+
+    /*
+     * 查找当前 LED 是否属于电量显示区域。
+     */
+    for (uint8_t i = 0; i < 10; i++) {
+        if (index != query_index[i]) {
+            continue;
+        }
+
+        if (i < led_count) {
+            if (pvol < 30) {
+                color.r = 100;
+                color.g = 0;
+                color.b = 0;
+            } else {
+                color.r = 0;
+                color.g = 100;
+                color.b = 0;
+            }
+        }
+
+        break;
+    }
+
+    return color;
 }
 
 static void show_current_keyboard_state(void) {
@@ -1496,12 +1561,57 @@ static void factory_reset_indicate(void) {
         }
     }
 }
+srgb_color_t factory_reset_indicate_under_srgb(srgb_color_t color) {
+    if (!EE_CLR_flag) {
+        return color;
+    }
+
+    color.r = 0;
+    color.g = 0;
+    color.b = 0;
+
+    if (timer_elapsed32(EE_CLR_press_time) > 300) {
+        EE_CLR_press_time = timer_read32();
+        EE_CLR_press_cnt++;
+    }
+
+    if (EE_CLR_press_cnt > 6) {
+        EE_CLR_press_cnt  = 0;
+        EE_CLR_press_time = 0;
+        EE_CLR_flag       = false;
+
+        eeconfig_init();
+        eeconfig_update_rgb_matrix_default();
+        keymap_config.no_gui = false;
+
+        mode = MODE_WORKING;
+        dip_switch_read(true);
+
+        keymap_config.nkro = 1;
+        eeconfig_update_keymap(&keymap_config);
+
+        if (indicator_status != INDICATOR_OFF) {
+            indicator_status = INDICATOR_CONNECTING;
+            last_total_time  = timer_read32();
+        }
+    }
+
+    if (EE_CLR_press_cnt & 0x1) {
+        color.r = 50;
+        color.g = 100;
+        color.b = 100;
+    }
+
+    return color;
+}
 
 // ===========================================
 // Main RGB indicator functions
 // ===========================================
 bool bt_indicators_advanced(uint8_t led_min, uint8_t led_max) {
-    if (dev_info.rgb_test_en && led_inited && !query_vol_flag) {
+    extern bool no_indicator_under_srgb;
+
+    if (dev_info.rgb_test_en && led_inited && !query_vol_flag && !no_indicator_under_srgb) {
         uint8_t brightness = rgb_matrix_get_val();
         for (uint8_t i = 0; i < 100; i++) {
             rgb_matrix_set_color(i, brightness / 2, brightness / 2, brightness / 2);
@@ -1522,7 +1632,7 @@ bool bt_indicators_advanced(uint8_t led_min, uint8_t led_max) {
     }
 
     // Show the current keyboard state
-    show_current_keyboard_state();
+    if (!no_indicator_under_srgb) show_current_keyboard_state();
 
     if (dev_info.devs == DEVS_USB) {
         usb_indicate();
@@ -1535,27 +1645,53 @@ bool bt_indicators_advanced(uint8_t led_min, uint8_t led_max) {
         }
     }
 
-    bt_bat_query_period();
+    if (!no_indicator_under_srgb) bt_bat_query_period();
 
     // Charging status indicator
     bt_charging_indication();
 
-    if (keymap_config.no_gui) {
-        rgb_matrix_set_color(LED_LWIN_INDEX, 0xC8, 0xC8, 0xC8);
-    }
-
-    if (dev_info.devs == DEVS_USB) {
-        if (!host_keyboard_led_state().num_lock && (USB_DRIVER.state != USB_SUSPENDED) && (get_highest_layer(default_layer_state) == 0)) {
-            rgb_matrix_set_color(LED_NUM_INDEX, 0xC8, 0xC8, 0xC8);
+    if (!no_indicator_under_srgb) {
+        if (keymap_config.no_gui) {
+            rgb_matrix_set_color(GUI_LOCK_LED_INDEX, 0xC8, 0xC8, 0xC8);
         }
-    } else {
-        if (!host_keyboard_led_state().num_lock && bts_info.bt_info.paired && (get_highest_layer(default_layer_state) == 0)) {
-            rgb_matrix_set_color(LED_NUM_INDEX, 0xC8, 0xC8, 0xC8);
+
+        if (dev_info.devs == DEVS_USB) {
+            if (NUM_LOCK_INDICATOR_ON() && (USB_DRIVER.state != USB_SUSPENDED) && (get_highest_layer(default_layer_state) == 0)) {
+                rgb_matrix_set_color(NUM_LOCK_LED_INDEX, 0xC8, 0xC8, 0xC8);
+            }
+        } else {
+            if (NUM_LOCK_INDICATOR_ON() && bts_info.bt_info.paired && !backlight_sleep_flag && (get_highest_layer(default_layer_state) == 0)) {
+                rgb_matrix_set_color(NUM_LOCK_LED_INDEX, 0xC8, 0xC8, 0xC8);
+            }
         }
     }
 
     // Factory reset
-    factory_reset_indicate();
+    if (!no_indicator_under_srgb) factory_reset_indicate();
+
+    static uint32_t bt_send_channel = 0;
+
+    if (!bts_info.bt_info.paired && !bts_info.bt_info.pairing && !kb_sleep_flag && (indicator_status != INDICATOR_PAIRING) && (indicator_status == INDICATOR_CONNECTING)) {
+        if (timer_elapsed32(bt_send_channel) >= 5000) {
+            bt_send_channel = timer_read32();
+            if (dev_info.devs != DEVS_2_4G && dev_info.devs != DEVS_USB) {
+                switch (dev_info.devs) {
+                    case DEVS_HOST1: {
+                        bts_send_vendor(v_host1);
+                    } break;
+                    case DEVS_HOST2: {
+                        bts_send_vendor(v_host2);
+                    } break;
+                    case DEVS_HOST3: {
+                        bts_send_vendor(v_host3);
+                    } break;
+
+                    default: {
+                    } break;
+                }
+            }
+        }
+    }
 
     return true;
 }

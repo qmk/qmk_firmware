@@ -23,8 +23,8 @@
 #    include "uart.h"
 #endif
 
-static void    low_power_indicator(void);
-static uint8_t get_pvol_from_uart(void);
+static void low_power_indicator(void);
+static void get_pvol_from_uart(void);
 
 bool is_charging(void);
 bool is_fully_charged(void);
@@ -39,7 +39,8 @@ static bool low_bat_vol_off = false;
 
 uint8_t pvol = 100;
 
-extern bool low_vol_offed_sleep;
+extern bool     low_vol_offed_sleep;
+extern uint32_t pressed_time;
 
 // static uint8_t  rChr_ChkBuf = 0;
 // static uint8_t  rChr_OldBuf = 0;
@@ -75,6 +76,38 @@ static uint8_t color_tab[][3] = {
     {HSV_PURPLE}, // PURPLE
 };
 
+extern bool no_indicator_under_srgb;
+
+#if defined(RGB_MATRIX_CUSTOM_KB) && defined(RGB_MATRIX_CUSTOM_USER)
+static void rgb_matrix_step_user_effects(bool reverse) {
+    uint8_t mode = rgb_matrix_get_mode();
+
+    if (reverse) {
+        if (mode == RGB_MATRIX_CYCLE_UP_DOWN) {
+            rgb_matrix_mode(RGB_MATRIX_CUSTOM_EFFECT_ROLL_WHITE);
+        } else if (mode == RGB_MATRIX_CUSTOM_EFFECT_ROLL_WHITE) {
+            rgb_matrix_mode(RGB_MATRIX_CYCLE_ALL);
+        } else if (mode == 1) {
+            // Skip the custom ROLL_WHITE and SIGNALRGB modes at the end.
+            rgb_matrix_mode(RGB_MATRIX_CUSTOM_EFFECT_ROLL_WHITE - 1);
+        } else {
+            rgb_matrix_step_reverse();
+        }
+    } else {
+        if (mode == RGB_MATRIX_CYCLE_ALL) {
+            rgb_matrix_mode(RGB_MATRIX_CUSTOM_EFFECT_ROLL_WHITE);
+        } else if (mode == RGB_MATRIX_CUSTOM_EFFECT_ROLL_WHITE) {
+            rgb_matrix_mode(RGB_MATRIX_CYCLE_UP_DOWN);
+        } else if (mode == RGB_MATRIX_CUSTOM_EFFECT_ROLL_WHITE - 1) {
+            // Wrap before reaching the custom ROLL_WHITE and SIGNALRGB modes.
+            rgb_matrix_mode(1);
+        } else {
+            rgb_matrix_step();
+        }
+    }
+}
+#endif
+
 bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
     if (low_bat_vol_off) {
         bts_process_keys(keycode, 0, dev_info.devs, keymap_config.no_gui, KEY_NUM);
@@ -88,59 +121,84 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
 #ifdef RGB_MATRIX_ENABLE
         case QK_RGB_MATRIX_TOGGLE:
-            if (record->event.pressed) {
-                switch (rgb_matrix_get_flags()) {
-                    case LED_FLAG_ALL: {
-                        rgb_matrix_set_flags(LED_FLAG_NONE);
-                        rgb_matrix_set_color_all(0, 0, 0);
-                    } break;
-                    default: {
-                        rgb_matrix_set_flags(LED_FLAG_ALL);
-                    } break;
+            if (!no_indicator_under_srgb) {
+                if (record->event.pressed) {
+                    switch (rgb_matrix_get_flags()) {
+                        case LED_FLAG_ALL: {
+                            rgb_matrix_set_flags(LED_FLAG_NONE);
+                            rgb_matrix_set_color_all(0, 0, 0);
+                        } break;
+                        default: {
+                            rgb_matrix_set_flags(LED_FLAG_ALL);
+                        } break;
+                    }
                 }
-            }
-            if (!rgb_matrix_is_enabled()) {
-                rgb_matrix_set_flags(LED_FLAG_ALL);
-                rgb_matrix_enable();
+                if (!rgb_matrix_is_enabled()) {
+                    rgb_matrix_set_flags(LED_FLAG_ALL);
+                    rgb_matrix_enable();
+                }
             }
             return false;
 #endif
         case RM_HUEU:
-            if (record->event.pressed) {
-                if (dev_info.rgb_test_en) {
-                    dev_info.rgb_test_en = 0;
+            if (!no_indicator_under_srgb) {
+                if (record->event.pressed) {
+                    if (dev_info.rgb_test_en) {
+                        dev_info.rgb_test_en = 0;
+                    }
+                    dev_info.color_index++;
+                    if (dev_info.color_index >= sizeof(color_tab) / sizeof(color_tab[0])) {
+                        dev_info.color_index = 0;
+                    }
+                    rgb_matrix_config.hsv.h = color_tab[dev_info.color_index][0];
+                    eeconfig_update_user(dev_info.raw);
                 }
-                dev_info.color_index++;
-                if (dev_info.color_index >= sizeof(color_tab) / sizeof(color_tab[0])) {
-                    dev_info.color_index = 0;
-                }
-                rgb_matrix_config.hsv.h = color_tab[dev_info.color_index][0];
-                eeconfig_update_user(dev_info.raw);
             }
             return false;
         case RM_HUED:
-            if (record->event.pressed) {
-                if (dev_info.rgb_test_en) {
-                    dev_info.rgb_test_en = 0;
+            if (!no_indicator_under_srgb) {
+                if (record->event.pressed) {
+                    if (dev_info.rgb_test_en) {
+                        dev_info.rgb_test_en = 0;
+                    }
+                    if (dev_info.color_index == 0) {
+                        dev_info.color_index = sizeof(color_tab) / sizeof(color_tab[0]) - 1;
+                    } else {
+                        dev_info.color_index--;
+                    }
+                    rgb_matrix_config.hsv.h = color_tab[dev_info.color_index][0];
+                    eeconfig_update_user(dev_info.raw);
                 }
-                if (dev_info.color_index == 0) {
-                    dev_info.color_index = sizeof(color_tab) / sizeof(color_tab[0]) - 1;
-                } else {
-                    dev_info.color_index--;
-                }
-                rgb_matrix_config.hsv.h = color_tab[dev_info.color_index][0];
-                eeconfig_update_user(dev_info.raw);
             }
             return false;
         case RM_PREV:
         case RM_NEXT:
-            if (record->event.pressed) {
-                if (dev_info.rgb_test_en) {
-                    dev_info.rgb_test_en = 0;
-                    eeconfig_update_user(dev_info.raw);
+            if (!no_indicator_under_srgb) {
+                if (record->event.pressed) {
+                    if (dev_info.rgb_test_en) {
+                        dev_info.rgb_test_en = 0;
+                        eeconfig_update_user(dev_info.raw);
+                    }
                 }
+#if defined(RGB_MATRIX_CUSTOM_KB) && defined(RGB_MATRIX_CUSTOM_USER)
+#    ifdef RGB_TRIGGER_ON_KEYDOWN
+                if (record->event.pressed) {
+#    else
+                if (!record->event.pressed) {
+#    endif
+                    bool reverse = keycode == RM_PREV;
+                    if (get_mods() & MOD_MASK_SHIFT) {
+                        reverse = !reverse;
+                    }
+                    rgb_matrix_step_user_effects(reverse);
+                }
+                return false;
+#else
+                return true;
+#endif
+            } else {
+                return false;
             }
-            return true;
 
         default:
             break;
@@ -178,83 +236,24 @@ void keyboard_post_init_kb(void) {
 }
 
 bool rgb_matrix_indicators_advanced_kb(uint8_t led_min, uint8_t led_max) {
-    if ((rgb_matrix_get_flags() == LED_FLAG_NONE) || low_bat_vol) {
+    if (((rgb_matrix_get_flags() == LED_FLAG_NONE) || low_bat_vol) && !no_indicator_under_srgb) {
         rgb_matrix_set_color_all(0, 0, 0);
     }
 
-    rgb_matrix_set_color(LED_MAC_OS_INDEX, 0, 0, 0);
+    rgb_matrix_set_color(LED_PWR_INDEX, 0, 0, 0);
 
-    if (dev_info.rgb_test_en) {
+    if (dev_info.rgb_test_en && (rgb_matrix_get_flags() != LED_FLAG_NONE) && !no_indicator_under_srgb) {
         uint8_t brightness = rgb_matrix_get_val();
         for (uint8_t i = 0; i <= 83; i++) {
-            rgb_matrix_set_color(i, brightness, brightness, brightness);
+            rgb_matrix_set_color(i, brightness * 2 / 5, brightness, brightness);
         }
     }
 
-    if (keymap_config.no_gui) {
-        rgb_matrix_set_color(73, 60, 60, 60);
+    if (!no_indicator_under_srgb) {
+        if (keymap_config.no_gui) {
+            rgb_matrix_set_color(GUI_LOCK_LED_INDEX, 60, 60, 60);
+        }
     }
-
-    // static uint32_t full_charged_time = 0;
-
-    // if (!get_enc_blink_cnt()) {
-    //     if (!dev_info.ind_toggle) {
-    //         if (is_charging()) {
-    //             low_bat_vol     = false;
-    //             low_bat_vol_off = false;
-
-    //             rgb_matrix_set_color(LED_PWR_LOW_INDEX, 100, 0, 0);
-    //             full_charged_time = timer_read32();
-    //         } else {
-    //             if (is_fully_charged()) {
-    //                 if (timer_elapsed32(full_charged_time) < 5000) {
-    //                     rgb_matrix_set_color(LED_PWR_LOW_INDEX, 0, 100, 0);
-    //                 }
-    //             } else {
-    //                 if (pvol <= 10) {
-    //                     low_bat_vol = true;
-    //                 }
-    //                 if (pvol < 1) {
-    //                     low_bat_vol_off = true;
-    //                 }
-
-    //                 low_power_indicator();
-    //             }
-    //         }
-    //     }
-    // }
-
-    // static uint32_t full_charged_time = 0;
-    // static uint32_t entry_full_time   = 0;
-
-    // if (f_ChargeOn) {
-    //     low_bat_vol     = false;
-    //     low_bat_vol_off = false;
-
-    //     if (f_Charged && pvol < 100) {
-    //         entry_full_time   = timer_read32();
-    //         full_charged_time = timer_read32();
-    //         rgb_matrix_set_color(LED_PWR_LOW_INDEX, 100, 0, 0);
-    //     } else {
-    //         if (timer_elapsed32(entry_full_time) >= 2000) {
-    //             if (timer_elapsed32(full_charged_time) < 5000) {
-    //                 rgb_matrix_set_color(LED_PWR_LOW_INDEX, 0, 100, 0);
-    //             }
-    //         }
-    //     }
-    // } else {
-    //     entry_full_time   = timer_read32();
-    //     full_charged_time = timer_read32();
-
-    //     if (pvol <= 10) {
-    //         low_bat_vol = true;
-    //     }
-    //     if (pvol < 1) {
-    //         low_bat_vol_off = true;
-    //     }
-
-    //     if (dev_info.devs != DEVS_USB) low_power_indicator();
-    // }
 
     if (!rgb_matrix_indicators_advanced_user(led_min, led_max)) {
         return false;
@@ -350,16 +349,16 @@ void set_led_state(void) {
     if (timer_elapsed(power_update_time) >= 4000) {
         power_update_time = timer_read();
 
-        pvol = get_pvol_from_uart();
+        get_pvol_from_uart();
 
         LCD_IND_update();
         LCD_charge_update();
     } else {
 #if defined(MM_CABLE_PIN)
 
-        static bool     charging_old_satus = false;
-        static bool     charging_now_satus = false;
-        static uint32_t entry_full_time    = 0;
+        static bool charging_old_satus = false;
+        static bool charging_now_satus = false;
+        // static uint32_t entry_full_time    = 0;
 
         if (!gpio_read_pin(MM_CABLE_PIN)) {
             charging_now_satus = 1;
@@ -367,113 +366,107 @@ void set_led_state(void) {
             low_bat_vol     = false;
             low_bat_vol_off = false;
 
-            if (!gpio_read_pin(MM_CHARGE_PIN) && pvol < 100) {
-                entry_full_time = timer_read32();
-                gpio_write_pin_high(LED_PWR_IND_PIN);
-            } else {
-                if (timer_elapsed32(entry_full_time) >= 2000) {
-                    gpio_write_pin_low(LED_PWR_IND_PIN);
+            if (!dev_info.ind_toggle) {
+                if (gpio_read_pin(MM_CHARGE_PIN) && (pvol >= 100)) {
+                    // if (timer_elapsed32(entry_full_time) >= 2000) {
+                    rgb_matrix_set_color(LED_PWR_INDEX, 0, 255, 0);
+                    // }
+                } else {
+                    // entry_full_time = timer_read32();
+                    rgb_matrix_set_color(LED_PWR_INDEX, 255, 0, 0);
                 }
             }
         } else {
             charging_now_satus = 0;
 
-            entry_full_time = timer_read32();
+            // entry_full_time = timer_read32();
 
-            if (dev_info.devs != DEVS_USB) {
-                if (pvol < 20) {
-                    low_bat_vol = true;
-                } else {
-                    low_bat_vol = false;
+            extern bool sys_start_timer;
+            if (!sys_start_timer) {
+                if (bts_info.bt_info.paired) {
+                    if (dev_info.devs != DEVS_USB) {
+                        if (pvol < 20) {
+                            low_bat_vol = true;
+                        }
+                        if (pvol < 1) {
+                            low_bat_vol_off = true;
+                        }
+                        low_power_indicator();
+                    }
                 }
-                if (pvol < 1) {
-                    low_bat_vol_off = true;
-                } else {
-                    low_bat_vol_off = false;
-                }
-
-                low_power_indicator();
             }
         }
+
         if (charging_old_satus != charging_now_satus) {
             charging_old_satus = charging_now_satus;
             LCD_charge_update();
         }
-
-        // static uint32_t full_charged_time = 0;
-        // static uint32_t entry_full_time   = 0;
-
-        // if (!get_enc_blink_cnt()) {
-        //     if (!dev_info.ind_toggle) {
-        //         if (is_charging()) {
-        //             low_bat_vol     = false;
-        //             low_bat_vol_off = false;
-
-        //             rgb_matrix_set_color(LED_PWR_LOW_INDEX, 100, 0, 0);
-        //             full_charged_time = timer_read32();
-        //             entry_full_time   = timer_read32();
-        //         } else {
-        //             if (is_fully_charged()) {
-        //                 if (timer_elapsed32(entry_full_time) >= 2000) {
-        //                     if (timer_elapsed32(full_charged_time) < 5000) {
-        //                         rgb_matrix_set_color(LED_PWR_LOW_INDEX, 0, 100, 0);
-        //                     }
-        //                 }
-        //             } else {
-        //                 if (pvol <= 10) {
-        //                     low_bat_vol = true;
-        //                 }
-        //                 if (pvol < 1) {
-        //                     low_bat_vol_off = true;
-        //                 }
-
-        //                 low_power_indicator();
-        //             }
-        //         }
-        //     }
-        // }
-
 #endif
     }
 
     if (dev_info.ind_toggle || low_bat_vol_off) {
         gpio_write_pin_low(LED_CAPS_LOCK_IND_PIN);
-        rgb_matrix_set_color(LED_MAC_OS_INDEX, 0, 0, 0);
+        gpio_write_pin_low(LED_MAC_IND_PIN);
     } else {
         if (dev_info.devs == DEVS_USB && USB_DRIVER.state != USB_ACTIVE) {
             gpio_write_pin_low(LED_CAPS_LOCK_IND_PIN);
-            rgb_matrix_set_color(LED_MAC_OS_INDEX, 0, 0, 0);
+            gpio_write_pin_low(LED_MAC_IND_PIN);
         } else {
             gpio_write_pin(LED_CAPS_LOCK_IND_PIN, host_keyboard_led_state().caps_lock);
             if ((get_highest_layer(default_layer_state) == 2)) {
-                rgb_matrix_set_color(LED_MAC_OS_INDEX, 100, 100, 100);
+                gpio_write_pin_high(LED_MAC_IND_PIN);
             } else {
-                rgb_matrix_set_color(LED_MAC_OS_INDEX, 0, 0, 0);
+                gpio_write_pin_low(LED_MAC_IND_PIN);
             }
         }
     }
 }
 
-static uint8_t get_pvol_from_uart(void) {
-    uint8_t        uart_data_read[3] = {0};
+static void get_pvol_from_uart(void) {
+    // uint8_t        uart_data_read[3] = {0};
     uint8_t        uart_data_send[3] = {0};
-    static uint8_t soc               = 0;
+    static uint8_t lcd_rx_state      = 0;
+    static uint8_t lcd_rx_soc        = 0;
 
-    if (uart3_available()) {
-        uart3_receive(uart_data_read, 3);
+    // if (uart3_available()) {
+    //     uart3_receive(uart_data_read, 3);
+    // }
+    // if ((uart_data_read[0] == 0xA7) && (uart_data_read[2] == ((uart_data_read[0] + uart_data_read[1]) & 0xFF))) {
+    //     uart_data_send[0] = uart_data_read[0];
+    //     uart_data_send[1] = uart_data_read[1];
+    //     uart_data_send[2] = (uart_data_send[0] + uart_data_send[1]) & 0xFF;
+
+    //     if (bts_info.bt_info.paired) uart_transmit(uart_data_send, 3);
+
+    //     pvol = uart_data_read[1];
+    // }
+    for (uint8_t i = 0; (i < 12) && uart3_available(); i++) {
+        uint8_t rx = uart3_read();
+        switch (lcd_rx_state) {
+            case 0:
+                if (rx == 0xA7) {
+                    lcd_rx_state = 1;
+                }
+                break;
+            case 1:
+                lcd_rx_soc   = rx;
+                lcd_rx_state = 2;
+                break;
+            case 2:
+                if (rx == ((uint8_t)(0xA7 + lcd_rx_soc))) {
+                    pvol              = lcd_rx_soc;
+                    uart_data_send[0] = 0xA7;
+                    uart_data_send[1] = lcd_rx_soc;
+                    uart_data_send[2] = (uart_data_send[0] + uart_data_send[1]) & 0xFF;
+                    if (bts_info.bt_info.paired) uart_transmit(uart_data_send, 3);
+                }
+                lcd_rx_state = 0;
+                break;
+            default:
+                lcd_rx_state = 0;
+                break;
+        }
     }
-    if ((uart_data_read[0] == 0xA7) && (uart_data_read[2] == ((uart_data_read[0] + uart_data_read[1]) & 0xFF))) {
-        uart_data_send[0] = uart_data_read[0];
-        uart_data_send[1] = uart_data_read[1];
-        uart_data_send[2] = (uart_data_send[0] + uart_data_send[1]) & 0xFF;
-
-        if (bts_info.bt_info.paired) uart_transmit(uart_data_send, 3);
-
-        soc  = uart_data_read[1];
-        pvol = soc;
-    }
-
-    return soc;
 }
 
 static void low_power_indicator(void) {
@@ -486,18 +479,15 @@ static void low_power_indicator(void) {
             Low_power_time = timer_read32();
         }
         if (Low_power_bink) {
-            gpio_write_pin_high(LED_PWR_IND_PIN);
+            rgb_matrix_set_color(LED_PWR_INDEX, 255, 0, 0);
         } else {
-            gpio_write_pin_low(LED_PWR_IND_PIN);
+            rgb_matrix_set_color(LED_PWR_INDEX, 0, 0, 0);
         }
-    } else {
-        Low_power_bink = 0;
-        gpio_write_pin_low(LED_PWR_IND_PIN);
     }
 
     if (low_bat_vol_off) {
         low_vol_offed_sleep = true;
-        if (timer_elapsed32(get_key_press_time()) > 2000) {
+        if (timer_elapsed32(pressed_time) > 2000) {
             set_kb_sleep_flag(true);
         }
     }
@@ -576,7 +566,7 @@ void housekeeping_task_kb(void) {
 #    endif
 
                     gpio_write_pin_low(LED_CAPS_LOCK_IND_PIN);
-                    rgb_matrix_set_color(LED_MAC_OS_INDEX, 0, 0, 0);
+                    gpio_write_pin_low(LED_MAC_IND_PIN);
 
                     LCD_command_update(LCD_LIGHT_SLEEP);
                     if (!LCD_Sleep_Flag) {
@@ -627,7 +617,7 @@ void suspend_power_down_kb(void) {
     }
 
     gpio_write_pin_low(LED_CAPS_LOCK_IND_PIN);
-    rgb_matrix_set_color(LED_MAC_OS_INDEX, 0, 0, 0);
+    gpio_write_pin_low(LED_MAC_IND_PIN);
     // led_deconfig_all();
 }
 

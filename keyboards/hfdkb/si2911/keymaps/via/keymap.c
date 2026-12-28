@@ -83,6 +83,7 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
 #define MODE_COLUMN 18
 
 // uint8_t sled_mode_before_charge = SLED_MODE_VOL;
+bool no_indicator_under_srgb = false;
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #ifdef MULTIMODE_ENABLE
@@ -181,6 +182,19 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
         }
 
+        case RM_HUEU:
+        case RM_HUED:
+        case RM_VALU:
+        case RM_VALD:
+        case RM_SPDU:
+        case RM_SPDD:
+        case RM_SATU:
+        case RM_SATD:
+            if (no_indicator_under_srgb) {
+                return false;
+            }
+            break;
+
         default:
             break;
     }
@@ -271,6 +285,7 @@ void housekeeping_task_user(void) {
                 usb_suspend_timer = 0;
 #    ifdef RGB_MATRIX_SHUTDOWN_PIN
                 gpio_write_pin_high(RGB_MATRIX_SHUTDOWN_PIN);
+                wait_ms(10);
 #    endif
                 rgb_matrix_init();
             }
@@ -296,6 +311,7 @@ void housekeeping_task_user(void) {
 
 #    ifdef RGB_MATRIX_SHUTDOWN_PIN
                 gpio_write_pin_high(RGB_MATRIX_SHUTDOWN_PIN);
+                wait_ms(10);
 #    endif
                 rgb_matrix_init();
             }
@@ -306,6 +322,7 @@ void housekeeping_task_user(void) {
             usb_suspend       = false;
 #    ifdef RGB_MATRIX_SHUTDOWN_PIN
             gpio_write_pin_high(RGB_MATRIX_SHUTDOWN_PIN);
+            wait_ms(10);
 #    endif
             rgb_matrix_init();
         }
@@ -329,8 +346,8 @@ void matrix_scan_user(void) {
 void matrix_init_user(void) {
 #ifdef RGB_MATRIX_SHUTDOWN_PIN
     gpio_set_pin_output_push_pull(RGB_MATRIX_SHUTDOWN_PIN);
-    gpio_write_pin_low(RGB_MATRIX_SHUTDOWN_PIN);
-    wait_ms(10);
+    // gpio_write_pin_low(RGB_MATRIX_SHUTDOWN_PIN);
+    // wait_ms(10);
     gpio_write_pin_high(RGB_MATRIX_SHUTDOWN_PIN);
 #endif
 

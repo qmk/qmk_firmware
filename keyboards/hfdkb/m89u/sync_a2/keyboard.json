@@ -1,7 +1,7 @@
 {
     "usb": {
         "pid": "0x00A0",
-        "device_version": "1.0.2"
+        "device_version": "1.0.6"
     },
     "dynamic_keymap": {
         "layer_count": 5
