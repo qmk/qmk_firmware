@@ -25,7 +25,13 @@
 
 #define EXTERNAL_FLASH_SPI_SLAVE_SELECT_PIN C12
 
+<<<<<<< HEAD:keyboards/hfdkb/hk8715/config.h
 // LED indicator config
+=======
+// RGBLIGHT
+#define RGBLIGHT_LAYERS
+#define RGBLIGHT_LAYERS_OVERRIDE_RGB_OFF
+>>>>>>> master:keyboards/xelus/xs60/hotswap/config.h
 
 
 // RGB Matrix Config

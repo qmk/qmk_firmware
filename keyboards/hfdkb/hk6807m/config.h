@@ -16,12 +16,26 @@
 
 #pragma once
 
+<<<<<<< HEAD:keyboards/hfdkb/hk6807m/config.h
 /* SPI Config for spi flash*/
 #define SPI_DRIVER SPIDQ
 #define SPI_SCK_PIN B3
 #define SPI_MOSI_PIN B5
 #define SPI_MISO_PIN B4
 #define SPI_MOSI_PAL_MODE 5
+=======
+#define WS2812_DI_PIN F7
+#define RGBLIGHT_LED_COUNT 15
+#define RGBLIGHT_HUE_STEP 8
+#define RGBLIGHT_SAT_STEP 8
+#define RGBLIGHT_VAL_STEP 15
+#define RGBLIGHT_LIMIT_VAL 255 /* The maximum brightness level */
+#define RGBLIGHT_EFFECT_RAINBOW_MOOD
+#define RGBLIGHT_EFFECT_RAINBOW_SWIRL
+#define RGBLIGHT_EFFECT_KNIGHT
+#define RGBLIGHT_EFFECT_KNIGHT_LENGTH 5
+#define RGBLIGHT_EFFECT_STATIC_GRADIENT
+>>>>>>> master:keyboards/westfoxtrot/cypher/rev1/keymaps/kwer/config.h
 
 #define EXTERNAL_FLASH_SPI_SLAVE_SELECT_PIN C12
 
