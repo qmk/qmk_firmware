@@ -615,6 +615,9 @@ static bool matrix_task(void) {
         return matrix_changed;
     }
 
+    // Record physical activity before dispatch, even when a combo delays key processing.
+    last_matrix_activity_trigger();
+
     if (debug_config.matrix) {
         matrix_print();
     }
@@ -717,7 +720,6 @@ void quantum_task(void) {
 void keyboard_task(void) {
     __attribute__((unused)) bool activity_has_occurred = false;
     if (matrix_task()) {
-        last_matrix_activity_trigger();
         activity_has_occurred = true;
     }
 
