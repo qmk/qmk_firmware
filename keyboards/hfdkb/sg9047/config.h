@@ -25,7 +25,6 @@
 
 #define EXTERNAL_FLASH_SPI_SLAVE_SELECT_PIN C12
 
-<<<<<<< HEAD:keyboards/hfdkb/sg9047/config.h
 // LED indicator config
 #define CAPS_LOCK_LED_INDEX 56
 #define GUI_LOCK_LED_INDEX 81
@@ -35,10 +34,4 @@
 
 // Encoder Config
 #define ENCODER_DEFAULT_POS 0x0
-=======
-#define WS2812_PWM_DRIVER PWMD3
-#define WS2812_PWM_CHANNEL 4
-#define WS2812_PWM_PAL_MODE 2
-#define WS2812_PWM_DMA_STREAM STM32_DMA1_STREAM2
-#define WS2812_PWM_DMA_CHANNEL 5
->>>>>>> master:keyboards/yanghu/unicorne/config.h
+

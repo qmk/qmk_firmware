@@ -16,17 +16,9 @@
 
 #pragma once
 
-<<<<<<< HEAD:keyboards/hfdkb/gk5050w/halconf.h
 // #define HAL_USE_I2C TRUE
 #define HAL_USE_SPI TRUE
 #define HAL_USE_SERIAL TRUE
 
 #include_next <halconf.h>
-=======
-// PWM RGB Underglow Defines
-#define WS2812_PWM_DRIVER PWMD1
-#define WS2812_PWM_CHANNEL 3
-#define WS2812_PWM_PAL_MODE 2
-#define WS2812_PWM_DMA_STREAM STM32_DMA1_STREAM5
-#define WS2812_PWM_DMA_CHANNEL 3
->>>>>>> master:keyboards/xelus/ninjin/config.h
+
