@@ -1,6 +1,4 @@
-ifeq ($(strip $(CONSOLE_ENABLE)), yes)
-    KEYBOARD_SHARED_EP = no
-endif
+KEYBOARD_SHARED_EP = yes
 
 RULES_MK_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 

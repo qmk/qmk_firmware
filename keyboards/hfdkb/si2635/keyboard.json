@@ -8,7 +8,7 @@
     "usb": {
         "vid": "0xFFFE",
         "pid": "0x00A9",
-        "device_version": "1.1.2",
+        "device_version": "1.1.8",
         "suspend_wakeup_delay": 1000
     },
     "features": {

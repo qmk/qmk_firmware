@@ -8,7 +8,7 @@
     "usb": {
         "vid": "0xFFFE",
         "pid": "0x00AC",
-        "device_version": "1.5.6",
+        "device_version": "1.5.9",
         "suspend_wakeup_delay": 1000
     },
     "diode_direction": "ROW2COL",

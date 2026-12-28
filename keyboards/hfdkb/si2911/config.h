@@ -41,7 +41,7 @@
 #    define MM_BLINK_2G4_COLOR RGB_CYAN   // 2.4G color
 #    define MM_BLINK_USB_COLOR RGB_WHITE  // USB color
 
-#    define BAT_LEVEL_DISPLAY_INDEX {102, 103, 104, 105, 106} // Battery level indicator
+#    define BAT_LEVEL_DISPLAY_INDEX {18, 19, 20, 21, 22, 23, 24, 25, 26, 27} // Battery level indicator
 
 #    define USB_SUSPEND_CHECK_ENABLE
 #    define USBLINK_Status gpio_read_pin(MM_CABLE_PIN)
@@ -50,9 +50,11 @@
 #endif
 
 // Win lock indicator
-#define LED_LWIN_INDEX 90
+#define GUI_LOCK_LED_INDEX 90
 // Num lock indicator
-#define LED_NUM_INDEX 32
+#define NUM_LOCK_LED_INDEX 32
+
+#define KEYBOARD_MAIN_LED_NUM 100
 
 /* SPI Config for spi flash*/
 #define SPI_DRIVER SPIDQ
@@ -79,3 +81,16 @@
 // #define DEBUG_MATRIX_SCAN_RATE
 
 // #define RGB_MATRIX_LED_FLUSH_LIMIT 32
+
+#define MATRIX_UNSELECT_DRIVE_HIGH
+
+#define NKRO_DEFAULT_ON true
+
+#define LED_INDICATOR_UNDER_SRGB
+
+#define NUM_LOCK_LED_INVERTED
+#if defined(NUM_LOCK_LED_INVERTED)
+#    define NUM_LOCK_INDICATOR_ON() (!host_keyboard_led_state().num_lock)
+#else
+#    define NUM_LOCK_INDICATOR_ON() (host_keyboard_led_state().num_lock)
+#endif

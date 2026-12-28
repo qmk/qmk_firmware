@@ -1,11 +1,17 @@
-/**
- * @file bt_task.c
- * @brief
- * @author JoyLee
- * @version 2.0.0
- * @date 2023-04-06
+/* Copyright (C) 2023 Westberry Technology (ChangZhou) Corp., Ltd
  *
- * @copyright Copyright (c) 2023 Westberry Technology Corp., Ltd
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 #include QMK_KEYBOARD_H
@@ -220,6 +226,202 @@ uint32_t last_total_time = 0;
 #include "action.h"
 
 void register_mouse(uint8_t mouse_keycode, bool pressed);
+
+typedef struct {
+    bool dir; // true: negative, false: positive
+    bool pressed;
+} move_t;
+
+typedef struct {
+    bool dir;
+    bool pressed;
+} wheel_t;
+
+typedef struct {
+    move_t  move_x;
+    move_t  move_y;
+    wheel_t wheel_x;
+    wheel_t wheel_y;
+
+    uint8_t move_repeat;
+    uint8_t move_accel;
+
+    uint8_t data[5];
+} bt_mousekey_t;
+
+static bt_mousekey_t bt_mousekey;
+
+static uint16_t bt_mousekey_move_send_time;
+static uint16_t bt_mousekey_wheel_send_time;
+
+static void bt_mousekey_send_report(void) {
+    bts_send_mouse_report(bt_mousekey.data);
+    // Relative motion belongs to this report only; keep held buttons.
+    memset(&bt_mousekey.data[1], 0, sizeof(bt_mousekey.data) - 1);
+}
+
+static bool bt_mousekey_button(uint16_t keycode, bool pressed) {
+    if (keycode < QK_MOUSE_BUTTON_1 || keycode > QK_MOUSE_BUTTON_8) {
+        return false;
+    }
+
+    const uint8_t mask = 1U << (keycode - QK_MOUSE_BUTTON_1);
+    if (pressed) {
+        bt_mousekey.data[0] |= mask;
+    } else {
+        bt_mousekey.data[0] &= ~mask;
+    }
+    // The wheel task may have prepared a delta while waiting for its interval.
+    memset(&bt_mousekey.data[1], 0, sizeof(bt_mousekey.data) - 1);
+    bt_mousekey_send_report();
+    return true;
+}
+
+static int8_t bt_mousekey_times_inv_sqrt2(int8_t value) {
+    const int16_t  numerator   = value * 181;
+    const uint16_t denominator = 256;
+
+    return numerator < 0 ? (numerator - denominator / 2) / denominator : (numerator + denominator / 2) / denominator;
+}
+
+static uint8_t bt_mousekey_move_unit(void) {
+    uint16_t unit;
+
+    if (bt_mousekey.move_accel & (1 << 0)) {
+        unit = (MOUSEKEY_MOVE_DELTA * MOUSEKEY_MAX_SPEED) / 4;
+    } else if (bt_mousekey.move_accel & (1 << 1)) {
+        unit = (MOUSEKEY_MOVE_DELTA * MOUSEKEY_MAX_SPEED) / 2;
+    } else if (bt_mousekey.move_accel & (1 << 2)) {
+        unit = MOUSEKEY_MOVE_DELTA * MOUSEKEY_MAX_SPEED;
+    } else if (bt_mousekey.move_repeat == 0) {
+        unit = MOUSEKEY_MOVE_DELTA;
+    } else if (bt_mousekey.move_repeat >= MOUSEKEY_TIME_TO_MAX) {
+        unit = MOUSEKEY_MOVE_DELTA * MOUSEKEY_MAX_SPEED;
+    } else {
+        unit = (MOUSEKEY_MOVE_DELTA * MOUSEKEY_MAX_SPEED * bt_mousekey.move_repeat) / MOUSEKEY_TIME_TO_MAX;
+    }
+
+    if (unit > MOUSEKEY_MOVE_MAX) {
+        return MOUSEKEY_MOVE_MAX;
+    }
+
+    return unit == 0 ? 1 : unit;
+}
+
+static bool bt_mousekey_is_moving(void) {
+    return bt_mousekey.move_x.pressed || bt_mousekey.move_y.pressed;
+}
+
+static void bt_mousekey_send_move_report(uint8_t unit) {
+    int8_t move_x = 0;
+    int8_t move_y = 0;
+
+    if (bt_mousekey.move_x.pressed) {
+        move_x = bt_mousekey.move_x.dir ? -(int8_t)unit : (int8_t)unit;
+    }
+
+    if (bt_mousekey.move_y.pressed) {
+        move_y = bt_mousekey.move_y.dir ? -(int8_t)unit : (int8_t)unit;
+    }
+
+    if (move_x != 0 && move_y != 0) {
+        move_x = bt_mousekey_times_inv_sqrt2(move_x);
+
+        if (move_x == 0) {
+            move_x = bt_mousekey.move_x.dir ? -1 : 1;
+        }
+
+        move_y = bt_mousekey_times_inv_sqrt2(move_y);
+
+        if (move_y == 0) {
+            move_y = bt_mousekey.move_y.dir ? -1 : 1;
+        }
+    }
+
+    bt_mousekey.data[1] = (uint8_t)move_x;
+    bt_mousekey.data[2] = (uint8_t)move_y;
+    bt_mousekey.data[3] = 0;
+    bt_mousekey.data[4] = 0;
+
+    bt_mousekey_send_report();
+}
+
+static void bt_mousekey_move_press(move_t *axis, bool negative) {
+    const bool was_moving = bt_mousekey_is_moving();
+
+    axis->pressed = true;
+    axis->dir     = negative;
+
+    if (!was_moving) {
+        bt_mousekey.move_repeat = 0;
+    }
+
+    bt_mousekey_send_move_report(bt_mousekey_move_unit());
+
+    bt_mousekey_move_send_time = timer_read();
+}
+
+static void bt_mousekey_move_release(move_t *axis, bool negative) {
+    if (axis->pressed && axis->dir == negative) {
+        axis->pressed = false;
+    }
+
+    if (!bt_mousekey_is_moving()) {
+        bt_mousekey.move_repeat = 0;
+
+        bt_mousekey.data[1] = 0;
+        bt_mousekey.data[2] = 0;
+        bt_mousekey.data[3] = 0;
+        bt_mousekey.data[4] = 0;
+
+        bt_mousekey_send_report();
+    } else {
+        bt_mousekey_send_move_report(bt_mousekey_move_unit());
+    }
+
+    bt_mousekey_move_send_time = timer_read();
+}
+
+void bt_mousekey_task(void) {
+    if (bt_mousekey_is_moving()) {
+        const uint16_t interval = bt_mousekey.move_repeat ? MOUSEKEY_INTERVAL : MOUSEKEY_DELAY;
+
+        if (timer_elapsed(bt_mousekey_move_send_time) > interval) {
+            bt_mousekey_move_send_time = timer_read();
+
+            if (bt_mousekey.move_repeat != UINT8_MAX) {
+                bt_mousekey.move_repeat++;
+            }
+
+            bt_mousekey_send_move_report(bt_mousekey_move_unit());
+        }
+    }
+    if (bt_mousekey.wheel_x.pressed || bt_mousekey.wheel_y.pressed) {
+        bt_mousekey.data[1] = 0;
+        bt_mousekey.data[2] = 0;
+        if (bt_mousekey.wheel_x.pressed) {
+            if (bt_mousekey.wheel_x.dir)
+                bt_mousekey.data[4] = 0xff;
+            else
+                bt_mousekey.data[4] = 0x01;
+        } else {
+            bt_mousekey.data[4] = 0;
+        }
+        if (bt_mousekey.wheel_y.pressed) {
+            if (bt_mousekey.wheel_y.dir)
+                bt_mousekey.data[3] = 0xfe;
+            else
+                bt_mousekey.data[3] = 0x01;
+        } else {
+            bt_mousekey.data[3] = 0;
+        }
+        if (timer_elapsed(bt_mousekey_wheel_send_time) >= 80) {
+            bt_mousekey_wheel_send_time = timer_read();
+            bt_mousekey_send_report();
+        }
+    }
+}
+
 /** \brief Utilities for actions. (FIXME: Needs better description)
  *
  * FIXME: Needs documentation.
@@ -230,7 +432,9 @@ __attribute__((weak)) void register_code(uint8_t code) {
         if (code == KC_NO) {
             return;
         }
-        bts_process_keys(code, true, dev_info.devs, keymap_config.no_gui, KEY_NUM);
+        if (!bt_mousekey_button(code, true)) {
+            bts_process_keys(code, true, dev_info.devs, keymap_config.no_gui, KEY_NUM);
+        }
         // Always call bts_task for BT mode
         bts_task(dev_info.devs);
         while (bts_is_busy()) {
@@ -313,7 +517,9 @@ __attribute__((weak)) void unregister_code(uint8_t code) {
         if (code == KC_NO) {
             return;
         }
-        bts_process_keys(code, false, dev_info.devs, keymap_config.no_gui, KEY_NUM);
+        if (!bt_mousekey_button(code, false)) {
+            bts_process_keys(code, false, dev_info.devs, keymap_config.no_gui, KEY_NUM);
+        }
         bts_task(dev_info.devs);
         while (bts_is_busy()) {
             wait_ms(1);
@@ -486,11 +692,11 @@ void bt_init(void) {
         // writePinHigh(A12);
     }
 
-    setPinOutput(A14);
+    gpio_set_pin_output(A14);
     if (dev_info.devs == DEVS_USB) {
-        writePinLow(A14);
+        gpio_write_pin_low(A14);
     } else {
-        writePinHigh(A14);
+        gpio_write_pin_high(A14);
     }
 
     bt_init_time = timer_read32();
@@ -546,6 +752,7 @@ void bt_task(void) {
         }
     }
 
+    bt_mousekey_task();
     long_pressed_keys_hook();
     if (!bt_init_time) bt_scan_mode();
 }
@@ -575,6 +782,9 @@ bool bt_process_record(uint16_t keycode, keyrecord_t *record) {
     retval = bt_process_record_other(keycode, record);
 
     if (dev_info.devs != DEVS_USB) {
+        if (retval && bt_mousekey_button(keycode, record->event.pressed)) {
+            retval = false;
+        }
         if (retval != false) {
             if ((keycode > QK_MODS) && (keycode <= QK_MODS_MAX)) {
                 if (QK_MODS_GET_MODS(keycode) & 0x1) {
@@ -635,6 +845,11 @@ bool bt_process_record(uint16_t keycode, keyrecord_t *record) {
 void bt_switch_mode(uint8_t last_mode, uint8_t now_mode, uint8_t reset) {
     bool usb_sws = !!last_mode ? !now_mode : !!now_mode;
 
+    memset(&bt_mousekey, 0, sizeof(bt_mousekey));
+
+    bt_mousekey_move_send_time  = timer_read();
+    bt_mousekey_wheel_send_time = timer_read();
+
     extern uint8_t  indicator_status;
     extern uint8_t  indicator_reset_last_time;
     extern uint32_t last_total_time;
@@ -665,9 +880,9 @@ void bt_switch_mode(uint8_t last_mode, uint8_t now_mode, uint8_t reset) {
     }
 
     if (dev_info.devs == DEVS_USB) {
-        writePinLow(A14);
+        gpio_write_pin_low(A14);
     } else {
-        writePinHigh(A14);
+        gpio_write_pin_high(A14);
     }
 
     // 重置蓝牙状态
@@ -678,7 +893,7 @@ void bt_switch_mode(uint8_t last_mode, uint8_t now_mode, uint8_t reset) {
     bts_info.bt_info.mode_switched  = false;
     bts_info.bt_info.indictor_rgb_s = 0;
 
-    if (readPin(MM_MODE_SW_PIN)) eeconfig_update_user(dev_info.raw);
+    if (gpio_read_pin(MM_MODE_SW_PIN)) eeconfig_update_user(dev_info.raw);
 
     // 发送相应的蓝牙命令
     switch (dev_info.devs) {
@@ -811,6 +1026,143 @@ static bool bt_process_record_other(uint16_t keycode, keyrecord_t *record) {
         case KEYBOARD_RESET:
         case BLE_RESET:
             break;
+
+        case MS_UP:
+            if (dev_info.devs != DEVS_USB) {
+                if (record->event.pressed) {
+                    bt_mousekey_move_press(&bt_mousekey.move_y, true);
+                } else {
+                    bt_mousekey_move_release(&bt_mousekey.move_y, true);
+                }
+
+                return false;
+            }
+            return true;
+        case MS_DOWN:
+            if (dev_info.devs != DEVS_USB) {
+                if (record->event.pressed) {
+                    bt_mousekey_move_press(&bt_mousekey.move_y, false);
+                } else {
+                    bt_mousekey_move_release(&bt_mousekey.move_y, false);
+                }
+
+                return false;
+            }
+            return true;
+        case MS_LEFT:
+            if (dev_info.devs != DEVS_USB) {
+                if (record->event.pressed) {
+                    bt_mousekey_move_press(&bt_mousekey.move_x, true);
+                } else {
+                    bt_mousekey_move_release(&bt_mousekey.move_x, true);
+                }
+
+                return false;
+            }
+            return true;
+        case MS_RGHT:
+            if (dev_info.devs != DEVS_USB) {
+                if (record->event.pressed) {
+                    bt_mousekey_move_press(&bt_mousekey.move_x, false);
+                } else {
+                    bt_mousekey_move_release(&bt_mousekey.move_x, false);
+                }
+
+                return false;
+            }
+            return true;
+        case MS_WHLU:
+            if (dev_info.devs) {
+                if (record->event.pressed) {
+                    bt_mousekey.wheel_y.pressed = 1;
+                    bt_mousekey.wheel_y.dir     = 0;
+                    // if (!bt_mousekey.pressed_time) bt_mousekey.pressed_time = timer_read();
+                } else {
+                    bt_mousekey.wheel_y.pressed = 0;
+                    // bt_mousekey.pressed_time   = 0;
+                }
+                return false;
+            }
+            return true;
+        case MS_WHLD:
+            if (dev_info.devs) {
+                if (record->event.pressed) {
+                    bt_mousekey.wheel_y.pressed = 1;
+                    bt_mousekey.wheel_y.dir     = 1;
+                    // if (!bt_mousekey.pressed_time) bt_mousekey.pressed_time = timer_read();
+                } else {
+                    bt_mousekey.wheel_y.pressed = 0;
+                    // bt_mousekey.pressed_time   = 0;
+                }
+                return false;
+            }
+            return true;
+        case MS_WHLL:
+            if (dev_info.devs) {
+                if (record->event.pressed) {
+                    bt_mousekey.wheel_x.pressed = 1;
+                    bt_mousekey.wheel_x.dir     = 1;
+                    // if (!bt_mousekey.pressed_time) bt_mousekey.pressed_time = timer_read();
+                } else {
+                    bt_mousekey.wheel_x.pressed = 0;
+                    // bt_mousekey.pressed_time   = 0;
+                }
+                return false;
+            }
+            return true;
+        case MS_WHLR:
+            if (dev_info.devs) {
+                if (record->event.pressed) {
+                    bt_mousekey.wheel_x.pressed = 1;
+                    bt_mousekey.wheel_x.dir     = 0;
+                    // if (!bt_mousekey.pressed_time) bt_mousekey.pressed_time = timer_read();
+                } else {
+                    bt_mousekey.wheel_x.pressed = 0;
+                    // bt_mousekey.pressed_time   = 0;
+                }
+                return false;
+            }
+            return true;
+
+        case MS_ACL0:
+            if (dev_info.devs != DEVS_USB) {
+                if (record->event.pressed) {
+                    bt_mousekey.move_accel |= (1 << 0);
+                } else {
+                    bt_mousekey.move_accel &= ~(1 << 0);
+                }
+
+                return false;
+            }
+
+            return true;
+
+        case MS_ACL1:
+            if (dev_info.devs != DEVS_USB) {
+                if (record->event.pressed) {
+                    bt_mousekey.move_accel |= (1 << 1);
+                } else {
+                    bt_mousekey.move_accel &= ~(1 << 1);
+                }
+
+                return false;
+            }
+
+            return true;
+
+        case MS_ACL2:
+            if (dev_info.devs != DEVS_USB) {
+                if (record->event.pressed) {
+                    bt_mousekey.move_accel |= (1 << 2);
+                } else {
+                    bt_mousekey.move_accel &= ~(1 << 2);
+                }
+
+                return false;
+            }
+
+            return true;
+
         default:
             return true;
     }
@@ -902,7 +1254,7 @@ static void long_pressed_keys_hook(void) {
  */
 static bool is_switch_forcing_wired_mode(void) {
 #ifdef MM_MODE_SW_PIN
-    return !readPin(MM_MODE_SW_PIN); // Switch ON = false reading = force wired
+    return !gpio_read_pin(MM_MODE_SW_PIN); // Switch ON = false reading = force wired
 #else
     return false; // No switch = allow all modes
 #endif
@@ -939,17 +1291,17 @@ static bool is_current_mode_wireless_by_devs(uint8_t devs) {
 // ===========================================
 static void bt_used_pin_init(void) {
 #ifdef MM_MODE_SW_PIN
-    setPinInputHigh(MM_MODE_SW_PIN);
+    gpio_set_pin_input_high(MM_MODE_SW_PIN);
 #endif
 
 #if defined(MM_CABLE_PIN) && defined(MM_CHARGE_PIN)
-    setPinInputHigh(MM_CABLE_PIN);
-    setPinInput(MM_CHARGE_PIN);
+    gpio_set_pin_input_high(MM_CABLE_PIN);
+    gpio_set_pin_input(MM_CHARGE_PIN);
 #endif
 
 #ifdef RGB_DRIVER_SDB_PIN
-    setPinOutputPushPull(RGB_DRIVER_SDB_PIN);
-    writePinHigh(RGB_DRIVER_SDB_PIN);
+    gpio_set_pin_output_push_pull(RGB_DRIVER_SDB_PIN);
+    gpio_write_pin_high(RGB_DRIVER_SDB_PIN);
 #endif
 }
 
@@ -957,7 +1309,7 @@ static void bt_scan_mode(void) {
 #ifdef MM_MODE_SW_PIN
     static bool last_switch_state = false; // Track previous switch state
 
-    bool switch_state = readPin(MM_MODE_SW_PIN);
+    bool switch_state = gpio_read_pin(MM_MODE_SW_PIN);
 
     // Handle switch state changes
     if (last_switch_state != switch_state) {
@@ -1004,7 +1356,7 @@ void led_config_all(void) {
     if (!led_inited) {
 #ifdef RGB_DRIVER_SDB_PIN
         // setPinOutputPushPull(RGB_DRIVER_SDB_PIN);
-        writePinHigh(RGB_DRIVER_SDB_PIN);
+        gpio_write_pin_high(RGB_DRIVER_SDB_PIN);
 #endif
         led_inited = true;
     }
@@ -1014,7 +1366,7 @@ void led_deconfig_all(void) {
     if (led_inited) {
 #ifdef RGB_DRIVER_SDB_PIN
         // setPinOutputPushPull(RGB_DRIVER_SDB_PIN);
-        writePinLow(RGB_DRIVER_SDB_PIN);
+        gpio_write_pin_low(RGB_DRIVER_SDB_PIN);
 #endif
         led_inited = false;
     }
@@ -1033,7 +1385,7 @@ static void close_rgb(void) {
             close_rgb_time = timer_read32();
             rgb_matrix_disable_noeeprom();
 #ifdef RGB_DRIVER_SDB_PIN
-            writePinLow(RGB_DRIVER_SDB_PIN);
+            gpio_write_pin_low(RGB_DRIVER_SDB_PIN);
 #endif
         }
     } else {
@@ -1058,7 +1410,7 @@ static void open_rgb(void) {
     key_press_time = timer_read32();
     if (!sober) {
 #ifdef RGB_DRIVER_SDB_PIN
-        writePinHigh(RGB_DRIVER_SDB_PIN);
+        gpio_write_pin_high(RGB_DRIVER_SDB_PIN);
 #endif
 
         if (bts_info.bt_info.pvol >= FULL_PVOL_THRESHOLD) {
@@ -1248,10 +1600,10 @@ static void execute_factory_reset(void) {
             dip_switch_read(true);
             bts_send_vendor(v_clear);
             wait_ms(1000);
-            if (readPin(MM_MODE_SW_PIN) && dev_info.devs != DEVS_USB) {
+            if (gpio_read_pin(MM_MODE_SW_PIN) && dev_info.devs != DEVS_USB) {
                 bt_switch_mode(DEVS_HOST1, DEVS_USB, false);
                 last_total_time = timer_read32();
-            } else if (!readPin(MM_MODE_SW_PIN)) {
+            } else if (!gpio_read_pin(MM_MODE_SW_PIN)) {
                 dev_info.last_devs = DEVS_USB;
                 eeconfig_update_user(dev_info.raw);
             }
@@ -1266,10 +1618,10 @@ static void execute_factory_reset(void) {
         case _BLE: // BLE reset
             bts_send_vendor(v_clear);
             wait_ms(1000);
-            if (readPin(MM_MODE_SW_PIN) && (dev_info.devs != DEVS_USB) && (dev_info.devs != DEVS_2_4G)) {
+            if (gpio_read_pin(MM_MODE_SW_PIN) && (dev_info.devs != DEVS_USB) && (dev_info.devs != DEVS_2_4G)) {
                 bt_switch_mode(dev_info.devs, DEVS_HOST1, false);
                 last_total_time = timer_read32();
-            } else if (!readPin(MM_MODE_SW_PIN)) {
+            } else if (!gpio_read_pin(MM_MODE_SW_PIN)) {
                 dev_info.last_devs = DEVS_USB;
                 eeconfig_update_user(dev_info.raw);
             } else if (dev_info.devs == DEVS_2_4G) {
@@ -1387,8 +1739,8 @@ static void charging_indicate(void) {
 
     extern bool charge_full;
 
-    if (!readPin(MM_CABLE_PIN)) {
-        if (!readPin(MM_CHARGE_PIN)) {
+    if (!gpio_read_pin(MM_CABLE_PIN)) {
+        if (!gpio_read_pin(MM_CHARGE_PIN)) {
             charge_complete_warning.entry_full_time = timer_read32();
         } else {
             if (timer_elapsed32(charge_complete_warning.entry_full_time) > 2000) {
@@ -1529,11 +1881,11 @@ static battery_charge_state_t get_battery_charge_state(void) {
 
     static uint32_t full_check_time = 0;
 
-    if (readPin(MM_CABLE_PIN)) {
+    if (gpio_read_pin(MM_CABLE_PIN)) {
         full_check_time = 0;
         stable_state    = BATTERY_STATE_UNPLUGGED;
     } else {
-        if (!readPin(MM_CHARGE_PIN)) {
+        if (!gpio_read_pin(MM_CHARGE_PIN)) {
             full_check_time = timer_read32();
             stable_state    = BATTERY_STATE_CHARGING;
         } else {
@@ -1584,7 +1936,7 @@ static void bt_bat_level_display(void) {
         }
 
         // 电量显示LED
-        uint8_t pvol = (readPin(MM_CHARGE_PIN) && !readPin(MM_CABLE_PIN)) ? 100 : bts_info.bt_info.pvol;
+        uint8_t pvol = (gpio_read_pin(MM_CHARGE_PIN) && !gpio_read_pin(MM_CABLE_PIN)) ? 100 : bts_info.bt_info.pvol;
 
         // 计算LED数量（至少2个，最多10个）
         // uint8_t led_count = (pvol < 30) ? 2 : ((pvol / 10) >= 10 ? 10 : (pvol / 10));
@@ -1610,12 +1962,12 @@ static void bt_bat_level_display(void) {
 // 主RGB指示器函数
 // ===========================================
 bool bt_indicators_advanced(uint8_t led_min, uint8_t led_max) {
-    if ((dev_info.devs != DEVS_USB) && readPin(MM_CABLE_PIN)) {
+    if ((dev_info.devs != DEVS_USB) && gpio_read_pin(MM_CABLE_PIN)) {
         bt_bat_low_level_warning();
         bt_bat_low_level_shutdown();
     }
 
-    if (!readPin(MM_CABLE_PIN)) {
+    if (!gpio_read_pin(MM_CABLE_PIN)) {
         if (low_vol_shut_down) {
             low_vol_shut_down = false;
 
@@ -1694,7 +2046,7 @@ void matrix_scan_kb(void) {
                     // 如果之前没有进入挂起状态，执行挂起操作
                     usb_suspend = true;
 #    ifdef RGB_DRIVER_SDB_PIN
-                    writePinLow(RGB_DRIVER_SDB_PIN);
+                    gpio_write_pin_low(RGB_DRIVER_SDB_PIN);
 #    endif
 
                     // clear_keyboard();
@@ -1710,7 +2062,7 @@ void matrix_scan_kb(void) {
                     // 如果之前处于挂起状态，恢复背光
                     usb_suspend = false;
 #    ifdef RGB_DRIVER_SDB_PIN
-                    writePinHigh(RGB_DRIVER_SDB_PIN);
+                    gpio_write_pin_high(RGB_DRIVER_SDB_PIN);
 #    endif
 
                     clear_keyboard();
@@ -1723,7 +2075,7 @@ void matrix_scan_kb(void) {
             usb_suspend_timer = 0;
             usb_suspend       = false;
 #    ifdef RGB_DRIVER_SDB_PIN
-            writePinHigh(RGB_DRIVER_SDB_PIN);
+            gpio_write_pin_high(RGB_DRIVER_SDB_PIN);
 #    endif
         }
     }
@@ -1753,7 +2105,7 @@ void matrix_init_kb(void) {
 
 void suspend_power_down_kb(void) {
 #ifdef RGB_DRIVER_SDB_PIN
-    // writePinLow(RGB_DRIVER_SDB_PIN);
+    // gpio_write_pin_low(RGB_DRIVER_SDB_PIN);
 #endif
     clear_keyboard();
     layer_clear();
@@ -1761,7 +2113,7 @@ void suspend_power_down_kb(void) {
 
 void suspend_wakeup_init_kb(void) {
 #ifdef RGB_DRIVER_SDB_PIN
-    // writePinHigh(RGB_DRIVER_SDB_PIN);
+    // gpio_write_pin_high(RGB_DRIVER_SDB_PIN);
 #endif
 }
 
