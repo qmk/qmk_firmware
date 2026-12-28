@@ -62,7 +62,6 @@
             "speed": 128
         },
         "animations": {
-            "solid_color": true,
             "breathing": true,
             "cycle_all": true,
             "cycle_left_right": true,
