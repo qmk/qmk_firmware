@@ -186,6 +186,7 @@
                     { "text": "LED Indicators", "link": "/features/led_indicators" },
                     { "text": "MIDI", "link": "/features/midi" },
                     { "text": "Pointing Device", "link": "/features/pointing_device" },
+                    { "text": "Power Saving", "link": "/features/power_saving" },
                     { "text": "PS/2 Mouse", "link": "/features/ps2_mouse" },
                     { "text": "Split Keyboard", "link": "/features/split_keyboard" },
                     { "text": "Stenography", "link": "/features/stenography" },
