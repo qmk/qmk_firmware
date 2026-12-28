@@ -19,7 +19,7 @@
  *
  * \return false once the pass is complete.
  */
-static inline bool partial_flush(uint8_t driver_count, uint8_t chunk_count, bool (*flush_chunk)(uint8_t index, uint8_t chunk, bool select_page)) {
+static inline __attribute__((always_inline)) bool partial_flush(uint8_t driver_count, uint8_t chunk_count, bool (*flush_chunk)(uint8_t index, uint8_t chunk, bool select_page)) {
     static uint8_t index = 0;
     static uint8_t chunk = 0;
 
