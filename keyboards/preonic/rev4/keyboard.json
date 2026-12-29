@@ -107,8 +107,7 @@
         "driver": "pwm_hardware",
         "default": {
             "clicky": false
-        },
-        "pins": ["GP28"]
+        }
     },
     "rgb_matrix": {
         "layout": [
@@ -308,9 +307,6 @@
             "multisplash": true,
             "solid_splash": true,
             "solid_multisplash": true
-        },
-        "default": {
-            "animation": "cycle_left_right"
         }
     },
     "ws2812": {
