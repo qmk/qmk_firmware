@@ -12,11 +12,11 @@ A compact 50% (12x5) ortholinear keyboard kit made and sold by [OLKB](https://ww
 ## Firmware building
 To build the firmware with the default keymap:
 
-    make preonic/rev4:default
+    qmk compile -kb preonic/rev4 -km default
 
 A new OLKB Preonic rev4 is however preloaded with Jack's keymap, which corresponds to the keycap set sold along with it, for which you can build the firmware with:
 
-    make preonic/rev4:jack
+    qmk compile -kb preonic/rev4 -km jack
 
 ## Bootloader and Flashing
 The keyboard can be flashed with new firmware by entering the bootloader in one of the following ways:
