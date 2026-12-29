@@ -18,7 +18,6 @@
         "audio": true,
         "bootmagic": true,
         "encoder": true,
-        "encoder_map": true,
         "nkro": true,
         "rgb_matrix": true,
         "extrakey": true,
