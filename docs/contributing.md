@@ -56,8 +56,8 @@ Never made an open source contribution before? Wondering how contributions work 
 
 Most of our style is pretty easy to pick up on. If you are familiar with either C or Python you should not have too much trouble with our local styles.
 
-* [Coding Conventions - C](coding_conventions_c)
-* [Coding Conventions - Python](coding_conventions_python)
+* [Coding Conventions - C](https://docs.qmk.fm/coding_conventions_c)
+* [Coding Conventions - Python](https://docs.qmk.fm/coding_conventions_python)
 
 # General Guidelines
 
