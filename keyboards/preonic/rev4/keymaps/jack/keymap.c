@@ -53,7 +53,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     * |  MOD *  |  L_GUI  |  L_ALT  |  L_CTL  |   NUM   |  SHIFT  |  Space  |   SYM   |   NAV   |  R_CTL  |  R_ALT  |  R_GUI  |
     * `-----------------------------------------------------------------------------------------------------------------------'
     */
-    [_QWERTY_BASE] = LAYOUT_preonic_default(
+    [_QWERTY_BASE] = LAYOUT_ortho_5x12(
         KC_GRV,     KC_1,       KC_2,       KC_3,       KC_4,       KC_5,       KC_6,       KC_7,       KC_8,       KC_9,       KC_0,       KC_BSPC,
         KC_TAB,     KC_Q,       KC_W,       KC_E,       KC_R,       KC_T,       KC_Y,       KC_U,       KC_I,       KC_O,       KC_P,       KC_DEL,
         KC_GRV,     KC_A,       KC_S,       KC_D,       KC_F,       KC_G,       KC_H,       KC_J,       KC_K,       KC_L,       KC_SCLN,    KC_QUOT,
@@ -73,7 +73,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     * |         |         |         |         |         |         |         |         |         |         |         |         |
     * `-----------------------------------------------------------------------------------------------------------------------'
     */
-    [_QWERTY_SHIFT] = LAYOUT_preonic_default(
+    [_QWERTY_SHIFT] = LAYOUT_ortho_5x12(
         KC_TILD,    S(KC_1),    S(KC_2),    S(KC_3),    S(KC_4),    S(KC_5),    S(KC_6),    S(KC_7),    S(KC_8),    S(KC_9),    S(KC_0),    _______,
         S(KC_TAB),  S(KC_Q),    S(KC_W),    S(KC_E),    S(KC_R),    S(KC_T),    S(KC_Y),    S(KC_U),    S(KC_I),    S(KC_O),    S(KC_P),    _______,
         KC_TILD,    S(KC_A),    S(KC_S),    S(KC_D),    S(KC_F),    S(KC_G),    S(KC_H),    S(KC_J),    S(KC_K),    S(KC_L),    KC_COLN,    JK_GRV,
@@ -93,7 +93,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     * |  MOD *  |  L_GUI  |  L_ALT  |  L_CTL  |   NUM   |  SHIFT  |  Space  |   SYM   |   NAV   |  R_CTL  |  R_ALT  |  R_GUI  |
     * `-----------------------------------------------------------------------------------------------------------------------'
     */
-    [_COLEMAK_BASE] = LAYOUT_preonic_default(
+    [_COLEMAK_BASE] = LAYOUT_ortho_5x12(
         KC_GRV,     KC_1,       KC_2,       KC_3,       KC_4,       KC_5,       KC_6,       KC_7,       KC_8,       KC_9,       KC_0,       KC_BSPC,
         KC_TAB,     KC_Q,       KC_W,       KC_F,       KC_P,       KC_G,       KC_J,       KC_L,       KC_U,       KC_Y,       KC_SCLN,    KC_DEL,
         KC_MINS,    KC_A,       KC_R,       KC_S,       KC_T,       KC_D,       KC_H,       KC_N,       KC_E,       KC_I,       KC_O,       KC_QUOT,
@@ -113,7 +113,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     * |         |         |         |         |         |         |         |         |         |         |         |         |
     * `-----------------------------------------------------------------------------------------------------------------------'
     */
-    [_COLEMAK_SHIFT] = LAYOUT_preonic_default(
+    [_COLEMAK_SHIFT] = LAYOUT_ortho_5x12(
         KC_TILD,    S(KC_1),    S(KC_2),    S(KC_3),    S(KC_4),    S(KC_5),    S(KC_6),    S(KC_7),    S(KC_8),    S(KC_9),    S(KC_0),    _______,
         S(KC_TAB),  S(KC_Q),    S(KC_W),    S(KC_F),    S(KC_P),    S(KC_G),    S(KC_J),    S(KC_L),    S(KC_U),    S(KC_Y),    KC_COLN,    _______,
         S(KC_MINS), S(KC_A),    S(KC_R),    S(KC_S),    S(KC_T),    S(KC_D),    S(KC_H),    S(KC_N),    S(KC_E),    S(KC_I),    S(KC_O),    JK_GRV,
@@ -133,7 +133,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     * |         |         |         |         |         |         |         |         |         |         |         |         |
     * `-----------------------------------------------------------------------------------------------------------------------'
     */
-    [_NUM] = LAYOUT_preonic_default(
+    [_NUM] = LAYOUT_ortho_5x12(
         _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,
         _______,    XXXXXXX,    KC_7,       KC_8,       KC_9,       XXXXXXX,    KC_DEL,     KC_F9,      KC_F10,     KC_F11,     KC_F12,     _______,
         KC_DEL,     XXXXXXX,    KC_4,       KC_5,       KC_6,       XXXXXXX,    XXXXXXX,    KC_F5,      KC_F6,      KC_F7,      KC_F8,      _______,
@@ -153,7 +153,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     * |         |         |         |         |         |         |         |         |  Next   |  Vol -  |  Vol +  |  Play   |
     * `-----------------------------------------------------------------------------------------------------------------------'
     */
-    [_SYM] = LAYOUT_preonic_default(
+    [_SYM] = LAYOUT_ortho_5x12(
         _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,
         _______,    XXXXXXX,    KC_LT,      KC_DLR,     KC_GT,      XXXXXXX,    XXXXXXX,    KC_LBRC,    KC_UNDS,    KC_RBRC,    XXXXXXX,    _______,
         _______,    KC_BSLS,    KC_LPRN,    KC_DQUO,    KC_RPRN,    KC_HASH,    KC_PERC,    KC_LCBR,    KC_EQL,     KC_RCBR,    KC_PIPE,    _______,
@@ -173,7 +173,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     * |         |         |         |         |         |         |         |         |         |         |         |         |
     * `-----------------------------------------------------------------------------------------------------------------------'
     */
-    [_NAV] = LAYOUT_preonic_default(
+    [_NAV] = LAYOUT_ortho_5x12(
         _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,
         _______,    _______,    _______,    _______,    _______,    _______,    _______,    KC_HOME,    KC_PGUP,    KC_PGDN,    KC_END,     _______,
         _______,    _______,    _______,    _______,    _______,    _______,    _______,    KC_LEFT,    KC_DOWN,    KC_UP,      KC_RGHT,    _______,
@@ -193,7 +193,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     * |         |         |         |         |         |         |         |         |         |         |         |         |
     * `-----------------------------------------------------------------------------------------------------------------------'
     */
-    [_ADJUST] = LAYOUT_preonic_default(
+    [_ADJUST] = LAYOUT_ortho_5x12(
         _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,    _______,
         _______,    QK_BOOT,    DB_TOGG,    XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,    RM_SATU,    RM_VALU,    RM_HUEU,
         _______,    XXXXXXX,    MU_NEXT,    AU_ON,      AU_OFF,     AG_NORM,    AG_SWAP,    QWERTY,     COLEMAK,    RM_PREV,    RM_TOGG,    RM_NEXT,

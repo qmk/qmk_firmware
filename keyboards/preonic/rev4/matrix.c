@@ -19,12 +19,6 @@
 #include <math.h>
 #include <wait.h>
 
-#ifndef DEBOUNCE
-    #define DEBOUNCE 5
-#endif
-
-typedef uint16_t matrix_col_t;
-
 static uint16_t matrix_row_pins[MATRIX_ROWS] = MATRIX_ROW_PINS;
 static uint16_t matrix_col_pins[MATRIX_COLS] = MATRIX_COL_PINS;
 static uint16_t matrix_transposed[MATRIX_COLS];
