@@ -532,11 +532,11 @@ static void append_keycode(uint16_t keycode) {
             append_numbered_keycode(PSTR("QK_AUDIO+"), keycode - QK_AUDIO);
             return;
 #endif // AUDIO_ENABLE
-#if defined(BACKLIGHT_ENABLE) || defined(LED_MATRIX_ENABLE) || defined(RGBLIGHT_ENABLED) || defined(RGB_MATRIX_ENABLE) // Lighting-related features.
+#if defined(BACKLIGHT_ENABLE) || defined(LED_MATRIX_ENABLE) || defined(RGBLIGHT_ENABLE) || defined(RGB_MATRIX_ENABLE) // Lighting-related features.
         case QK_LIGHTING ... QK_LIGHTING_MAX:
             append_numbered_keycode(PSTR("QK_LIGHTING+"), keycode - QK_LIGHTING);
             return;
-#endif // defined(BACKLIGHT_ENABLE) || defined(LED_MATRIX_ENABLE) || defined(RGBLIGHT_ENABLED) || defined(RGB_MATRIX_ENABLE)
+#endif // defined(BACKLIGHT_ENABLE) || defined(LED_MATRIX_ENABLE) || defined(RGBLIGHT_ENABLE) || defined(RGB_MATRIX_ENABLE)
 #ifdef STENO_ENABLE
         case STENO_KEYCODE_RANGE:
             append_numbered_keycode(PSTR("QK_STENO+"), keycode - QK_STENO);
