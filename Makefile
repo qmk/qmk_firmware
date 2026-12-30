@@ -352,7 +352,10 @@ define PARSE_TEST
     TEST_TARGET := $$(if $$(filter %:clean,$$(RULE)),clean,)
     TEST_NAME := $$(if $$(TEST_TARGET),$$(patsubst %:clean,%,$$(RULE)),$$(RULE))
     include $(BUILDDEFS_PATH)/testlist.mk
-    ifeq ($$(TEST_NAME),all)
+    ifeq ($$(TEST_NAME),)
+        # The same if all was specified
+        MATCHED_TESTS := $$(TEST_LIST)
+    else ifeq ($$(TEST_NAME),all)
         MATCHED_TESTS := $$(TEST_LIST)
     else
         MATCHED_TESTS := $$(foreach TEST,$$(TEST_LIST),$$(if $$(filter $$(TEST_NAME),$$(call GET_TEST_TARGET_NAME,$$(TEST))),$$(TEST),))
