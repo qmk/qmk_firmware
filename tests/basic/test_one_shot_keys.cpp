@@ -568,12 +568,11 @@ TEST_F(OneShot, OSLChainingTwoOSLsRolled) {
 
     // Tap regular key on layer 2. It is typed and one-shot layer ends.
     EXPECT_REPORT(driver, (KC_A)).Times(1);
-    EXPECT_EMPTY_REPORT(driver);
     regular_key.press();
     run_one_scan_loop();
     VERIFY_AND_CLEAR(driver);
 
-    EXPECT_NO_REPORT(driver);
+    EXPECT_EMPTY_REPORT(driver);
     regular_key.release();
     run_one_scan_loop();
     EXPECT_EQ(layer_state, 0);
