@@ -917,7 +917,7 @@ static void registered_taps_del_index(uint8_t i) {
 }
 
 static bool registered_taps_match_release(keyrecord_t *record) {
-    if (!record->event.pressed) {
+    if (IS_EVENT(record->event) && !record->event.pressed) {
         const int8_t i = registered_tap_find(record->event.key);
         if (i != -1) {
             // Key was previously settled as tapped, set its tap.count

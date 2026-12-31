@@ -307,6 +307,12 @@ Configures the [Encoder](features/encoders) feature.
         * `nkro` <Badge type="info">Boolean</Badge>
             * The default nkro state.
             * Default: `false`
+    * `progressive_reports`
+        * `delay` <Badge type="info">Number</Badge>
+            * The delay in milliseconds between the reports in that sequence. Requires `enabled`. If not set, no delay is added.
+        * `enabled` <Badge type="info">Boolean</Badge>
+            * Send a keyboard report change that alters the modifiers as an ordered sequence of reports.
+            * Default: `false`
 
 ## Indicators {#indicators}
 
@@ -651,7 +657,7 @@ Configures the [RGB Lighting](features/rgblight) feature.
         * The maximum value which the HSV "V" component is scaled to, from 0 to 255.
         * Default: `255`
     * `saturation_steps` <Badge type="info">Number</Badge>
-        * The value by which to increment the suturation.
+        * The value by which to increment the saturation.
         * Default: `17`
     * `sleep` <Badge type="info">Boolean</Badge>
         * Turn off the LEDs when the host goes to sleep.

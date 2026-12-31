@@ -487,6 +487,14 @@
                     "properties": {
                         "nkro": {"type": "boolean"}
                     }
+                },
+                "progressive_reports": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "delay": {"$ref": "./definitions.jsonschema#/unsigned_int"},
+                        "enabled": {"type": "boolean"}
+                    }
                 }
             }
         },
