@@ -1,4 +1,4 @@
-// Copyright 2024-2025 Google LLC
+// Copyright 2024-2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -938,4 +938,64 @@ TEST_F(ChordalHoldPermissiveHold, two_mod_tap_keys_stuttered_press) {
     mod_tap_key1.release();
     run_one_scan_loop();
     VERIFY_AND_CLEAR(driver);
+}
+
+// LT(1, KC_A) is settled as held by a nested tap of KC_SCLN. The two layer-tap
+// presses queued in between form chords with their predecessors, so they are
+// delivered as held immediately after it. With layer 1 now on, their positions
+// are S(KC_COMM) and KC_EQL. Particularly, the weak shift of S(KC_COMM) must
+// not apply to KC_EQL.
+TEST_F(ChordalHoldPermissiveHold, queued_hold_clear_weak_shift) {
+    TestDriver driver;
+    auto       lt_a     = KeymapKey(0, 0, 0, LT(1, KC_A));
+    auto       lt_k     = KeymapKey(0, 1, 0, LT(2, KC_K));
+    auto       lt_j     = KeymapKey(0, 5, 0, LT(2, KC_J));
+    auto       key_scln = KeymapKey(0, 6, 0, KC_SCLN);
+    auto       l1_lt_a  = KeymapKey(1, 0, 0, KC_TRNS);
+    auto       l1_eql   = KeymapKey(1, 1, 0, KC_EQL);
+    auto       l1_scomm = KeymapKey(1, 5, 0, S(KC_COMM));
+    auto       l1_scln  = KeymapKey(1, 6, 0, KC_TRNS);
+
+    set_keymap({lt_a, lt_j, lt_k, key_scln, l1_lt_a, l1_scomm, l1_eql, l1_scln});
+
+    EXPECT_NO_REPORT(driver);
+    lt_a.press();
+    idle_for(10);
+    lt_j.press();
+    idle_for(10);
+    lt_k.press();
+    idle_for(10);
+    key_scln.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    {
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_LSFT));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_COMM));
+        EXPECT_REPORT(driver, (KC_COMM, KC_EQL));
+        EXPECT_REPORT(driver, (KC_COMM, KC_EQL, KC_SCLN));
+        EXPECT_REPORT(driver, (KC_COMM, KC_EQL));
+    }
+    key_scln.release();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+    EXPECT_TRUE(layer_state_is(1));
+
+    EXPECT_REPORT(driver, (KC_COMM));
+    lt_k.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EMPTY_REPORT(driver);
+    lt_j.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_NO_REPORT(driver);
+    lt_a.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+    EXPECT_TRUE(layer_state_is(0));
+    EXPECT_EQ(get_weak_mods(), 0);
 }

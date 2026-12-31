@@ -22,6 +22,8 @@
 #include "test_keymap_key.hpp"
 
 using testing::_;
+using testing::AnyNumber;
+using testing::AnyOf;
 using testing::AtMost;
 using testing::InSequence;
 
@@ -296,5 +298,355 @@ TEST_F(DefaultTapHold, key_release_is_forwarded_while_mt_is_unsettled) {
     mod_tap_key.release();
     run_one_scan_loop();
     EXPECT_EQ(get_mods(), 0);
+    VERIFY_AND_CLEAR(driver);
+}
+
+TEST_F(DefaultTapHold, queued_press_clear_weak_shift) {
+    TestDriver driver;
+    InSequence s;
+    auto       mt_d        = KeymapKey(0, 2, 0, LCTL_T(KC_D));
+    auto       shifted_key = KeymapKey(0, 5, 0, S(KC_1));
+    auto       key_a       = KeymapKey(0, 0, 0, KC_A);
+
+    set_keymap({mt_d, shifted_key, key_a});
+
+    EXPECT_NO_REPORT(driver);
+    mt_d.press();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    key_a.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    // LCTL_T(KC_D) up -> taps 'd', delivers S(KC_1) down (Shift+'1'), clears
+    // weak Shift before delivering KC_A down (unshifted 'a'), then releases 'd'
+    EXPECT_REPORT(driver, (KC_D));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_D));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_D, KC_1));
+    EXPECT_REPORT(driver, (KC_D, KC_1, KC_A));
+    EXPECT_REPORT(driver, (KC_1, KC_A));
+    mt_d.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_A));
+    shifted_key.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EMPTY_REPORT(driver);
+    key_a.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+// Weak mods clearing covers every weak modifier, not only Shift.
+TEST_F(DefaultTapHold, queued_press_clear_weak_alt) {
+    TestDriver driver;
+    InSequence s;
+    auto       mt_d    = KeymapKey(0, 2, 0, LCTL_T(KC_D));
+    auto       alt_key = KeymapKey(0, 5, 0, A(KC_1));
+    auto       key_a   = KeymapKey(0, 0, 0, KC_A);
+
+    set_keymap({mt_d, alt_key, key_a});
+
+    EXPECT_NO_REPORT(driver);
+    mt_d.press();
+    idle_for(10);
+    alt_key.press();
+    idle_for(10);
+    key_a.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_D));
+    EXPECT_REPORT(driver, (KC_LALT, KC_D));
+    EXPECT_REPORT(driver, (KC_LALT, KC_D, KC_1));
+    EXPECT_REPORT(driver, (KC_D, KC_1, KC_A));
+    EXPECT_REPORT(driver, (KC_1, KC_A));
+    mt_d.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_A));
+    alt_key.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EMPTY_REPORT(driver);
+    key_a.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+TEST_F(DefaultTapHold, queue_drain_on_timeout_clear_weak_shift) {
+    TestDriver driver;
+    InSequence s;
+    auto       mt_d        = KeymapKey(0, 2, 0, LCTL_T(KC_D));
+    auto       shifted_key = KeymapKey(0, 5, 0, S(KC_1));
+    auto       key_a       = KeymapKey(0, 0, 0, KC_A);
+
+    set_keymap({mt_d, shifted_key, key_a});
+
+    EXPECT_NO_REPORT(driver);
+    mt_d.press();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    key_a.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_LCTL));
+    EXPECT_REPORT(driver, (KC_LCTL, KC_LSFT));
+    EXPECT_REPORT(driver, (KC_LCTL, KC_LSFT, KC_1));
+    EXPECT_REPORT(driver, (KC_LCTL, KC_1, KC_A));
+    idle_for(TAPPING_TERM);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_LCTL, KC_A));
+    shifted_key.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_LCTL));
+    key_a.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EMPTY_REPORT(driver);
+    mt_d.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+// Tests holding a Layer-Tap key LT(1, KC_SPC) and quickly rolling from a
+// shifted keycode (KC_PLUS = LSFT(KC_EQL)) to an unshifted keycode sharing the
+// same basic keycode (KC_EQL) within TAPPING_TERM. When LT settles as a hold,
+// the queued presses drain; weak mods from KC_PLUS must not leak onto KC_EQL.
+// (Issue #17569) Expects "+=".
+TEST_F(DefaultTapHold, layer_tap_rolled_shifted_to_unshifted) {
+    TestDriver driver;
+    KeymapKey  l0_lt(0, 1, 0, LT(1, KC_SPC));
+    KeymapKey  l0_a(0, 2, 0, KC_A);
+    KeymapKey  l0_b(0, 3, 0, KC_B);
+    KeymapKey  l1_trns(1, 1, 0, KC_TRNS);
+    KeymapKey  l1_plus(1, 2, 0, KC_PLUS);
+    KeymapKey  l1_eql(1, 3, 0, KC_EQL);
+    set_keymap({l0_lt, l0_a, l0_b, l1_trns, l1_plus, l1_eql});
+
+    // Allow any number of empty or modifier-only reports.
+    EXPECT_CALL(driver, send_keyboard_mock(AnyOf(KeyboardReport(), KeyboardReport(KC_LSFT)))).Times(AnyNumber());
+
+    { // Expect: "+", then "=".
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_LSFT, KC_EQL));
+        EXPECT_REPORT(driver, (KC_EQL));
+    }
+
+    l0_lt.press();
+    idle_for(10);
+    l1_plus.press();
+    idle_for(10);
+    l1_eql.press();
+    idle_for(10);
+    l1_plus.release();
+    idle_for(10);
+    l1_eql.release();
+    idle_for(TAPPING_TERM);
+    l0_lt.release();
+    run_one_scan_loop();
+
+    VERIFY_AND_CLEAR(driver);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+// Tests tapping LCTL_T(KC_A), rolling into a shifted key KC_RPRN (LSFT(KC_0)),
+// and then tapping a second Mod-Tap key LALT_T(KC_B) while KC_RPRN is still
+// held. LALT_T(KC_B) settles as a tap on its release event; weak mods must be
+// cleared for the synthesized tap press. Expects "a)b", not "a)B".
+TEST_F(DefaultTapHold, second_mod_tap_tapped_while_shifted_key_held) {
+    TestDriver driver;
+    KeymapKey  mt_a(0, 1, 0, LCTL_T(KC_A));
+    KeymapKey  key_rprn(0, 2, 0, KC_RPRN);
+    KeymapKey  mt_b(0, 3, 0, LALT_T(KC_B));
+    set_keymap({mt_a, key_rprn, mt_b});
+
+    { // Expect: "a", ")" (while a held), then unshifted "b" while ) held.
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_A));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_A));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_A, KC_0));
+        EXPECT_REPORT(driver, (KC_LSFT, KC_0));
+        EXPECT_REPORT(driver, (KC_0, KC_B));
+        EXPECT_REPORT(driver, (KC_0));
+        EXPECT_EMPTY_REPORT(driver);
+    }
+
+    mt_a.press();
+    idle_for(10);
+    key_rprn.press();
+    idle_for(10);
+    mt_b.press();
+    idle_for(10);
+    mt_a.release();
+    idle_for(10);
+    mt_b.release();
+    idle_for(10);
+    key_rprn.release();
+    run_one_scan_loop();
+
+    VERIFY_AND_CLEAR(driver);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+TEST_F(DefaultTapHold, deferred_settlement_and_release_clear_weak_shift) {
+    TestDriver driver;
+    InSequence s;
+    auto       mt_s        = KeymapKey(0, 1, 0, LALT_T(KC_S));
+    auto       mt_d        = KeymapKey(0, 2, 0, LCTL_T(KC_D));
+    auto       key_f       = KeymapKey(0, 3, 0, KC_F);
+    auto       shifted_key = KeymapKey(0, 5, 0, S(KC_1));
+
+    set_keymap({mt_s, mt_d, key_f, shifted_key});
+
+    // Hold timeout of promoted LCTL_T(KC_D) clears weak Shift from S(KC_1).
+    EXPECT_NO_REPORT(driver);
+    mt_s.press();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    mt_d.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_S));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_S));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_S, KC_1));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_1));
+    mt_s.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_LCTL, KC_1));
+    idle_for(TAPPING_TERM);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_LCTL));
+    shifted_key.release();
+    run_one_scan_loop();
+    EXPECT_EMPTY_REPORT(driver);
+    mt_d.release();
+    idle_for(TAPPING_TERM + 1);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+    VERIFY_AND_CLEAR(driver);
+
+    // waiting_buffer_scan_tap() tap press of LCTL_T(KC_D) clears weak shift.
+    EXPECT_NO_REPORT(driver);
+    mt_s.press();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    mt_d.press();
+    idle_for(10);
+    mt_d.release();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_S));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_S));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_S, KC_1));
+    EXPECT_REPORT(driver, (KC_S, KC_1, KC_D));
+    EXPECT_REPORT(driver, (KC_S, KC_1));
+    EXPECT_REPORT(driver, (KC_1));
+    mt_s.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EMPTY_REPORT(driver);
+    shifted_key.release();
+    idle_for(TAPPING_TERM + 1);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+    VERIFY_AND_CLEAR(driver);
+
+    // Sequential tap of LCTL_T(KC_D) within QUICK_TAP_TERM clears weak shift.
+    EXPECT_NO_REPORT(driver);
+    mt_s.press();
+    idle_for(10);
+    mt_d.press();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    mt_d.release();
+    idle_for(10);
+    mt_d.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_S));
+    EXPECT_REPORT(driver, (KC_S, KC_D));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_S, KC_D));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_S, KC_D, KC_1));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_S, KC_1));
+    EXPECT_REPORT(driver, (KC_S, KC_1, KC_D));
+    EXPECT_REPORT(driver, (KC_1, KC_D));
+    mt_s.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_1));
+    mt_d.release();
+    run_one_scan_loop();
+    EXPECT_EMPTY_REPORT(driver);
+    shifted_key.release();
+    idle_for(TAPPING_TERM + 1);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+    VERIFY_AND_CLEAR(driver);
+
+    // Regular key press in the "released" state clears weak shift.
+    EXPECT_NO_REPORT(driver);
+    mt_s.press();
+    idle_for(10);
+    mt_d.press();
+    idle_for(10);
+    mt_d.release();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    key_f.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_S));
+    EXPECT_REPORT(driver, (KC_S, KC_D));
+    EXPECT_REPORT(driver, (KC_S));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_S));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_S, KC_1));
+    EXPECT_REPORT(driver, (KC_S, KC_1, KC_F));
+    EXPECT_REPORT(driver, (KC_1, KC_F));
+    mt_s.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_1));
+    key_f.release();
+    run_one_scan_loop();
+    EXPECT_EMPTY_REPORT(driver);
+    shifted_key.release();
+    idle_for(TAPPING_TERM + 1);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
     VERIFY_AND_CLEAR(driver);
 }
