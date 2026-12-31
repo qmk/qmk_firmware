@@ -22,6 +22,8 @@
 #include "test_fixture.hpp"
 #include "test_keymap_key.hpp"
 
+using testing::_;
+
 namespace {
 
 bool process_record_user_default(uint16_t keycode, keyrecord_t* record) {
@@ -74,15 +76,17 @@ TEST_F(OneShotLayerReleaseEvent, RegularKeyClearingOslIsNotReleasedTwice) {
 
     /* Tap the OSL key to arm the one-shot layer. */
     tap_key(osl_key);
-
+    
     /* Press the regular key: this is the very key press that clears the
-     * armed one-shot layer. */
+    * armed one-shot layer. */
+    EXPECT_REPORT(driver, (KC_A)).Times(1);
     regular_key.press();
     run_one_scan_loop();
-
+    
     /* The key is still physically held down at this point. It must have
-     * been reported to process_record_user() as pressed exactly once, and
-     * must NOT already have been reported as released. */
+    * been reported to process_record_user() as pressed exactly once, and
+    * must NOT already have been reported as released. */
+    EXPECT_EMPTY_REPORT(driver);
     EXPECT_EQ(press_count, 1);
     EXPECT_EQ(release_count, 0);
 
