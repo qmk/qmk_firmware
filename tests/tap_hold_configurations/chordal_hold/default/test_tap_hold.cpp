@@ -341,6 +341,142 @@ TEST_F(ChordalHoldDefault, queued_opposite_hand_layer_tap_tap_flushed_by_same_ha
     VERIFY_AND_CLEAR(driver);
 }
 
+// Test that a press delivered by the Chordal Hold tap flush clears weak mods.
+TEST_F(ChordalHoldDefault, queued_press_clear_weak_shift) {
+    TestDriver driver;
+    InSequence s;
+    auto       mt_d        = KeymapKey(0, 2, 0, LCTL_T(KC_D));
+    auto       mt_f        = KeymapKey(0, 3, 0, LSFT_T(KC_F));
+    auto       shifted_key = KeymapKey(0, 5, 0, S(KC_1));
+    auto       key_j       = KeymapKey(0, 6, 0, KC_J);
+
+    set_keymap({mt_d, mt_f, shifted_key, key_j});
+
+    EXPECT_NO_REPORT(driver);
+    mt_d.press();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    key_j.press();
+    idle_for(10);
+    mt_f.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_D));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_D));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_D, KC_1));
+    EXPECT_REPORT(driver, (KC_D, KC_1, KC_J));
+    EXPECT_REPORT(driver, (KC_D, KC_1, KC_J, KC_F));
+    EXPECT_REPORT(driver, (KC_D, KC_1, KC_J));
+    mt_f.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_D, KC_1));
+    key_j.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_D));
+    shifted_key.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EMPTY_REPORT(driver);
+    mt_d.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+}
+
+// When a promoted tap-hold key settles as tapped via Chordal Hold while weak
+// shift from an earlier queued S(KC_1) is still active, clear the weak shift.
+TEST_F(ChordalHoldDefault, same_hand_settlement_clear_weak_shift) {
+    TestDriver driver;
+    InSequence s;
+    auto       shifted_key = KeymapKey(0, 1, 0, S(KC_1));
+    auto       mt_d        = KeymapKey(0, 2, 0, LCTL_T(KC_D));
+    auto       mt_f        = KeymapKey(0, 3, 0, LSFT_T(KC_F));
+    auto       key_f       = KeymapKey(0, 4, 0, KC_F);
+    auto       mt_l        = KeymapKey(0, 8, 0, RALT_T(KC_L));
+
+    set_keymap({shifted_key, mt_d, mt_f, key_f, mt_l});
+
+    EXPECT_NO_REPORT(driver);
+    mt_l.press();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    mt_d.press();
+    idle_for(10);
+    mt_f.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_L));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_L));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_L, KC_1));
+    mt_l.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_L, KC_1, KC_D));
+    EXPECT_REPORT(driver, (KC_L, KC_1, KC_D, KC_F));
+    EXPECT_REPORT(driver, (KC_1, KC_D, KC_F));
+    EXPECT_REPORT(driver, (KC_1, KC_D));
+    mt_f.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_1));
+    mt_d.release();
+    run_one_scan_loop();
+    EXPECT_EMPTY_REPORT(driver);
+    shifted_key.release();
+    idle_for(TAPPING_TERM + 1);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+    VERIFY_AND_CLEAR(driver);
+
+    // In the following, a same-hand regular press KC_F settles promoted
+    // LCTL_T(KC_D) as unshifted 'd'.
+    EXPECT_NO_REPORT(driver);
+    mt_l.press();
+    idle_for(10);
+    shifted_key.press();
+    idle_for(10);
+    mt_d.press();
+    idle_for(10);
+    key_f.press();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_L));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_L));
+    EXPECT_REPORT(driver, (KC_LSFT, KC_L, KC_1));
+    EXPECT_REPORT(driver, (KC_L, KC_1, KC_D));
+    EXPECT_REPORT(driver, (KC_L, KC_1, KC_D, KC_F));
+    EXPECT_REPORT(driver, (KC_1, KC_D, KC_F));
+    mt_l.release();
+    idle_for(2);
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_REPORT(driver, (KC_1, KC_D));
+    key_f.release();
+    run_one_scan_loop();
+    EXPECT_REPORT(driver, (KC_1));
+    mt_d.release();
+    run_one_scan_loop();
+    EXPECT_EMPTY_REPORT(driver);
+    shifted_key.release();
+    idle_for(TAPPING_TERM + 1);
+    EXPECT_EQ(get_mods(), 0);
+    EXPECT_EQ(get_weak_mods(), 0);
+    VERIFY_AND_CLEAR(driver);
+}
+
 TEST_F(ChordalHoldDefault, tap_regular_key_while_layer_tap_key_is_held) {
     TestDriver driver;
     InSequence s;

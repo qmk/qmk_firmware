@@ -46,7 +46,7 @@ struct TestParams {
     std::string name;
     bool        autoshift_on;
 
-    static const std::string& GetName(const TestParamInfo<TestParams>& info) {
+    static const std::string &GetName(const TestParamInfo<TestParams> &info) {
         return info.param.name;
     }
 };
@@ -167,6 +167,75 @@ TEST_P(CapsWord, ComboModTapKey) {
     tap_key(key_layertap_e);
     tap_combo({key_a, key_modtap_d});          // AD combo types "y".
     tap_combo({key_modtap_d, key_layertap_e}); // DE combo types "z".
+
+    EXPECT_TRUE(is_caps_word_on());
+    caps_word_off();
+
+    VERIFY_AND_CLEAR(driver);
+}
+
+TEST_P(CapsWord, ComboKeyLetterRolledIntoDigits) {
+    TestDriver driver;
+    KeymapKey  key_a(0, 0, 0, KC_A);
+    KeymapKey  key_1(0, 0, 1, KC_1);
+    KeymapKey  key_2(0, 0, 2, KC_2);
+    set_keymap({key_a, key_1, key_2});
+
+    // "a" rolled into "1".
+    EXPECT_EMPTY_OR_LSFT(driver).Times(AnyNumber());
+    {
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_LSFT, KC_A));
+        if (!GetParam().autoshift_on) {
+            EXPECT_REPORT(driver, (KC_A)).Times(AnyNumber());
+            EXPECT_REPORT(driver, (KC_A, KC_1));
+        }
+        EXPECT_REPORT(driver, (KC_1));
+    }
+
+    caps_word_on();
+    key_a.press();
+    idle_for(10);
+    key_1.press();
+    idle_for(10);
+    key_a.release();
+    idle_for(10);
+    key_1.release();
+    idle_for(10);
+    VERIFY_AND_CLEAR(driver);
+
+    // "a" rolled into "1" and then into "2":
+    // The letter is flushed from the combo buffer when the digit is pressed.
+    // Its Caps Word shift must not reach a digit. Types "A1", then "A12".
+    EXPECT_EMPTY_OR_LSFT(driver).Times(AnyNumber());
+    {
+        InSequence s;
+        EXPECT_REPORT(driver, (KC_LSFT, KC_A));
+        if (GetParam().autoshift_on) {
+            // Auto Shift sends a key when the next key is pressed.
+            EXPECT_REPORT(driver, (KC_1));
+            EXPECT_REPORT(driver, (KC_2));
+        } else {
+            EXPECT_REPORT(driver, (KC_A)).Times(AnyNumber());
+            EXPECT_REPORT(driver, (KC_A, KC_1));
+            EXPECT_REPORT(driver, (KC_A, KC_1, KC_2));
+            EXPECT_REPORT(driver, (KC_1, KC_2));
+            EXPECT_REPORT(driver, (KC_2));
+        }
+    }
+
+    key_a.press();
+    idle_for(10);
+    key_1.press();
+    idle_for(10);
+    key_2.press();
+    idle_for(10);
+    key_a.release();
+    idle_for(10);
+    key_1.release();
+    idle_for(10);
+    key_2.release();
+    idle_for(10);
 
     EXPECT_TRUE(is_caps_word_on());
     caps_word_off();
