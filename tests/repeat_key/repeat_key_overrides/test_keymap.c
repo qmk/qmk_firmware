@@ -14,6 +14,7 @@
 
 #include "quantum.h"
 
-const key_override_t alt_slash_override = ko_make_basic(MOD_BIT(KC_LALT), KC_SLSH, KC_BSLS);
+const key_override_t alt_slash_override   = ko_make_basic(MOD_BIT(KC_LALT), KC_SLSH, KC_BSLS);
+const key_override_t shift_minus_override = ko_make_basic(MOD_MASK_SHIFT, KC_MINS, KC_EQL);
 
-const key_override_t *key_overrides[] = {&alt_slash_override, NULL};
+const key_override_t *key_overrides[] = {&alt_slash_override, &shift_minus_override, NULL};
