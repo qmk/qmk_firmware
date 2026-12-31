@@ -115,8 +115,12 @@ void update_wpm(uint16_t keycode) {
     }
 #if defined(WPM_ALLOW_COUNT_REGRESSION)
     uint8_t regress = wpm_regress_count(keycode);
-    if (regress && period_presses[current_period] > INT16_MIN) {
-        period_presses[current_period]--;
+    if (regress) {
+        if (period_presses[current_period] >= INT16_MIN + regress) {
+            period_presses[current_period] -= regress;
+        } else {
+            period_presses[current_period] = INT16_MIN;
+        }
     }
 #endif
 }
