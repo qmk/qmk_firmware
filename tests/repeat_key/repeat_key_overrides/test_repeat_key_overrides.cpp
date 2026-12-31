@@ -20,6 +20,7 @@
 #include "test_fixture.hpp"
 #include "test_keymap_key.hpp"
 
+using ::testing::_;
 using ::testing::AnyNumber;
 using ::testing::Matcher;
 
@@ -184,6 +185,85 @@ TEST_F(RepeatKeyOverrides, AltShiftSlashOverride) {
     key_repeat.release();
     run_one_scan_loop();
     EXPECT_TRUE(process_record_user_was_called_);
+    VERIFY_AND_CLEAR(driver);
+}
+
+// Tests that the override is applied again when Repeat Key is pressed while the
+// trigger key is still held (e.g. in rolled presses): Shift + -, Repeat Key
+// types "==" and not "=_".
+TEST_F(RepeatKeyOverrides, RolledRepeat) {
+    TestDriver driver;
+    KeymapKey  key_lsft(0, 0, 0, KC_LSFT);
+    KeymapKey  key_mins(0, 1, 0, KC_MINS);
+    KeymapKey  key_repeat(0, 2, 0, QK_REP);
+    set_keymap({key_lsft, key_mins, key_repeat});
+
+    // Hold Left Shift
+    EXPECT_REPORT(driver, (KC_LSFT));
+    key_lsft.press();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    // Press - (triggers override -> =, Left Shift suppressed)
+    EXPECT_EMPTY_REPORT(driver).Times(AnyNumber());
+    EXPECT_REPORT(driver, (KC_EQL));
+    key_mins.press();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    // Press Repeat Key while - is held: = is released, then pressed again
+    EXPECT_REPORT(driver, (KC_LSFT));
+    EXPECT_EMPTY_REPORT(driver);
+    EXPECT_REPORT(driver, (KC_EQL));
+    key_repeat.press();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    // Release -
+    EXPECT_REPORT(driver, (KC_LSFT));
+    key_mins.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    // Release Repeat Key
+    EXPECT_NO_REPORT(driver);
+    key_repeat.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    // Release Left Shift
+    EXPECT_EMPTY_REPORT(driver);
+    key_lsft.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+}
+
+// Same as RolledRepeat, but Repeat Key is tapped several times and the trigger
+// key is released last.
+TEST_F(RepeatKeyOverrides, NestedRepeat) {
+    TestDriver                   driver;
+    Matcher<report_keyboard_t &> empty_or_lsft = AnyOf(KeyboardReport(), KeyboardReport(KC_LSFT));
+    KeymapKey                    key_lsft(0, 0, 0, KC_LSFT);
+    KeymapKey                    key_mins(0, 1, 0, KC_MINS);
+    KeymapKey                    key_repeat(0, 2, 0, QK_REP);
+    set_keymap({key_lsft, key_mins, key_repeat});
+
+    // Any other report, such as Left Shift + - (_), fails the test
+    EXPECT_CALL(driver, send_keyboard_mock(empty_or_lsft)).Times(AnyNumber());
+    EXPECT_REPORT(driver, (KC_EQL)).Times(3);
+    key_lsft.press();
+    run_one_scan_loop();
+    key_mins.press();
+    run_one_scan_loop();
+    tap_key(key_repeat);
+    tap_key(key_repeat);
+    key_mins.release();
+    run_one_scan_loop();
+    VERIFY_AND_CLEAR(driver);
+
+    EXPECT_EMPTY_REPORT(driver);
+    key_lsft.release();
+    run_one_scan_loop();
     VERIFY_AND_CLEAR(driver);
 }
 
