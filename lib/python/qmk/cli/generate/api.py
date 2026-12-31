@@ -9,6 +9,7 @@ from milc import cli
 import qmk.path
 from qmk.datetime import current_datetime
 from qmk.info import info_json
+from qmk.util import is_valid_bcd_string
 from qmk.json_schema import json_load
 from qmk.keymap import list_keymaps
 from qmk.keyboard import find_readme, list_keyboards, keyboard_alias_definitions
@@ -23,15 +24,17 @@ def _list_constants(output_folder):
     """Produce a map of available constants
     """
     ret = {}
-    for file in (output_folder / 'constants').glob('**/*_[0-9].[0-9].[0-9].json'):
-        name, version = file.stem.rsplit('_', 1)
+    for file in (output_folder / 'constants').glob('**/*.json'):
+        name, _, version = file.stem.rpartition('_')
+        if not name or not is_valid_bcd_string(version):
+            continue
         if name not in ret:
             ret[name] = []
         ret[name].append(version)
 
     # Ensure content is sorted
     for name in ret:
-        ret[name] = sorted(ret[name])
+        ret[name] = sorted(ret[name], key=lambda version: tuple(map(int, version.split('.'))))
 
     return ret
 

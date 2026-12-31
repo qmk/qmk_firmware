@@ -156,7 +156,6 @@ void usb_event_queue_task(void) {
                 break;
             case USB_EVENT_RESET:
                 usb_device_state_set_reset();
-                usb_device_state_set_protocol(USB_PROTOCOL_REPORT);
                 break;
             default:
                 // Nothing to do, we don't handle it.
@@ -185,15 +184,23 @@ static void usb_event_cb(USBDriver *usbp, usbevent_t event) {
             }
             usb_event_queue_enqueue(USB_EVENT_CONFIGURED);
             return;
+        case USB_EVENT_RESET:
+            /* The protocol goes back to its default here and not when the
+             * queued event is processed: a SET_PROTOCOL request that the
+             * host sends in the meantime would be undone by it. */
+            usb_device_state_set_protocol(USB_PROTOCOL_REPORT);
+            /* Falls into.*/
         case USB_EVENT_SUSPEND:
             /* Falls into.*/
         case USB_EVENT_UNCONFIGURED:
-            /* Falls into.*/
-        case USB_EVENT_RESET:
             usb_event_queue_enqueue(event);
             chSysLockFromISR();
             for (int i = 0; i < USB_ENDPOINT_IN_COUNT; i++) {
-                usb_endpoint_in_suspend_cb(&usb_endpoints_in[i]);
+                if (event == USB_EVENT_SUSPEND) {
+                    usb_endpoint_in_suspend_cb(&usb_endpoints_in[i]);
+                } else {
+                    usb_endpoint_in_reset_cb(&usb_endpoints_in[i]);
+                }
             }
             for (int i = 0; i < USB_ENDPOINT_OUT_COUNT; i++) {
                 usb_endpoint_out_suspend_cb(&usb_endpoints_out[i]);
@@ -231,18 +238,18 @@ static void usb_event_cb(USBDriver *usbp, usbevent_t event) {
  * Other Device    Required    Optional    Optional    Optional    Optional    Optional
  */
 
-static uint8_t _Alignas(4) set_report_buf[2];
+static uint8_t _Alignas(4) control_out_buf[FIXED_CONTROL_ENDPOINT_SIZE]; // Some low level drivers copy a whole control packet regardless of the requested transfer size. Shared by all EP0 OUT handlers; ChibiOS runs one control transfer at a time.
 
 static void set_led_transfer_cb(USBDriver *usbp) {
     usb_control_request_t *setup = (usb_control_request_t *)usbp->setup;
 
     if (setup->wLength == 2) {
-        uint8_t report_id = set_report_buf[0];
+        uint8_t report_id = control_out_buf[0];
         if ((report_id == REPORT_ID_KEYBOARD) || (report_id == REPORT_ID_NKRO)) {
-            usb_device_state_set_leds(set_report_buf[1]);
+            usb_device_state_set_leds(control_out_buf[1]);
         }
     } else {
-        usb_device_state_set_leds(set_report_buf[0]);
+        usb_device_state_set_leds(control_out_buf[0]);
     }
 }
 
@@ -277,7 +284,7 @@ static bool usb_requests_hook_cb(USBDriver *usbp) {
 #if defined(SHARED_EP_ENABLE) && !defined(KEYBOARD_SHARED_EP)
                             case SHARED_INTERFACE:
 #endif
-                                usbSetupTransfer(usbp, set_report_buf, sizeof(set_report_buf), set_led_transfer_cb);
+                                usbSetupTransfer(usbp, control_out_buf, 2, set_led_transfer_cb);
                                 return true;
                         }
                         break;
@@ -434,6 +441,11 @@ static bool receive_report(usb_endpoint_out_lut_t endpoint, void *report, size_t
     return usb_endpoint_out_receive(&usb_endpoints_out[endpoint], (uint8_t *)report, size, TIME_IMMEDIATE);
 }
 
+#ifdef NKRO_BOOT_COMPAT_ENABLE
+void send_keyboard_nkro(report_keyboard_nkro_t *report) {
+    send_report(USB_ENDPOINT_IN_KEYBOARD, report, usb_device_state_get_protocol() == USB_PROTOCOL_BOOT ? offsetof(report_keyboard_nkro_t, bits) : sizeof(report_keyboard_nkro_t));
+}
+#else
 void send_keyboard(report_keyboard_t *report) {
     /* If we're in Boot Protocol, don't send any report ID or other funky fields */
     if (usb_device_state_get_protocol() == USB_PROTOCOL_BOOT) {
@@ -444,10 +456,11 @@ void send_keyboard(report_keyboard_t *report) {
 }
 
 void send_nkro(report_nkro_t *report) {
-#ifdef NKRO_ENABLE
+#    ifdef NKRO_ENABLE
     send_report(USB_ENDPOINT_IN_SHARED, report, sizeof(report_nkro_t));
-#endif
+#    endif
 }
+#endif
 
 /* ---------------------------------------------------------
  *                     Mouse functions
@@ -486,6 +499,12 @@ void send_joystick(report_joystick_t *report) {
 void send_digitizer(report_digitizer_t *report) {
 #ifdef DIGITIZER_ENABLE
     send_report(USB_ENDPOINT_IN_DIGITIZER, report, sizeof(report_digitizer_t));
+#endif
+}
+
+void send_plover_hid(report_plover_hid_t *report) {
+#ifdef PLOVER_HID_ENABLE
+    send_report(USB_ENDPOINT_IN_PLOVER_HID, report, sizeof(report_plover_hid_t));
 #endif
 }
 
@@ -543,6 +562,13 @@ bool recv_midi_packet(MIDI_EventPacket_t *const event) {
  */
 static cdc_linecoding_t linecoding = {{0x00, 0x96, 0x00, 0x00}, LC_STOP_1, LC_PARITY_NONE, 8};
 
+static void set_line_coding_transfer_cb(USBDriver *usbp) {
+    if (usbGetReceiveTransactionSizeX(usbp, 0) != sizeof(linecoding)) {
+        return;
+    }
+    memcpy(&linecoding, control_out_buf, sizeof(linecoding));
+}
+
 bool virtser_usb_request_cb(USBDriver *usbp) {
     if ((usbp->setup[0] & USB_RTYPE_TYPE_MASK) == USB_RTYPE_TYPE_CLASS) { /* bmRequestType */
         if (usbp->setup[4] == CCI_INTERFACE) {                            /* wIndex (LSB) */
@@ -551,7 +577,7 @@ bool virtser_usb_request_cb(USBDriver *usbp) {
                     usbSetupTransfer(usbp, (uint8_t *)&linecoding, sizeof(linecoding), NULL);
                     return true;
                 case CDC_SET_LINE_CODING:
-                    usbSetupTransfer(usbp, (uint8_t *)&linecoding, sizeof(linecoding), NULL);
+                    usbSetupTransfer(usbp, control_out_buf, sizeof(linecoding), set_line_coding_transfer_cb);
                     return true;
                 case CDC_SET_CONTROL_LINE_STATE:
                     /* Nothing to do, there are no control lines.*/
@@ -578,8 +604,9 @@ __attribute__((weak)) void virtser_recv(uint8_t c) {
 
 void virtser_task(void) {
     uint8_t buffer[CDC_EPSIZE];
-    while (receive_report(USB_ENDPOINT_OUT_CDC_DATA, buffer, sizeof(buffer))) {
-        for (int i = 0; i < sizeof(buffer); i++) {
+    size_t  received;
+    while ((received = usb_endpoint_out_receive_bytes(&usb_endpoints_out[USB_ENDPOINT_OUT_CDC_DATA], buffer, sizeof(buffer), TIME_IMMEDIATE)) > 0) {
+        for (size_t i = 0; i < received; i++) {
             virtser_recv(buffer[i]);
         }
     }

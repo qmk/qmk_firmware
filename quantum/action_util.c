@@ -22,7 +22,18 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "action_tapping.h"
 #include "timer.h"
 #include "keycode_config.h"
+#include "wait.h"
 #include <string.h>
+
+#if defined(PROGRESSIVE_REPORT_DELAY) && !defined(PROGRESSIVE_KEYBOARD_REPORTS)
+#    error "PROGRESSIVE_REPORT_DELAY requires PROGRESSIVE_KEYBOARD_REPORTS"
+#endif
+
+#ifdef PROGRESSIVE_REPORT_DELAY
+#    define progressive_report_delay() wait_ms(PROGRESSIVE_REPORT_DELAY)
+#else
+#    define progressive_report_delay()
+#endif // PROGRESSIVE_REPORT_DELAY
 
 extern keymap_config_t keymap_config;
 
@@ -298,27 +309,149 @@ static uint8_t get_mods_for_report(void) {
     return mods;
 }
 
+#ifdef NKRO_BOOT_COMPAT_ENABLE
+static void send_keyboard_nkro_report(void) {
+    report_keyboard_nkro_t        report;
+    static report_keyboard_nkro_t last_report;
+
+    /* Some keymaps read keyboard_report->mods directly. */
+    keyboard_report->mods = nkro_report->mods = get_mods_for_report();
+
+    report.mods     = keyboard_report->mods;
+    report.reserved = 0;
+    memcpy(report.keys, keyboard_report->keys, sizeof(report.keys));
+    memcpy(report.bits, nkro_report->bits, sizeof(report.bits));
+
+#    ifdef PROGRESSIVE_KEYBOARD_REPORTS
+    /* Stage the transition as send_6kro_report() and send_nkro_report() do below, in both views
+       at once. */
+    if (report.mods != last_report.mods) {
+        /* Clear the keys that are no longer held. */
+        bool changed = false;
+        for (uint8_t i = 0; i < KEYBOARD_REPORT_KEYS; ++i) {
+            if (last_report.keys[i] != 0 && last_report.keys[i] != report.keys[i]) {
+                last_report.keys[i] = 0;
+                changed             = true;
+            }
+        }
+        for (uint8_t i = 0; i < NKRO_REPORT_BITS; ++i) {
+            uint8_t orig = last_report.bits[i];
+            last_report.bits[i] &= report.bits[i];
+            if (last_report.bits[i] != orig) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            host_keyboard_nkro_send(&last_report);
+            progressive_report_delay();
+        }
+
+        /* Delay only if the full report still has to follow. */
+        last_report.mods = report.mods;
+        host_keyboard_nkro_send(&last_report);
+        if (memcmp(&report, &last_report, sizeof(report)) != 0) {
+            progressive_report_delay();
+        }
+    }
+#    endif // PROGRESSIVE_KEYBOARD_REPORTS
+
+    /* Only send the report if there are changes to propagate to the host. */
+    if (memcmp(&report, &last_report, sizeof(report)) != 0) {
+        memcpy(&last_report, &report, sizeof(report));
+        host_keyboard_nkro_send(&report);
+    }
+}
+#else
 void send_6kro_report(void) {
     keyboard_report->mods = get_mods_for_report();
 
-#ifdef PROTOCOL_VUSB
+#    ifdef PROTOCOL_VUSB
     host_keyboard_send(keyboard_report);
-#else
+#    else
     static report_keyboard_t last_report;
+
+#        ifdef PROGRESSIVE_KEYBOARD_REPORTS
+#            ifdef KEYBOARD_SHARED_EP
+    last_report.report_id = keyboard_report->report_id;
+#            endif // KEYBOARD_SHARED_EP
+
+    /* When the mods change, release the keys that are no longer held, then apply the new mods to
+       the keys still held, so the host never pairs a key with the wrong mods. The full report
+       follows below. */
+    if (keyboard_report->mods != last_report.mods) {
+        /* A held key never moves slots (see add_key_byte()), so a slot whose keycode changed held
+           a key that has since been released. */
+        bool changed = false;
+        for (uint8_t i = 0; i < KEYBOARD_REPORT_KEYS; ++i) {
+            if (last_report.keys[i] != 0 && last_report.keys[i] != keyboard_report->keys[i]) {
+                last_report.keys[i] = 0;
+                changed             = true;
+            }
+        }
+        if (changed) {
+            /* host_keyboard_send() stamps report_id into the struct it is handed on a shared
+               endpoint; send sub-reports from a copy so last_report stays comparable with the
+               not-yet-stamped keyboard_report. */
+            report_keyboard_t sub_report = last_report;
+            host_keyboard_send(&sub_report);
+            progressive_report_delay();
+        }
+
+        /* Delay only if the full report still has to follow. */
+        last_report.mods             = keyboard_report->mods;
+        report_keyboard_t sub_report = last_report;
+        host_keyboard_send(&sub_report);
+        if (memcmp(keyboard_report, &last_report, sizeof(report_keyboard_t)) != 0) {
+            progressive_report_delay();
+        }
+    }
+#        endif     // PROGRESSIVE_KEYBOARD_REPORTS
 
     /* Only send the report if there are changes to propagate to the host. */
     if (memcmp(keyboard_report, &last_report, sizeof(report_keyboard_t)) != 0) {
         memcpy(&last_report, keyboard_report, sizeof(report_keyboard_t));
         host_keyboard_send(keyboard_report);
     }
-#endif
+#    endif
 }
 
-#ifdef NKRO_ENABLE
+#    ifdef NKRO_ENABLE
 void send_nkro_report(void) {
     nkro_report->mods = get_mods_for_report();
 
     static report_nkro_t last_report;
+
+#        if defined(PROGRESSIVE_KEYBOARD_REPORTS) && !defined(PROTOCOL_VUSB)
+    last_report.report_id = nkro_report->report_id;
+
+    /* Stage the transition exactly as in send_6kro_report() above. */
+    if (nkro_report->mods != last_report.mods) {
+        /* Clear the keys that are no longer held. */
+        bool changed = false;
+        for (uint8_t i = 0; i < NKRO_REPORT_BITS; ++i) {
+            uint8_t orig = last_report.bits[i];
+            last_report.bits[i] &= nkro_report->bits[i];
+            if (last_report.bits[i] != orig) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            /* host_nkro_send() stamps report_id into the struct it is handed; send sub-reports
+               from a copy so last_report stays comparable with the not-yet-stamped nkro_report. */
+            report_nkro_t sub_report = last_report;
+            host_nkro_send(&sub_report);
+            progressive_report_delay();
+        }
+
+        /* Delay only if the full report still has to follow. */
+        last_report.mods         = nkro_report->mods;
+        report_nkro_t sub_report = last_report;
+        host_nkro_send(&sub_report);
+        if (memcmp(nkro_report, &last_report, sizeof(report_nkro_t)) != 0) {
+            progressive_report_delay();
+        }
+    }
+#        endif // defined(PROGRESSIVE_KEYBOARD_REPORTS) && !defined(PROTOCOL_VUSB)
 
     /* Only send the report if there are changes to propagate to the host. */
     if (memcmp(nkro_report, &last_report, sizeof(report_nkro_t)) != 0) {
@@ -326,6 +459,7 @@ void send_nkro_report(void) {
         host_nkro_send(nkro_report);
     }
 }
+#    endif
 #endif
 
 /** \brief Send keyboard report
@@ -333,13 +467,17 @@ void send_nkro_report(void) {
  * FIXME: needs doc
  */
 void send_keyboard_report(void) {
-#ifdef NKRO_ENABLE
+#ifdef NKRO_BOOT_COMPAT_ENABLE
+    send_keyboard_nkro_report();
+#else
+#    ifdef NKRO_ENABLE
     if (host_can_send_nkro() && keymap_config.nkro) {
         send_nkro_report();
         return;
     }
-#endif
+#    endif
     send_6kro_report();
+#endif
 }
 
 /**

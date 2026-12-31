@@ -6,11 +6,13 @@ from functools import lru_cache
 from milc.attrdict import AttrDict
 
 from qmk.json_schema import json_load, validate, merge_ordered_dicts
-from qmk.util import truthy
+from qmk.util import truthy, list_version_files
 from qmk.constants import QMK_FIRMWARE, QMK_USERSPACE, HAS_QMK_USERSPACE
 from qmk.path import under_qmk_firmware, under_qmk_userspace
 
 COMMUNITY_MODULE_JSON_FILENAME = 'qmk_module.json'
+CONSTANTS_PATH = Path('data/constants/')
+HOOKS_PATH = CONSTANTS_PATH / 'module_hooks'
 
 
 class ModuleAPI(AttrDict):
@@ -22,7 +24,7 @@ class ModuleAPI(AttrDict):
 
 @lru_cache(maxsize=1)
 def module_api_list():
-    module_definition_files = sorted(set(QMK_FIRMWARE.glob('data/constants/module_hooks/*.hjson')))
+    module_definition_files = list_version_files(HOOKS_PATH)
     module_definition_jsons = [json_load(f) for f in module_definition_files]
     module_definitions = merge_ordered_dicts(module_definition_jsons)
     latest_module_version = module_definition_files[-1].stem

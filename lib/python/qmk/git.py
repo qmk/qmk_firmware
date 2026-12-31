@@ -8,10 +8,15 @@ from milc import cli
 from qmk.constants import QMK_FIRMWARE
 
 
-def git_get_version(repo_dir='.', check_dir='.'):
+def git_get_version(repo_dir='.', check_dir='.', semver_only=False):
     """Returns the current git version for a repo, or None.
+
+    If `semver_only` is set, only tags in the form `X.Y.Z` are considered.
     """
     git_describe_cmd = ['git', 'describe', '--abbrev=6', '--dirty', '--always', '--tags']
+
+    if semver_only:
+        git_describe_cmd.extend(['--match', '[0-9]*.[0-9]*.[0-9]*'])
 
     if check_dir != '.':
         check_dir = repo_dir / check_dir
@@ -134,7 +139,8 @@ def git_check_deviation(active_branch):
     """Return True if branch has custom commits
     """
     cli.run(['git', 'fetch', 'upstream', active_branch])
-    deviations = cli.run(['git', '--no-pager', 'log', f'upstream/{active_branch}...{active_branch}'])
+    # As we only care about exit code, decode to bytes to avoid UnicodeDecodeError
+    deviations = cli.run(['git', '--no-pager', 'log', f'upstream/{active_branch}...{active_branch}'], text=False)
     return bool(deviations.returncode)
 
 

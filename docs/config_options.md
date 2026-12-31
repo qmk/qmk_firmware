@@ -124,6 +124,10 @@ If you define these options you will enable the associated feature, which may in
   * Enables the `QK_MAKE` keycode
 * `#define STRICT_LAYER_RELEASE`
   * force a key release to be evaluated using the current layer stack instead of remembering which layer it came from (used for advanced cases)
+* `#define KEYCODE_CACHE_ENABLE`
+  * Cache keycode for pressed keys, to be used on key release, across entire physical keyboard layout.
+* `#define KEYCODE_CACHE_LIMIT 10`
+  * Allows for changing the limit of the number of keycodes able to be cached. Keys pressed beyond the limit will behave as if the keycode cache were disabled. Default when unspecified is 10.
 
 ## Behaviors That Can Be Configured
 
@@ -190,6 +194,11 @@ If you define these options you will enable the associated feature, which may in
   * Sets the key repeat interval for [key overrides](features/key_overrides).
 * `#define LEGACY_MAGIC_HANDLING`
   * Enables magic configuration handling for advanced keycodes (such as Mod Tap and Layer Tap)
+* `#define PROGRESSIVE_KEYBOARD_REPORTS`
+  * Sends a keyboard report change that alters the modifiers as an ordered sequence of reports, so the host sees a modifier such as `Shift` pressed before the key it modifies and released after it. This avoids mis-shifted characters on fast or chorded input.
+  * Released keys are reported first, then the new modifiers, then newly pressed keys. A change that leaves the modifiers untouched is sent as a single report. Has no effect on `PROTOCOL_VUSB` boards.
+* `#define PROGRESSIVE_REPORT_DELAY 1`
+  * Sets the delay in milliseconds between the reports in that sequence. Requires `PROGRESSIVE_KEYBOARD_REPORTS`. If not defined, no delay is added.
 
 
 ## RGB Light Configuration
@@ -340,6 +349,10 @@ There are a few different ways to set handedness for split keyboards (listed in 
 * `#define SPLIT_TRANSACTION_IDS_USER .....`
   * Allows for custom data sync with the slave when using the QMK-provided split transport. See [custom data sync between sides](features/split_keyboard#custom-data-sync) for more information.
 
+* `#define SYSTEM_CONTROL_USAGE_MINIMUM 0x0001`
+* `#define SYSTEM_CONTROL_USAGE_MAXIMUM 0x008F`
+  * Sets the usage range reported by the System Control collection that `EXTRAKEY_ENABLE` adds. The default range covers the System Control usages QMK can send and stops below the Generic Desktop D-pad usages (`0x90` and up). Raising the maximum into that range makes some hosts detect the keyboard as a gamepad, so only widen it if you need the extra usages and know your host handles them. The minimum must not be greater than the maximum.
+
 # The `rules.mk` File
 
 This is a [make](https://www.gnu.org/software/make/manual/make.html) file that is included by the top-level `Makefile`. It is used to set some information about the MCU that we will be compiling for as well as enabling and disabling certain features.
@@ -405,6 +418,8 @@ Use these to enable or disable building certain features. The more you have enab
   * Key combo feature
 * `NKRO_ENABLE`
   * USB N-Key Rollover - if this doesn't work, see here: https://github.com/tmk/tmk_keyboard/wiki/FAQ#nkro-doesnt-work
+* `NKRO_BOOT_COMPAT_ENABLE`
+  * Folds the NKRO bitfield into the boot keyboard report so hosts that ignore the HID report descriptor still get a working 6KRO keyboard. See [NKRO boot compatibility](#nkro-boot-compatibility).
 * `AUDIO_ENABLE`
   * Enable the audio subsystem.
 * `KEY_OVERRIDE_ENABLE`
@@ -453,6 +468,7 @@ The following features can require separate endpoints:
 
 In order to improve utilisation of the endpoints, the HID features can be combined to use a single endpoint.
 By default, `MOUSEKEY`, `EXTRAKEY`, and `NKRO` are combined into a single endpoint.
+With `NKRO_BOOT_COMPAT_ENABLE`, NKRO moves into the keyboard's own report and no longer uses the shared endpoint.
 
 The base keyboard functionality can also be combined into the endpoint,
 by setting `KEYBOARD_SHARED_EP = yes`.
@@ -462,3 +478,23 @@ as they do not implement Boot Keyboard protocol switching.
 
 Combining the mouse also breaks Boot Mouse compatibility.
 The mouse can be uncombined by setting `MOUSE_SHARED_EP = no` if this functionality is required.
+
+## NKRO boot compatibility
+
+Some hosts (certain BIOS/UEFI firmware, KVM switches, IPMI/BMC remote consoles) do not parse the HID report descriptor and assume the fixed boot keyboard report format, yet never request Boot Protocol. With standard NKRO these hosts see no usable keyboard while NKRO mode is active, so the usual workaround is to turn NKRO off.
+
+Setting `NKRO_BOOT_COMPAT_ENABLE = yes` replaces the separate boot keyboard and NKRO reports with a single combined report on the keyboard's own interface. Its first 8 bytes match the boot keyboard report (modifiers, reserved byte, 6-key array), but the descriptor declares the key array as constant padding, and the NKRO bitfield follows:
+
+* Descriptor-aware hosts skip the padding and use the modifiers plus the full NKRO bitfield.
+* Descriptor-ignoring hosts read the 8-byte boot view and get a working 6KRO keyboard.
+
+The technique is described at <https://www.devever.net/~hl/usbnkro>.
+
+Notes:
+
+* It enables `NKRO_ENABLE` automatically.
+* The runtime NKRO toggle (e.g. `NK_TOGG`) has no effect: the keyboard always sends the combined report, and a host sees six keys or all of them depending on whether it parses the report descriptor.
+* The keyboard needs its own interface, so `KEYBOARD_SHARED_EP` is ignored. Mouse, media keys and other HID devices still share their endpoint.
+* It is not compatible with `BLUETOOTH_ENABLE`.
+* It needs a full-speed USB controller. V-USB boards (ATmega32A, ATmega328P and similar) stop the build with an error.
+* On AVR the keyboard endpoint grows from an 8-byte to a 64-byte bank. ATmega32U4 and AT90USB646/1286 parts have room to spare. ATmega16U2/32U2 and AT90USB162 parts have 176 bytes of endpoint memory in total, which is too little for this option together with `MIDI_ENABLE`.

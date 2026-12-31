@@ -287,8 +287,11 @@ static bool try_activating_override(const uint16_t keycode, const uint8_t layer,
         // If the trigger is KC_NO it means 'no key', so only the required modifiers need to be down.
         const bool no_trigger = override->trigger == KC_NO;
 
-        // Check if aleady active
-        if (override == active_override) {
+        // Check if trigger key is down.
+        const bool trigger_down = is_trigger && key_down;
+
+        // Check if already active. A new press of the trigger key activates the override again: the trigger can be pressed while it is already held, for example by Repeat Key.
+        if (override == active_override && !trigger_down) {
             key_override_printf("Not activating override: Alerady actived\n");
             continue;
         }
@@ -304,9 +307,6 @@ static bool try_activating_override(const uint16_t keycode, const uint8_t layer,
             key_override_printf("Not activating override: Modifiers don't match\n");
             continue;
         }
-
-        // Check if trigger key is down.
-        const bool trigger_down = is_trigger && key_down;
 
         // At this point, all requirements for activation are checked, except whether the trigger key is pressed. Now we check if the required trigger is down
         // If no trigger key is required, yes.
@@ -441,6 +441,10 @@ bool process_key_override(const uint16_t keycode, const keyrecord_t *const recor
 
 #ifdef KEY_OVERRIDE_INCLUDE_WEAK_MODS
     effective_mods |= get_weak_mods();
+#elif defined(REPEAT_KEY_ENABLE)
+    if (get_repeat_key_count()) {
+        effective_mods |= get_weak_mods();
+    }
 #endif
 
 #ifndef NO_ACTION_ONESHOT

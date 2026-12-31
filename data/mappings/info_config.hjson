@@ -76,6 +76,8 @@
 
     // host
     "NKRO_DEFAULT_ON": {"info_key": "host.default.nkro", "value_type": "bool"},
+    "PROGRESSIVE_KEYBOARD_REPORTS": {"info_key": "host.progressive_reports.enabled", "value_type": "flag"},
+    "PROGRESSIVE_REPORT_DELAY": {"info_key": "host.progressive_reports.delay", "value_type": "int"},
 
     // Layer locking
     "LAYER_LOCK_IDLE_TIMEOUT": {"info_key": "layer_lock.timeout", "value_type": "int"},
@@ -217,6 +219,9 @@
     "SPLIT_ST7565_ENABLE": {"info_key": "split.transport.sync.st7565", "value_type": "flag"},
     "SPLIT_WPM_ENABLE": {"info_key": "split.transport.sync.wpm", "value_type": "flag"},
 
+    // Stenography
+    "STENO_COMBINEDMAP": {"info_key": "stenography.combined_map", "value_type": "flag"},
+
     // Tapping
     "CHORDAL_HOLD": {"info_key": "tapping.chordal_hold", "value_type": "flag"},
     "FLOW_TAP_TERM": {"info_key": "tapping.flow_tap_term", "value_type": "int"},
@@ -242,6 +247,7 @@
 
     // WS2812
     "WS2812_DI_PIN": {"info_key": "ws2812.pin"},
+    "WS2812_EXTERNAL_PULLUP": {"info_key": "ws2812.external_pullup", "value_type": "flag"},
     "WS2812_I2C_ADDRESS": {"info_key": "ws2812.i2c_address", "value_type": "hex"},
     "WS2812_I2C_TIMEOUT": {"info_key": "ws2812.i2c_timeout", "value_type": "int"},
     "WS2812_RGBW": {"info_key": "ws2812.rgbw", "value_type": "flag"},

@@ -1,19 +1,11 @@
 from pathlib import Path
 
 from qmk.json_schema import merge_ordered_dicts, deep_update, json_load, validate
+from qmk.util import is_valid_bcd_string, list_file_versions
 
 CONSTANTS_PATH = Path('data/constants/')
 KEYCODES_PATH = CONSTANTS_PATH / 'keycodes'
 EXTRAS_PATH = KEYCODES_PATH / 'extras'
-
-
-def _find_versions(path, prefix):
-    ret = []
-    for file in path.glob(f'{prefix}_[0-9].[0-9].[0-9].hjson'):
-        ret.append(file.stem.split('_')[-1])
-
-    ret.sort(reverse=True)
-    return ret
 
 
 def _potential_search_versions(version, lang=None):
@@ -105,14 +97,16 @@ def list_versions(lang=None):
     path = _search_path(lang)
     prefix = _search_prefix(lang)
 
-    return _find_versions(path, prefix)
+    return list_file_versions(path, prefix=f'{prefix}_', reverse=True)
 
 
 def list_languages():
     """Return available languages
     """
     ret = set()
-    for file in EXTRAS_PATH.glob('keycodes_*_[0-9].[0-9].[0-9].hjson'):
-        ret.add(file.stem.split('_')[1])
+    for file in EXTRAS_PATH.glob('keycodes_*.hjson'):
+        name, version = file.stem.rsplit('_', 1)
+        if is_valid_bcd_string(version):
+            ret.add(name[len('keycodes_'):])
 
     return ret
