@@ -26,16 +26,16 @@ using testing::_;
 
 namespace {
 
-bool process_record_user_default(uint16_t keycode, keyrecord_t* record) {
+bool process_record_user_default(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
 // Indirection so that process_record_user() can be replaced per test case.
-std::function<bool(uint16_t, keyrecord_t*)> process_record_user_fun = process_record_user_default;
+std::function<bool(uint16_t, keyrecord_t *)> process_record_user_fun = process_record_user_default;
 
 } // namespace
 
-extern "C" bool process_record_user(uint16_t keycode, keyrecord_t* record) {
+extern "C" bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return process_record_user_fun(keycode, record);
 }
 
@@ -63,7 +63,7 @@ TEST_F(OneShotLayerReleaseEvent, RegularKeyClearingOslIsNotReleasedTwice) {
 
     int press_count         = 0;
     int release_count       = 0;
-    process_record_user_fun = [&](uint16_t keycode, keyrecord_t* record) {
+    process_record_user_fun = [&](uint16_t keycode, keyrecord_t *record) {
         if (keycode == regular_key.code) {
             if (record->event.pressed) {
                 press_count++;
@@ -76,16 +76,16 @@ TEST_F(OneShotLayerReleaseEvent, RegularKeyClearingOslIsNotReleasedTwice) {
 
     /* Tap the OSL key to arm the one-shot layer. */
     tap_key(osl_key);
-    
+
     /* Press the regular key: this is the very key press that clears the
-    * armed one-shot layer. */
+     * armed one-shot layer. */
     EXPECT_REPORT(driver, (KC_A)).Times(1);
     regular_key.press();
     run_one_scan_loop();
-    
+
     /* The key is still physically held down at this point. It must have
-    * been reported to process_record_user() as pressed exactly once, and
-    * must NOT already have been reported as released. */
+     * been reported to process_record_user() as pressed exactly once, and
+     * must NOT already have been reported as released. */
     EXPECT_EMPTY_REPORT(driver);
     EXPECT_EQ(press_count, 1);
     EXPECT_EQ(release_count, 0);
