@@ -406,9 +406,54 @@ void key_override_task(void) {
     }
 }
 
-bool process_key_override(const uint16_t keycode, const keyrecord_t *const record) {
+#ifndef NO_ACTION_TAPPING
+/** Returns whether a tap-hold key is tapped, i.e. sends its tap keycode. */
+static bool is_tapped(const uint16_t keycode, const keyrecord_t *const record) {
+#    ifdef HOLD_ON_OTHER_KEY_PRESS
+    // process_action() turns such a tap into a hold
+    if (IS_QK_MOD_TAP(keycode) && record->tap.interrupted
+#        ifdef HOLD_ON_OTHER_KEY_PRESS_PER_KEY
+        && get_hold_on_other_key_press(keycode, (keyrecord_t *)record)
+#        endif
+    ) {
+        return false;
+    }
+#    endif
+    return record->tap.count > 0 && get_tap_keycode(keycode) != keycode;
+}
+
+/** Returns the keycode to look up for a tapped tap-hold key: its tap keycode, unless an override is defined for the tap-hold keycode itself. */
+static uint16_t get_tapped_trigger(const uint16_t keycode) {
+    for (uint16_t i = 0; i < key_override_count(); i++) {
+        const key_override_t *const override = key_override_get(i);
+
+        // End of array
+        if (override == NULL) {
+            break;
+        }
+
+        if (override->trigger == keycode) {
+            return keycode;
+        }
+    }
+
+    const uint16_t tap_keycode = get_tap_keycode(keycode);
+
+    // As a trigger, KC_NO means 'no key'
+    return tap_keycode != KC_NO ? tap_keycode : keycode;
+}
+#endif
+
+bool process_key_override(uint16_t keycode, const keyrecord_t *const record) {
 #ifdef BENCH_KEY_OVERRIDE
     uint16_t start = timer_read();
+#endif
+
+#ifndef NO_ACTION_TAPPING
+    const bool tapped = is_tapped(keycode, record);
+    if (tapped) {
+        keycode = get_tapped_trigger(keycode);
+    }
 #endif
 
     const bool key_down = record->event.pressed;
@@ -491,6 +536,17 @@ bool process_key_override(const uint16_t keycode, const keyrecord_t *const recor
         if (!send_key_action) {
             send_keyboard_report();
         }
+
+#ifndef NO_ACTION_TAPPING
+        if (activated && tapped) {
+            // The events after a tap may be processed right away, so hold the replacement at least as long as process_action() holds a tap keycode
+            if (active_override->replacement == KC_CAPS_LOCK) {
+                wait_ms(TAP_HOLD_CAPS_DELAY);
+            } else {
+                wait_ms(TAP_CODE_DELAY);
+            }
+        }
+#endif
     }
 
     if (!activated && active_override != NULL) {
