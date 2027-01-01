@@ -43,9 +43,8 @@ def parse_rules_mk_file(file, rules_mk=None):
                     if key.strip() not in rules_mk:
                         rules_mk[key.strip()] = value.strip()
                 else:
-                    if ":=" in line:
-                        line.replace(":", "")
                     key, value = line.split('=', 1)
-                    rules_mk[key.strip()] = value.strip()
+                    # Treat simply expanded variables (FOO := bar) like regular assignments
+                    rules_mk[key.strip().rstrip(':').strip()] = value.strip()
 
     return rules_mk
