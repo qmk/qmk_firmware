@@ -33,3 +33,14 @@ jobs:
 
     - name: Run tests
       run: qmk pytest
+
+    - name: Generate report
+      uses: dorny/test-reporter@v3
+      if: ${{ !cancelled() }}
+      with:
+        name: Unit Tests
+        path: .build/nose2-junit.xml
+        reporter: java-junit
+        max-annotations: 0
+        list-tests: 'failed'
+        list-files: 'failed'
