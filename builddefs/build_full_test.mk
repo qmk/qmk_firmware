@@ -29,7 +29,7 @@ $(TEST_OUTPUT)_SRC := \
 
 $(TEST_OUTPUT)_DEFS := $(OPT_DEFS) "-DKEYMAP_C=\"keymap.c\""
 
-$(TEST_OUTPUT)_CONFIG := tests/test_common/config.h
+$(TEST_OUTPUT)_CONFIG := tests/test_common/test_common.h
 ifneq ("$(wildcard $(TEST_PATH)/config.h)","")
     $(TEST_OUTPUT)_CONFIG += $(TEST_PATH)/config.h
 endif
