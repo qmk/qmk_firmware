@@ -1,8 +1,8 @@
 # List of all the board related files.
-BOARDSRC = $(BOARD_PATH)/board/board.c
+BOARDSRC = ${CHIBIOS_CONTRIB}/os/hal/boards/AT_START_F415/board.c
 
 # Required include directories
-BOARDINC = $(BOARD_PATH)/board
+BOARDINC = ${CHIBIOS_CONTRIB}/os/hal/boards/AT_START_F415
 
 # Shared variables
 ALLCSRC += $(BOARDSRC)
