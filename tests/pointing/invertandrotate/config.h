@@ -3,7 +3,5 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define POINTING_DEVICE_INVERT_X
 #define POINTING_DEVICE_ROTATION_90

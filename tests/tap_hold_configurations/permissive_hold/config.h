@@ -16,6 +16,4 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define PERMISSIVE_HOLD

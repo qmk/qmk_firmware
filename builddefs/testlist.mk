@@ -1,13 +1,7 @@
 TEST_LIST = $(sort $(patsubst %/test.mk,%, $(shell find $(ROOT_DIR)tests -type f -name test.mk)))
 FULL_TESTS := $(notdir $(TEST_LIST))
 
-include $(QUANTUM_PATH)/battery/tests/testlist.mk
-include $(QUANTUM_PATH)/debounce/tests/testlist.mk
-include $(QUANTUM_PATH)/encoder/tests/testlist.mk
-include $(QUANTUM_PATH)/os_detection/tests/testlist.mk
-include $(QUANTUM_PATH)/sequencer/tests/testlist.mk
-include $(QUANTUM_PATH)/keycode_cache/tests/testlist.mk
-include $(QUANTUM_PATH)/wear_leveling/tests/testlist.mk
+-include $(wildcard $(QUANTUM_PATH)/*/tests/testlist.mk)
 include $(PROTOCOL_PATH)/tests/testlist.mk
 include $(PLATFORM_PATH)/test/testlist.mk
 

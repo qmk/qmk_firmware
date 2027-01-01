@@ -16,7 +16,5 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define NO_ACTION_TAPPING
 #define NO_ACTION_TAPPING_MODTAP_MODS

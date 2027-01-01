@@ -3,6 +3,4 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define LAYER_LOCK_IDLE_TIMEOUT 1000

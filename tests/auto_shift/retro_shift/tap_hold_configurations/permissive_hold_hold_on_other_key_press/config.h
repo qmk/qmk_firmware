@@ -16,8 +16,6 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define HOLD_ON_OTHER_KEY_PRESS
 #define PERMISSIVE_HOLD
 

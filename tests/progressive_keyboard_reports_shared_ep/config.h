@@ -16,7 +16,5 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define PROGRESSIVE_KEYBOARD_REPORTS
 #define KEYBOARD_SHARED_EP

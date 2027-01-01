@@ -16,8 +16,6 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define RETRO_SHIFT 2 * TAPPING_TERM
 // releases between AUTO_SHIFT_TIMEOUT and TAPPING_TERM are not tested
 #define AUTO_SHIFT_TIMEOUT TAPPING_TERM

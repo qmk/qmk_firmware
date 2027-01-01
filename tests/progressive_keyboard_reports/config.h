@@ -16,6 +16,4 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define PROGRESSIVE_KEYBOARD_REPORTS

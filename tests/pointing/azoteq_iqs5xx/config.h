@@ -3,6 +3,4 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define AZOTEQ_IQS5XX_TPS43

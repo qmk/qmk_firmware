@@ -17,7 +17,5 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define SPECULATIVE_HOLD
 #define SPECULATIVE_HOLD_FLOW_TERM 200

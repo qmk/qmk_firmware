@@ -16,8 +16,6 @@
 
 #pragma once
 
-#include "test_common.h"
-
 // clang-format off
 #define SECURE_UNLOCK_SEQUENCE \
     {                          \

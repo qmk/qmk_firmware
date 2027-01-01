@@ -17,8 +17,6 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define SPECULATIVE_HOLD
 #define FLOW_TAP_TERM 150
 #define PERMISSIVE_HOLD

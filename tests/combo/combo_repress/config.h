@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define TAPPING_TERM 200
 
 #define COMBO_PROCESS_KEY_REPRESS

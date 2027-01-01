@@ -16,7 +16,5 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define AUTO_SHIFT_REPEAT
 #define AUTO_SHIFT_NO_AUTO_REPEAT

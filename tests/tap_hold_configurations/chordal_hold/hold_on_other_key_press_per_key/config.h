@@ -14,7 +14,5 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define CHORDAL_HOLD
 #define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
