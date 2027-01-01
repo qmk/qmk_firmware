@@ -381,6 +381,8 @@ This is a [make](https://www.gnu.org/software/make/manual/make.html) file that i
   * A list of [layouts](feature_layouts) this keyboard supports.
 * `LTO_ENABLE`
   * Enables Link Time Optimization (LTO) when compiling the keyboard.  This makes the process take longer, but it can significantly reduce the compiled size (and since the firmware is small, the added time is not noticeable).
+* `USE_LIBC`
+  * Selects the C library for ChibiOS builds: `picolibc` or `newlib-nano`. When unset, ARM builds use newlib-nano if the toolchain provides it, otherwise picolibc. RISC-V builds only support `picolibc`.
 
 ## AVR MCU Options
 * `MCU = atmega32u4`
