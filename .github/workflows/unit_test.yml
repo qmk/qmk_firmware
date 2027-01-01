@@ -40,4 +40,17 @@ jobs:
       run: pip3 install -r requirements-dev.txt
 
     - name: Run tests
+      env:
+        GTEST_OUTPUT: 'xml:.build/test/'
       run: qmk test-c -j $(nproc) -e SANITIZE=${{ matrix.sanitize }}
+
+    - name: Generate report
+      uses: dorny/test-reporter@v3
+      if: ${{ !cancelled() }}
+      with:
+        name: Unit Tests
+        path: .build/test/*.xml
+        reporter: java-junit
+        max-annotations: 0
+        list-tests: 'failed'
+        list-files: 'failed'
