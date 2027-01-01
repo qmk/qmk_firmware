@@ -99,6 +99,8 @@
                 "GD32VF103",
                 "WB32F3G71",
                 "WB32FQ95",
+                "AT32F402",
+                "AT32F405",
                 "AT32F415",
                 "atmega16u2",
                 "atmega32u2",
@@ -962,6 +964,7 @@
                             "additionalProperties": false,
                             "properties": {
                                 "activity": {"type": "boolean"},
+                                "caps_word": {"type": "boolean"},
                                 "detected_os": {"type": "boolean"},
                                 "haptic": {"type": "boolean"},
                                 "layer_state": {"type": "boolean"},

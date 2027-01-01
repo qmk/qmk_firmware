@@ -386,9 +386,20 @@ ifeq ($(strip $(MCU)), risc-v)
         endif
     endif
 
+    # RISC-V targets only support picolibc as an explicitly selected C library.
+    ifneq ($(filter-out picolibc,$(strip $(USE_LIBC))),)
+        $(call CATASTROPHIC_ERROR,Unsupported C library,USE_LIBC = $(strip $(USE_LIBC)) is not supported on RISC-V; use picolibc)
+    endif
+
     # Default to compiling with picolibc for RISC-V targets if available, which
     # is available by default on distributions based on Debian 11+.
-    ifeq ($(shell $(TOOLCHAIN)gcc --specs=picolibc.specs -E - 2>/dev/null >/dev/null </dev/null ; echo $$?),0)
+    HAS_PICOLIBC_SPECS := $(shell $(TOOLCHAIN)gcc --specs=picolibc.specs -E - 2>/dev/null >/dev/null </dev/null ; echo $$?)
+    ifeq ($(strip $(USE_LIBC)),picolibc)
+        ifneq ($(HAS_PICOLIBC_SPECS),0)
+            $(call CATASTROPHIC_ERROR,Missing picolibc,USE_LIBC = picolibc but $(TOOLCHAIN)gcc cannot find picolibc.specs)
+        endif
+    endif
+    ifeq ($(HAS_PICOLIBC_SPECS),0)
         # Toolchain specific Compiler flags Note that we still link with our own
         # linker script by providing it via the -T flag in SHARED_LDFLAGS.
         TOOLCHAIN_CFLAGS = --specs=picolibc.specs
@@ -422,9 +433,37 @@ else
     # ARM toolchain specific configuration
     TOOLCHAIN ?= arm-none-eabi-
 
-    # Toolchain specific Linker flags
-    TOOLCHAIN_LDFLAGS = -Wl,--no-wchar-size-warning \
-                        --specs=nano.specs
+    # Toolchain specific flags
+    TOOLCHAIN_LDFLAGS = -Wl,--no-wchar-size-warning
+
+    # Select the C library with USE_LIBC = picolibc or USE_LIBC = newlib-nano.
+    # When unset, newlib-nano is preferred if the toolchain provides it.
+    HAS_NANO_SPECS := $(shell $(TOOLCHAIN)gcc --specs=nano.specs -E - 2>/dev/null >/dev/null </dev/null ; echo $$?)
+    HAS_PICOLIBC_SPECS := $(shell $(TOOLCHAIN)gcc --specs=picolibc.specs -E - 2>/dev/null >/dev/null </dev/null ; echo $$?)
+    SELECTED_LIBC := $(strip $(USE_LIBC))
+    ifeq ($(SELECTED_LIBC),)
+        ifeq ($(HAS_NANO_SPECS),0)
+            SELECTED_LIBC := newlib-nano
+        else ifeq ($(HAS_PICOLIBC_SPECS),0)
+            SELECTED_LIBC := picolibc
+        endif
+    endif
+
+    ifeq ($(SELECTED_LIBC),picolibc)
+        ifneq ($(HAS_PICOLIBC_SPECS),0)
+            $(call CATASTROPHIC_ERROR,Missing picolibc,USE_LIBC = picolibc but $(TOOLCHAIN)gcc cannot find picolibc.specs)
+        endif
+        TOOLCHAIN_CFLAGS = --specs=picolibc.specs
+        TOOLCHAIN_LDFLAGS += -T $(PLATFORM_COMMON_DIR)/picolibc.ld
+        OPT_DEFS += -DUSE_PICOLIBC
+    else ifeq ($(SELECTED_LIBC),newlib-nano)
+        ifneq ($(HAS_NANO_SPECS),0)
+            $(call CATASTROPHIC_ERROR,Missing newlib-nano,USE_LIBC = newlib-nano but $(TOOLCHAIN)gcc cannot find nano.specs)
+        endif
+        TOOLCHAIN_LDFLAGS += --specs=nano.specs
+    else ifneq ($(SELECTED_LIBC),)
+        $(call CATASTROPHIC_ERROR,Unsupported C library,USE_LIBC = $(SELECTED_LIBC) is not supported; use picolibc or newlib-nano)
+    endif
 
     # MCU architecture flags
     MCUFLAGS = -mcpu=$(MCU) \
