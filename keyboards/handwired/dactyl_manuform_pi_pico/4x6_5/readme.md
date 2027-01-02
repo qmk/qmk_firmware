@@ -33,20 +33,30 @@ here is how I wired my diodes (which is the backwards direction for other boards
 </details>
 
 
-Make example for this keyboard (after setting up your build environment):
 
-    make handwired/dactyl_manuform_pi_pico/4x6_5:default
+### Compiling and Flashing
 
-Flashing example for this keyboard:
+Disconnect the USB-c cable between halves and put one Pi Pico into bootloader mode (hold **BOOTSEL** while plugging in USB) before running the command for that side.
+`make` and `flash` do the exact same thing. use either.
 
-    make handwired/dactyl_manuform_pi_pico/4x6_5:default:flash
+**Using `make`:**
 
-See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_tools) and the [make instructions](https://docs.qmk.fm/#/getting_started_make_guide) for more information. Brand new to QMK? Start with our [Complete Newbs Guide](https://docs.qmk.fm/#/newbs).
+* Left half:
+  ```bash
+  make handwired/dactyl_manuform_pi_pico/4x6_5:via:uf2-split-left
+  ```
+* Right half:
+  ```bash
+  make handwired/dactyl_manuform_pi_pico/4x6_5:via:uf2-split-right
+  ```
 
-## Bootloader
+**Using QMK CLI (e.g., QMK MSYS):**
 
-Enter the bootloader in 3 ways:
-
-* **Bootmagic reset**: Hold down the key at (0,0) in the matrix (usually the top left key or Escape) and plug in the keyboard
-* **Physical reset button**: Briefly press the button on the back of the PCB - some may have pads you must short instead
-* **Keycode in layout**: Press the key mapped to `QK_BOOT` if it is available
+* Left half:
+  ```bash
+  qmk flash -kb handwired/dactyl_manuform_pi_pico/4x6_5 -km via -bl uf2-split-left
+  ```
+* Right half:
+  ```bash
+  qmk flash -kb handwired/dactyl_manuform_pi_pico/4x6_5 -km via -bl uf2-split-right
+  ```
