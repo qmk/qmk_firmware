@@ -17,8 +17,6 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define SPECULATIVE_HOLD
 #define SPECULATIVE_HOLD_ONE_KEY
 #define DUMMY_MOD_NEUTRALIZER_KEYCODE KC_F24

@@ -17,8 +17,6 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define CHORDAL_HOLD
 #define PERMISSIVE_HOLD
 

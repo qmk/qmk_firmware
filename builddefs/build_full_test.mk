@@ -13,9 +13,6 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-$(TEST_OUTPUT)_INC := \
-	tests/test_common/common_config.h
-
 $(TEST_OUTPUT)_SRC := \
 	$(QUANTUM_SRC) \
 	$(SRC) \
@@ -32,6 +29,9 @@ $(TEST_OUTPUT)_SRC := \
 
 $(TEST_OUTPUT)_DEFS := $(OPT_DEFS) "-DKEYMAP_C=\"keymap.c\""
 
-$(TEST_OUTPUT)_CONFIG := $(TEST_PATH)/config.h
+$(TEST_OUTPUT)_CONFIG := tests/test_common/test_common.h
+ifneq ("$(wildcard $(TEST_PATH)/config.h)","")
+    $(TEST_OUTPUT)_CONFIG += $(TEST_PATH)/config.h
+endif
 
 VPATH += $(TOP_DIR)/tests/test_common

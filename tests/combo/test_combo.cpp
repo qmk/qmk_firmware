@@ -4,7 +4,6 @@
 
 #include "keyboard_report_util.hpp"
 #include "keycode.h"
-#include "test_common.h"
 #include "test_driver.hpp"
 #include "test_fixture.hpp"
 #include "test_keymap_key.hpp"

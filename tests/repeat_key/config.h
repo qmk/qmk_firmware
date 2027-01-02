@@ -15,6 +15,4 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define NO_ALT_REPEAT_KEY

@@ -3,6 +3,4 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define UNICODE_SELECTED_MODES UNICODE_MODE_LINUX, UNICODE_MODE_MACOS

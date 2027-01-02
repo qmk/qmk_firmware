@@ -16,8 +16,6 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define PERMISSIVE_HOLD
 
 #define RETRO_SHIFT 2 * TAPPING_TERM

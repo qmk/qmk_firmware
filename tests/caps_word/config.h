@@ -15,7 +15,5 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define BOTH_SHIFTS_TURNS_ON_CAPS_WORD
 #define DOUBLE_TAP_SHIFT_TURNS_ON_CAPS_WORD

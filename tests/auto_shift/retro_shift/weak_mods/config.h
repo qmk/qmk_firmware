@@ -14,8 +14,6 @@
 
 #pragma once
 
-#include "test_common.h"
-
 #define TAPPING_TERM 200
 #define AUTO_SHIFT_TIMEOUT 150
 #define RETRO_SHIFT
