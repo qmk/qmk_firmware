@@ -1,5 +1,6 @@
 """Used by the make system to generate a rules.mk
 """
+import re
 from pathlib import Path
 from dotty_dict import dotty
 
@@ -15,6 +16,11 @@ from qmk.constants import GPL2_HEADER_SH_LIKE, GENERATED_HEADER_SH_LIKE
 
 
 def generate_rule(rules_key, rules_value):
+    """Return a rules.mk assignment, which must not contain anything that make or a shell would expand.
+    """
+    if not re.fullmatch(r'[A-Z0-9_]+', rules_key) or not re.fullmatch(r'"?[A-Za-z0-9_ -]*"?', str(rules_value)):
+        raise ValueError(f'Invalid rules.mk assignment: {rules_key!r} = {rules_value!r}')
+
     is_keymap = cli.args.filename
     rule_assignment_operator = '=' if is_keymap else '?='
     return f'{rules_key} {rule_assignment_operator} {rules_value}'

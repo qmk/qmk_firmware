@@ -239,7 +239,7 @@ class JsonKeymapBuildTarget(BuildTarget):
         generated_files_path = intermediate_output / 'src'
         keymap_json = generated_files_path / 'keymap.json'
 
-        if self._clean:
+        if self._clean and not dry_run:
             if intermediate_output.exists():
                 shutil.rmtree(intermediate_output)
 

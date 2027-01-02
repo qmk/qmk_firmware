@@ -1,5 +1,6 @@
 """Command to look over a keyboard/keymap and check for common mistakes.
 """
+import jsonschema
 from dotty_dict import dotty
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from qmk.keymap import locate_keymap, list_keymaps, is_valid_keymap_name
 from qmk.path import keyboard
 from qmk.git import git_get_ignored_files
 from qmk.c_parse import c_source_files, preprocess_c_file
-from qmk.json_schema import json_load
+from qmk.json_schema import json_load, validate
 
 CHIBIOS_CONF_CHECKS = ['chconf.h', 'halconf.h', 'mcuconf.h', 'board.h']
 INVALID_KB_FEATURES = set(['encoder_map', 'dip_switch_map', 'combo', 'tap_dance', 'via'])
@@ -250,6 +251,13 @@ def keymap_check(kb, km):
     if not is_valid_keymap_name(km):
         cli.log.error(f'{kb}/{km}: Keymap name must contain only a-z, 0-9 and _!')
         ok = False
+
+    if keymap_path.name == 'keymap.json':
+        try:
+            validate(json_load(keymap_path), 'qmk.keymap.v1')
+        except jsonschema.ValidationError as e:
+            cli.log.error(f'{kb}/{km}: The file "{keymap_path}" is invalid - {e.json_path}: {e.message}')
+            ok = False
 
     # Additional checks
     invalid_files = git_get_ignored_files(keymap_path.parent.as_posix())
