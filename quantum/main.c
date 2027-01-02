@@ -78,5 +78,11 @@ int main(void) {
 #endif // DEFERRED_EXEC_ENABLE
 
         housekeeping_task();
+
+#ifdef POWER_SAVING_ENABLE
+        // Sleep until the next pass is due
+        void power_saving_task(void);
+        power_saving_task();
+#endif // POWER_SAVING_ENABLE
     }
 }

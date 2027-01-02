@@ -844,6 +844,18 @@
                 }
             }
         },
+        "power_saving": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "idle_delay": {"$ref": "./definitions.jsonschema#/unsigned_int"},
+                "scan_interval_us": {
+                    "type": "integer",
+                    "minimum": 125,
+                    "maximum": 100000
+                }
+            }
+        },
         "ps2": {
             "type": "object",
             "additionalProperties": false,

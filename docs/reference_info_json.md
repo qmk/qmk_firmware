@@ -564,6 +564,18 @@ Configures [One Shot keys](one_shot_keys).
     * `timeout` <Badge type="info">Number</Badge>
         * The amount of time before the key is released in milliseconds.
 
+## Power Saving {#power-saving}
+
+Configures the [Power Saving](features/power_saving) feature.
+
+* `power_saving`
+    * `idle_delay` <Badge type="info">Number</Badge>
+        * The time without input before the keyboard starts to sleep, in milliseconds.
+        * Default: `0`
+    * `scan_interval_us` <Badge type="info">Number</Badge>
+        * The time from the start of one pass of the main loop to the next, in microseconds.
+        * Default: `1000`, or `2000` if `USB_POLLING_INTERVAL_MS` is more than `1` (not with split pointing)
+
 ## PS/2 {#ps2}
 
 Configures the [PS/2](features/ps2_mouse) feature.

@@ -147,6 +147,10 @@
     "ONESHOT_TIMEOUT": {"info_key": "oneshot.timeout", "value_type": "int"},
     "ONESHOT_TAP_TOGGLE": {"info_key": "oneshot.tap_toggle", "value_type": "int"},
 
+    // Power saving
+    "POWER_SAVING_IDLE_DELAY": {"info_key": "power_saving.idle_delay", "value_type": "int"},
+    "POWER_SAVING_SCAN_INTERVAL_US": {"info_key": "power_saving.scan_interval_us", "value_type": "int"},
+
     // PS/2
     "PS2_CLOCK_PIN": {"info_key": "ps2.clock_pin"},
     "PS2_DATA_PIN": {"info_key": "ps2.data_pin"},
