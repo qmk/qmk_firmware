@@ -4,7 +4,7 @@
 ![4x6_5 wiring scheme](https://imgur.com/eluo6Ih.jpg)
 
 A 4x6 dactyl Manuform with a thumb cluster of 5. Used 2 pi picos with 2 usc-c headers. Used full duplex wiring scheme to connect both halves. the wiring scheme looks backwards, but when wiring with the boards upside down, it makes more sense.
-all my diodes are backwards (forgive me this is my first time) so the keyboard.json specifies COL2ROW instead of ROW2COL
+all my diodes are backwards (forgive me this is my first time) so the keyboard.json specifies COL2ROW instead of ROW2COL. also don't use pi pico 2's they aren't supported. This keyboard uses VIA
 
 here is how I wired my diodes (which is the backwards direction for other boards, but in case you want to use this exact firmware for some reason)
 
@@ -16,12 +16,23 @@ here is how I wired my diodes (which is the backwards direction for other boards
 * Hardware Availability: *Links to where you can find this hardware*
 
 Make example for this keyboard (after setting up your build environment):
+# Left half
 
-    make handwired/dactyl_manuform_pi_pico/4x6_5:default
+    make handwired/dactyl_manuform_pi_pico/4x6_5:via:uf2-split-left
+
+# Right half
+
+    make handwired/dactyl_manuform_pi_pico/4x6_5:via:uf2-split-right
 
 Flashing example for this keyboard:
+flash each keyboard separately with QMK MSYS 
+for left side:
 
-    make handwired/dactyl_manuform_pi_pico/4x6_5:default:flash
+    qmk flash -kb handwired/dactyl_manuform_pi_pico/4x6_5 -km via -bl uf2-split-left
+
+for right side:
+
+    qmk flash -kb handwired/dactyl_manuform_pi_pico/4x6_5 -km via -bl uf2-split-right
 
 See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_tools) and the [make instructions](https://docs.qmk.fm/#/getting_started_make_guide) for more information. Brand new to QMK? Start with our [Complete Newbs Guide](https://docs.qmk.fm/#/newbs).
 
