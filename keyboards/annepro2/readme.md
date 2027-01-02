@@ -1,10 +1,14 @@
-# Anne Pro 2 rev. C15 and C18 QMK firmware
+# Anne Pro 2 rev. C15, C18, and AP2D QMK firmware
 
-An ANSI-layout 60% keyboard featuring Bluetooth support and per-key RGB lighting.
+An ANSI-layout 60% keyboard family featuring Bluetooth support.
 
 * Keyboard Maintainer: [bwisn](https://github.com/bwisn)
-* Hardware Supported: Anne Pro 2, [C15](c15/) and [C18](c18/) versions
+* Hardware Supported: Anne Pro 2 [C15](c15/) and [C18](c18/), and Anne Pro 2D / Discovery [AP2D](ap2d/)
 * Hardware Availability: [annepro.net](https://www.annepro.net/), [Hexcore](https://www.hexcore.xyz/annepro2)
+
+C15 and C18 use a separate LED controller and retain the existing QMK RGB
+Matrix driver. AP2D drives an AW20216S-compatible RGB controller directly from
+the keyboard MCU over SPI0.
 
 ## How to compile
 
@@ -15,6 +19,19 @@ After setting up your build environment, you can compile the Anne Pro 2 C18 defa
 If you want to compile the Anne Pro 2 C15 default keymap use:
 
     make annepro2/c15:default
+
+For the Anne Pro 2D (Discovery) default keymap use:
+
+    make annepro2/ap2d:default
+
+## Anne Pro 2D (AP2D)
+
+* `default` is the keymap shared by the whole family.
+* `default_hexcore` follows the FN2 layer of the official firmware 3.08: media keys on WASD and the battery level on 8. FN2 + 5 returns to USB.
+
+Tap FN2 + 1 to 4 to connect to a paired device, or hold it for half a second to pair a new one. The number key blinks green while connecting, blinks blue while pairing, and turns red for a second if that fails. This also works with the RGB matrix turned off.
+
+To enter the bootloader, unplug the keyboard, hold only the top left key and plug it back in. The bootloader identifies itself as `3311:A298`, `ANNEPRO 2 DISCOVERY IAP`.
 
 ## Installing
 

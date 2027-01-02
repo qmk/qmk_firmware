@@ -18,7 +18,9 @@
 #pragma once
 #include "quantum.h"
 #include <stdint.h>
-#include "ap2_led.h"
+#ifdef ANNEPRO2_LED_MCU_ENABLE
+#    include "ap2_led.h"
+#endif
 
 typedef struct __attribute__((__packed__)) {
     uint8_t _dummy[10];
@@ -44,4 +46,5 @@ enum AP2KeyCodes {
     KC_AP_RGB_VAD,
     KC_AP_RGB_TOG,
     KC_AP_RGB_MOD,
+    KC_AP2_BATTERY, // Anne Pro 2D only
 };

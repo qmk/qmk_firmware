@@ -105,6 +105,7 @@ enum anne_pro_layers {
 };
 // clang-format on
 
+#ifdef ANNEPRO2_LED_MCU_ENABLE
 // The function to handle the caps lock logic
 bool led_update_user(led_t leds) {
     if (leds.caps_lock) {
@@ -118,3 +119,4 @@ bool led_update_user(led_t leds) {
 
     return true;
 }
+#endif
