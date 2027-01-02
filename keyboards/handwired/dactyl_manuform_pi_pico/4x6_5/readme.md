@@ -1,9 +1,14 @@
 # 4x6_5
 
 ![4x6_5](https://imgur.com/iPogFcK.jpg)
-![4x6_5 wiring scheme](https://imgur.com/MPrmqcX.jpg)
+![4x6_5 wiring scheme](https://imgur.com/eluo6Ih.jpg)
 
-A 4x6 dactyl Manuform with a thumb cluster of 5. Used 2 pi picos with 2 usc-c headers. Used full duplex wiring scheme to connect both halves
+A 4x6 dactyl Manuform with a thumb cluster of 5. Used 2 pi picos with 2 usc-c headers. Used full duplex wiring scheme to connect both halves. the wiring scheme looks backwards, but when wiring with the boards upside down, it makes more sense.
+all my diodes are backwards (forgive me this is my first time) so the keyboard.json specifies COL2ROW instead of ROW2COL
+
+here is how I wired my diodes (which is the backwards direction for other boards, but in case you want to use this exact firmware for some reason)
+![4x6_5 wiring scheme](https://imgur.com/qaEihpj.jpg)
+
 
 * Keyboard Maintainer: [42kal](https://github.com/42kal)
 * Hardware Supported: *The PCBs, controllers supported*
