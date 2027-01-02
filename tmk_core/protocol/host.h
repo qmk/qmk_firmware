@@ -52,6 +52,7 @@ void host_keyboard_nkro_send(report_keyboard_nkro_t *report);
 
 uint16_t host_last_system_usage(void);
 uint16_t host_last_consumer_usage(void);
+uint8_t  host_last_mouse_buttons(void);
 
 #ifdef __cplusplus
 }
