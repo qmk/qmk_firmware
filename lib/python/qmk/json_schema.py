@@ -77,6 +77,9 @@ def compile_schema_store():
             cli.log.debug('Skipping schema file %s', schema_file)
             continue
 
+        # JSON Schema patterns follow ECMA-262, where `$` only matches at the end. Python's also matches before a trailing newline.
+        schema_data = json.loads(json.dumps(schema_data).replace('$"', r'\\Z"'))
+
         # `$id`-based references
         schema_store[schema_data['$id']] = schema_data
 

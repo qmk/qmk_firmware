@@ -347,7 +347,7 @@
         },
         "eeprom": {
             "properties": {
-                "driver": {"type": "string"},
+                "driver": {"$ref": "./definitions.jsonschema#/snake_case"},
                 "wear_leveling": {
                     "type": "object",
                     "additionalProperties": false,
@@ -384,7 +384,7 @@
             "type": "object",
             "properties": {
                 "enabled": {"type": "boolean"},
-                "driver": {"type": "string"},
+                "driver": {"$ref": "./definitions.jsonschema#/snake_case"},
                 "button_count": {"$ref": "./definitions.jsonschema#/unsigned_int"},
                 "axis_resolution": {"$ref": "./definitions.jsonschema#/unsigned_int"},
                 "axes": {
@@ -554,7 +554,7 @@
                     "additionalProperties": false,
                     "properties": {
                         "on": {"type": "boolean"},
-                        "animation": {"type": "string"},
+                        "animation": {"$ref": "./definitions.jsonschema#/snake_case"},
                         "val": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
                         "speed": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
                         "flags": {"$ref": "./definitions.jsonschema#/unsigned_int_8"}
@@ -642,7 +642,7 @@
                     "additionalProperties": false,
                     "properties": {
                         "on": {"type": "boolean"},
-                        "animation": {"type": "string"},
+                        "animation": {"$ref": "./definitions.jsonschema#/snake_case"},
                         "hue": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
                         "sat": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
                         "val": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
@@ -737,7 +737,7 @@
                     "additionalProperties": false,
                     "properties": {
                         "on": {"type": "boolean"},
-                        "animation": {"type": "string"},
+                        "animation": {"$ref": "./definitions.jsonschema#/snake_case"},
                         "hue": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
                         "sat": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
                         "val": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},

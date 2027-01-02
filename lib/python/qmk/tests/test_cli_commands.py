@@ -1,7 +1,11 @@
 from typing import Sequence
 
+import json
 import platform
+from pathlib import Path
 from subprocess import DEVNULL
+from tempfile import TemporaryDirectory
+from unittest import TestCase
 
 from milc import cli
 
@@ -21,6 +25,24 @@ def check_subcommand_stdin(file_to_read, command, *args):
         cmd = ['qmk', command, *args]
         result = cli.run(cmd, stdin=my_file, combined_output=True)
     return result
+
+
+def write_keymap_json(directory, overrides):
+    keymap = json.loads(Path('lib/python/qmk/tests/minimal_keymap.json').read_text(encoding='utf-8'))
+    keymap_file = Path(directory) / 'keymap.json'
+    keymap_file.write_text(json.dumps({**keymap, **overrides}), encoding='utf-8')
+    return str(keymap_file)
+
+
+def check_keymap_json(command, *args, **overrides):
+    with TemporaryDirectory() as temp_dir:
+        return check_subcommand(command, *args, write_keymap_json(temp_dir, overrides))
+
+
+def check_with_added_keymap_json(command, *args, **overrides):
+    with TemporaryDirectory(dir='keyboards/handwired/pytest/basic/keymaps', prefix='lint_') as temp_dir:
+        write_keymap_json(temp_dir, overrides)
+        return check_subcommand(command, *args)
 
 
 def check_returncode(result, expected: Sequence[int] = [0]):
@@ -51,6 +73,60 @@ def test_compile():
 def test_compile_json():
     result = check_subcommand('compile', '-kb', 'handwired/pytest/basic', '-km', 'default_json', '-n')
     check_returncode(result)
+
+
+def test_compile_keymap_json_name():
+    result = check_keymap_json('compile', '-n', keymap='Colemak-dh_2')
+    check_returncode(result)
+    assert 'KEYMAP=Colemak-dh_2 ' in result.stdout
+
+
+def test_compile_keymap_json_invalid_keymap_name():
+    for name in ['../keymap', 'key map', '$(KEYBOARD)', 'keymap;', '`keymap`', 'keymap\n', '']:
+        result = check_keymap_json('compile', '-n', keymap=name)
+        check_returncode(result, [1])
+        assert 'Invalid JSON keymap' in result.stdout
+
+
+def test_compile_keymap_json_invalid_keyboard_name():
+    for name in ['../pytest/basic', 'handwired/pytest/$(KEYMAP)', 'handwired/pytest/basic;', 'handwired/pytest/basic\n']:
+        result = check_keymap_json('compile', '-n', keyboard=name)
+        check_returncode(result, [1])
+        assert 'Invalid JSON keymap' in result.stdout
+
+
+def test_compile_keymap_json_invalid_host_language():
+    result = check_keymap_json('compile', '-n', host_language='german.h"\n')
+    check_returncode(result, [1])
+    assert 'Invalid JSON keymap' in result.stdout
+
+
+def test_compile_keymap_json_invalid_config():
+    invalid_driver = {'driver': '$(KEYBOARD)'}
+    invalid_animation = {'default': {'animation': 'solid\n#error'}}
+    invalid_config = {
+        'eeprom': invalid_driver,
+        'joystick': invalid_driver,
+        'led_matrix': invalid_animation,
+        'rgb_matrix': invalid_animation,
+        'rgblight': invalid_animation,
+        'manufacturer': 'QMK\n#error',
+        'keyboard_name': 'QMK\n#error',
+        'platform_key': 'chibios',
+        '_invalid': {},
+    }
+    for key, value in invalid_config.items():
+        result = check_keymap_json('compile', '-n', config={key: value})
+        check_returncode(result, [1])
+        assert 'Invalid JSON keymap' in result.stdout
+
+
+def test_compile_keymap_json_clean_dry_run_keeps_files():
+    check_returncode(check_keymap_json('compile', '-n', keymap='pytest_dry_run'))
+    existing_file = Path('.build/obj_handwired_pytest_basic_pytest_dry_run/existing_file')
+    existing_file.touch()
+    check_returncode(check_keymap_json('compile', '-n', '-c', keymap='pytest_dry_run'))
+    assert existing_file.exists()
 
 
 def test_flash():
@@ -306,6 +382,32 @@ def test_generate_config_h():
     assert '#    define MATRIX_COL_PINS { F4 }' in result.stdout
     assert '#    define MATRIX_ROWS 1' in result.stdout
     assert '#    define MATRIX_ROW_PINS { F5 }' in result.stdout
+
+
+def test_generate_rules_mk_keymap_json():
+    result = check_keymap_json('generate-rules-mk', config={'eeprom': {'driver': 'wear_leveling'}, 'features': {'mousekey': True}})
+    check_returncode(result)
+    assert 'EEPROM_DRIVER = wear_leveling\n' in result.stdout
+    assert 'MOUSEKEY_ENABLE = yes\n' in result.stdout
+
+
+def test_lint_keymap_json_invalid():
+    result = check_with_added_keymap_json('lint', '-kb', 'handwired/pytest/basic', keymap='key map')
+    check_returncode(result, [1])
+    assert 'keymap.json" is invalid' in result.stdout
+
+
+def test_ci_validate_keymaps_invalid():
+    result = check_with_added_keymap_json('ci-validate-keymaps', keymap='key map')
+    check_returncode(result, [1])
+    assert 'keymap.json" is invalid' in result.stdout
+
+
+def test_generate_rule_rejects_make_syntax():
+    from qmk.cli.generate.rules_mk import generate_rule
+
+    with TestCase().assertRaises(ValueError):
+        generate_rule('EEPROM_DRIVER', '$(KEYBOARD)')
 
 
 def test_generate_rules_mk():

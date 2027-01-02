@@ -10,9 +10,9 @@
             "minLength": 1,
             "pattern": "^[a-z][0-9a-z_]*$"
         },
-        "host_language": {"$ref": "./definitions.jsonschema#/text_identifier"},
-        "keyboard": {"$ref": "./definitions.jsonschema#/text_identifier"},
-        "keymap": {"$ref": "./definitions.jsonschema#/text_identifier"},
+        "host_language": {"$ref": "./definitions.jsonschema#/snake_case"},
+        "keyboard": {"$ref": "./definitions.jsonschema#/keyboard"},
+        "keymap": {"$ref": "./definitions.jsonschema#/keymap_name"},
         "layout": {"$ref": "./definitions.jsonschema#/layout_macro"},
         "layers": {
             "type": "array",
@@ -79,7 +79,13 @@
             }
         },
         "keycodes": {"$ref": "./definitions.jsonschema#/keycode_decl_array"},
-        "config": {"$ref": "./keyboard.jsonschema#"},
+        "config": {
+            "$ref": "./keyboard.jsonschema#",
+            "properties": {
+                "_invalid": false,
+                "platform_key": false
+            }
+        },
         "notes": {
             "type": "string"
         },

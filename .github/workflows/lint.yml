@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
     - 'keyboards/**'
+    - 'layouts/**/keymap.json'
 
 jobs:
   lint:
@@ -96,3 +97,9 @@ jobs:
       shell: 'bash {0}'
       run: |
         qmk ci-validate-aliases
+
+    - name: Verify keymaps
+      if: always()
+      shell: 'bash {0}'
+      run: |
+        qmk ci-validate-keymaps

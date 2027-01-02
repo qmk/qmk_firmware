@@ -45,7 +45,7 @@
         "type": "array",
         "prefixItems": [
             {"$ref": "#/keyboard"},
-            {"$ref": "#/filename"}
+            {"$ref": "#/keymap_name"}
         ],
         "minItems": 2,
         "maxItems": 2,
@@ -55,12 +55,17 @@
         "type": "array",
         "prefixItems": [
             {"$ref": "#/keyboard"},
-            {"$ref": "#/filename"},
+            {"$ref": "#/keymap_name"},
             {"$ref": "#/kvp_object"}
         ],
         "minItems": 3,
         "maxItems": 3,
         "unevaluatedItems": false
+    },
+    "keymap_name": {
+        "type": "string",
+        "maxLength": 250,
+        "pattern": "^[0-9a-zA-Z_\\-]+$"
     },
     "keycode": {
         "type": "string",
@@ -185,7 +190,8 @@
     "text_identifier": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 250
+        "maxLength": 250,
+        "pattern": "^[^\\u0000-\\u001f]*$"
     },
     "unsigned_decimal": {
         "type": "number",
