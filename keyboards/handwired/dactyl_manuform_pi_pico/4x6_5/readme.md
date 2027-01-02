@@ -1,11 +1,9 @@
 # 4x6_5
 
+[![4x6_5](https://imgur.com/iPogFcK.jpg)]
 
 
-(https://imgur.com/iPogFcK)
-
-wiring scheme
-[![4x6_5](imgur.com image replace me!)](https://imgur.com/a/zCXLGfl)
+[![4x6_5 wiring scheme](https://imgur.com/MPrmqcX.jpg)]
 
 *A short description of the keyboard/project*
 
