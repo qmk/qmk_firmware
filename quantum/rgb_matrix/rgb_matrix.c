@@ -403,7 +403,14 @@ static void rgb_task_render(uint8_t effect) {
     }
 }
 
-static void rgb_task_flush(uint8_t effect) {
+static void rgb_task_flush(uint8_t effect, bool allow_partial) {
+    // send one part per scan if the driver can, so that the matrix is scanned in between
+    if (allow_partial && rgb_matrix_driver.flush_partial && rgb_matrix_driver.flush_partial()) {
+        // only part of this render is shown, so if it gets interrupted then the next one has to init again
+        rgb_last_effect = UINT8_MAX;
+        return;
+    }
+
     // update last trackers after the first full render so we can init over several frames
     rgb_last_effect = effect;
     rgb_last_enable = rgb_matrix_config.enable;
@@ -434,7 +441,7 @@ void rgb_matrix_task(void) {
             }
             break;
         case FLUSHING:
-            rgb_task_flush(effect);
+            rgb_task_flush(effect, true);
             break;
         case SYNCING:
             rgb_task_sync();
@@ -537,7 +544,7 @@ void rgb_matrix_set_suspend_state(bool state) {
 #ifdef RGB_MATRIX_SLEEP
     if (state && !suspend_state) { // only run if turning off, and only once
         rgb_task_render(0);        // turn off all LEDs when suspending
-        rgb_task_flush(0);         // and actually flash led state to LEDs
+        rgb_task_flush(0, false);  // and actually flash led state to LEDs
     }
     suspend_state = state;
 #endif

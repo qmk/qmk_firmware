@@ -469,6 +469,10 @@ const char* effect_name = led_matrix_get_mode_name(led_matrix_get_mode());
 
 :::::
 
+::: tip
+The IS31FL37xx and SNLED27351 drivers send one changed chunk of LED data per matrix scan, so that sending doesn't hold up scanning. A frame takes one extra scan for each chunk that changed, so on keyboards with a slow matrix scan, effects that change every LED can update much less often than `LED_MATRIX_LED_FLUSH_LIMIT` allows.
+:::
+
 ## EEPROM storage {#eeprom-storage}
 
 The EEPROM for it is currently shared with the RGB Matrix system (it's generally assumed only one feature would be used at a time).
