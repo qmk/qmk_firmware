@@ -190,8 +190,11 @@ void usb_endpoint_in_suspend_cb(usb_endpoint_in_t *endpoint) {
 }
 
 void usb_endpoint_out_suspend_cb(usb_endpoint_out_t *endpoint) {
+    /* The queue is not emptied here: during a suspend the hardware can still
+     * hold the buffer it was given for the next packet, which has to stay the
+     * next one that the queue fills. After a reset the queue is emptied when
+     * the endpoint is configured again. */
     bqSuspendI(&endpoint->ibqueue);
-    ibqResetI(&endpoint->ibqueue);
 }
 
 void usb_endpoint_in_wakeup_cb(usb_endpoint_in_t *endpoint) {
