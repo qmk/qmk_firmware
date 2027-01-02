@@ -44,5 +44,22 @@ including the C/C++ module to prevent errors while compiling
 
 If the tool can't find the keyboard please double check you have the keyboard in IAP mode.
 
+### Flashing the LED controller
+
+C15 and C18 have a separate LED controller. RGB Matrix only works when it runs [Shine](https://github.com/OpenAnnePro/AnnePro2-Shine) instead of the stock LED firmware. Build Shine for your revision and flash it while the keyboard is in IAP mode:
+
+    annepro2_tools --boot -t led annepro2-shine-C18.bin
+
+### Which revision do I have?
+
+Check the USB ID while the keyboard is in IAP mode:
+
+| USB ID      | Revision |
+|-------------|----------|
+| `04D9:8008` | C15      |
+| `04D9:8009` | C18      |
+
+The first revisions of the Anne Pro 2D (Discovery) were built on the same C15 and C18 boards as the regular Anne Pro 2. They use the same firmware, so choose it by USB ID and not by the name of the keyboard.
+
 
 See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_tools) and the [make instructions](https://docs.qmk.fm/#/getting_started_make_guide) for more information. Brand new to QMK? Start with our [Complete Newbs Guide](https://docs.qmk.fm/#/newbs).
