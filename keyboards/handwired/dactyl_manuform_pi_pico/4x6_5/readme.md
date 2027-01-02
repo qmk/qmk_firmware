@@ -1,11 +1,9 @@
 # 4x6_5
 
-[![4x6_5](https://imgur.com/iPogFcK.jpg)]
+![4x6_5](https://imgur.com/iPogFcK.jpg)
+![4x6_5 wiring scheme](https://imgur.com/MPrmqcX.jpg)
 
-
-[![4x6_5 wiring scheme](https://imgur.com/MPrmqcX.jpg)]
-
-*A short description of the keyboard/project*
+A 4x6 dactyl Manuform with a thumb cluster of 5. Used 2 pi picos with 2 usc-c headers. Used full duplex wiring scheme to connect both halves
 
 * Keyboard Maintainer: [42kal](https://github.com/42kal)
 * Hardware Supported: *The PCBs, controllers supported*
