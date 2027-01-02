@@ -2,36 +2,14 @@
 
 ChibiOS and ChibiOS-Contrib need to be updated in tandem -- the latter has a branch tied to the ChibiOS version in use and should not be mixed with different versions.
 
-## Getting ChibiOS
+## Getting ChibiOS and ChibiOS-Contrib
 
-* `svn` Initialization:
-    * Only needed to be done once
-    * You might need to separately install `git-svn` package in your OS's package manager
-    * `git svn init --stdlayout --prefix='svn/' http://svn.osdn.net/svnroot/chibios/`
-    * `git remote add qmk git@github.com:qmk/ChibiOS.git`
-* Updating:
-    * `git svn fetch`
-    * First time around this will take several hours
-    * Subsequent updates will be incremental only
-* Tagging example (work out which version first!):
-    * `git tag -a ver20.3.4 -m ver20.3.4 svn/tags/ver20.3.4`
-    * `git push qmk ver20.3.4`
-    * `git tag -a develop_YYYY_qN -m develop_YYYY_qN svn/tags/ver20.3.4`
-    * `git push qmk develop_YYYY_qN`
+* The `mirror/master` and `mirror/stable-21.11.x` branches of [qmk/ChibiOS](https://github.com/qmk/ChibiOS) track `master` and `stable-21.11.x` of [chibios-upstream/chibios](https://github.com/chibios-upstream/chibios).
+* The `mirror/chibios-21.11.x` branch of [qmk/ChibiOS-Contrib](https://github.com/qmk/ChibiOS-Contrib) tracks `chibios-21.11.x` of [ChibiOS/ChibiOS-Contrib](https://github.com/ChibiOS/ChibiOS-Contrib).
 
-## Getting ChibiOS-Contrib
-
-* `git` Initialization:
-    * `git clone git@github.com:qmk/ChibiOS-Contrib`
-    * `git remote add upstream https://github.com/ChibiOS/ChibiOS-Contrib`
-    * `git checkout -b chibios-20.3.x upstream/chibios-20.3.x`
-* Updating:
-    * `git fetch --all --tags --prune`
-    * `git checkout chibios-20.3.x`
-    * `git pull --ff-only`
-    * `git push origin chibios-20.3.x`
-    * `git tag -a develop_YYYY_qN -m develop_YYYY_qN chibios-20.3.x`
-    * `git push origin develop_YYYY_qN`
+::: info
+Both mirrors are kept in sync automatically. If either is behind upstream, ask a QMK maintainer to execute the "QMK ChibiOS Maintenance workflow".
+:::
 
 ## Updating submodules
 
@@ -41,11 +19,11 @@ ChibiOS and ChibiOS-Contrib need to be updated in tandem -- the latter has a bra
     * `git pull --ff-only`
     * `git checkout -b chibios-version-bump`
     * `cd lib/chibios`
-    * `git fetch --all --tags --prune`
-    * `git checkout develop_YYYY_qN`
+    * `git fetch --all --prune`
+    * `git checkout origin/mirror/stable-21.11.x`
     * `cd ../chibios-contrib`
-    * `git fetch --all --tags --prune`
-    * `git checkout develop_YYYY_qN`
+    * `git fetch --all --prune`
+    * `git checkout origin/mirror/chibios-21.11.x`
 * Update ChibiOS configs within QMK
     * `cd $QMK_FIRMWARE`
     * `./util/chibios_conf_updater.sh`
@@ -60,13 +38,15 @@ ChibiOS and ChibiOS-Contrib need to be updated in tandem -- the latter has a bra
 
 ## When merging a PR containing an upgrade of ChibiOS/ChibiOS-Contrib:
 
+The `qmk-master` and `qmk-develop` branches of each mirror need to match the commits used by `master` and `develop`. In both `lib/chibios` and `lib/chibios-contrib`:
+
 * Update the target branch if the merge target was `master`:
     * `git checkout qmk-master`
-    * `git reset --hard develop_YYYY_qN`
+    * `git reset --hard <commit hash>`
     * `git push origin qmk-master --force-with-lease`
 * Update the target branch if the merge target was `develop`:
     * `git checkout qmk-develop`
-    * `git reset --hard develop_YYYY_qN`
+    * `git reset --hard <commit hash>`
     * `git push origin qmk-develop --force-with-lease`
 
 Note that when merging `develop` to `master`, the first workflow should still be followed.

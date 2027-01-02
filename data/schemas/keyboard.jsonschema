@@ -46,7 +46,8 @@
         "manufacturer": {"$ref": "./definitions.jsonschema#/text_identifier"},
         "url": {
             "type": "string",
-            "format": "uri"
+            "format": "uri",
+            "minLength": 1
         },
         "development_board": {
             "type": "string",
@@ -333,6 +334,17 @@
                 }
             }
         },
+        "dynamic_keymap": {
+            "type": "object",
+            "properties": {
+                "eeprom_max_addr": {"$ref": "./definitions.jsonschema#/unsigned_int"},
+                "layer_count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                }
+            }
+        },
         "eeprom": {
             "properties": {
                 "driver": {"type": "string"},
@@ -534,6 +546,7 @@
                 "animations": {
                     "type": "object",
                     "propertyNames": {"$ref": "./definitions.jsonschema#/snake_case"},
+                    "not": { "required": [ "solid" ] },
                     "additionalProperties": {"type": "boolean"}
                 },
                 "default": {
@@ -543,7 +556,8 @@
                         "on": {"type": "boolean"},
                         "animation": {"type": "string"},
                         "val": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
-                        "speed": {"$ref": "./definitions.jsonschema#/unsigned_int_8"}
+                        "speed": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
+                        "flags": {"$ref": "./definitions.jsonschema#/unsigned_int_8"}
                     }
                 },
                 "driver": {
@@ -569,6 +583,11 @@
                     "type": "array",
                     "minItems": 2,
                     "maxItems": 2,
+                    "items": {"$ref": "./definitions.jsonschema#/unsigned_int_8"}
+                },
+                "flag_steps": {
+                    "type": "array",
+                    "minItems": 1,
                     "items": {"$ref": "./definitions.jsonschema#/unsigned_int_8"}
                 },
                 "max_brightness": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
@@ -615,6 +634,7 @@
                 "animations": {
                     "type": "object",
                     "propertyNames": {"$ref": "./definitions.jsonschema#/snake_case"},
+                    "not": { "required": [ "solid_color" ] },
                     "additionalProperties": {"type": "boolean"}
                 },
                 "default": {
@@ -626,7 +646,8 @@
                         "hue": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
                         "sat": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
                         "val": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
-                        "speed": {"$ref": "./definitions.jsonschema#/unsigned_int_8"}
+                        "speed": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
+                        "flags": {"$ref": "./definitions.jsonschema#/unsigned_int_8"}
                     }
                 },
                 "driver": {
@@ -654,6 +675,11 @@
                     "type": "array",
                     "minItems": 2,
                     "maxItems": 2,
+                    "items": {"$ref": "./definitions.jsonschema#/unsigned_int_8"}
+                },
+                "flag_steps": {
+                    "type": "array",
+                    "minItems": 1,
                     "items": {"$ref": "./definitions.jsonschema#/unsigned_int_8"}
                 },
                 "max_brightness": {"$ref": "./definitions.jsonschema#/unsigned_int_8"},
@@ -791,6 +817,17 @@
             "additionalProperties": false,
             "properties": {
                 "enabled": {"type": "boolean"},
+                "combined_map": {"type": "boolean"},
+                "default": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "mode": {
+                            "type": "string",
+                            "enum": ["geminipr", "txbolt"]
+                        }
+                    }
+                },
                 "protocol": {
                     "type": "string",
                     "enum": ["all", "geminipr", "txbolt"]
@@ -969,6 +1006,7 @@
             "type": "object",
             "properties": {
                 "chordal_hold": {"type": "boolean"},
+                "flow_tap_term": {"$ref": "./definitions.jsonschema#/unsigned_int"},
                 "force_hold": {"type": "boolean"},
                 "force_hold_per_key": {"type": "boolean"},
                 "ignore_mod_tap_interrupt": {"type": "boolean"},
@@ -978,6 +1016,9 @@
                 "permissive_hold_per_key": {"type": "boolean"},
                 "retro": {"type": "boolean"},
                 "retro_per_key": {"type": "boolean"},
+                "speculative_hold": {"type": "boolean"},
+                "speculative_hold_flow_term": {"$ref": "./definitions.jsonschema#/unsigned_int"},
+                "speculative_hold_one_key": {"type": "boolean"},
                 "term": {"$ref": "./definitions.jsonschema#/unsigned_int"},
                 "term_per_key": {"type": "boolean"},
                 "toggle": {"$ref": "./definitions.jsonschema#/unsigned_int"}
@@ -1049,6 +1090,7 @@
                     "type": "string",
                     "enum": ["bitbang", "custom", "i2c", "pwm", "spi", "vendor"]
                 },
+                "external_pullup": {"type": "boolean"},
                 "pin": {"$ref": "./definitions.jsonschema#/mcu_pin"},
                 "rgbw": {"type": "boolean"},
                 "i2c_address": {"$ref": "./definitions.jsonschema#/hex_number_2d"},
