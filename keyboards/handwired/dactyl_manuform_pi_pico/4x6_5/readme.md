@@ -7,6 +7,7 @@ A 4x6 dactyl Manuform with a thumb cluster of 5. Used 2 pi picos with 2 usc-c he
 all my diodes are backwards (forgive me this is my first time) so the keyboard.json specifies COL2ROW instead of ROW2COL
 
 here is how I wired my diodes (which is the backwards direction for other boards, but in case you want to use this exact firmware for some reason)
+
 ![4x6_5 wiring scheme](https://imgur.com/qaEihpj.jpg)
 
 
