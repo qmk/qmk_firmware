@@ -32,11 +32,7 @@ void toggle_state(void *obj, lv_state_t state, bool enabled) {
 }
 
 void toggle_hidden(void *obj, bool visible) {
-    if (visible) {
-        lv_obj_clear_flag(obj, LV_OBJ_FLAG_HIDDEN);
-    } else {
-        lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
-    }
+    lv_obj_set_hidden(obj, !visible);
 }
 
 void resize_font(void *label, int32_t font_size) {

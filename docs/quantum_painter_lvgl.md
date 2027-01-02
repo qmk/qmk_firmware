@@ -8,7 +8,7 @@ LVGL integrates with [Quantum Painter's](quantum_painter) API and drivers to ren
 Keep in mind that enabling the LVGL integration has a big impact in firmware size, it is recommended to use a supported MCU with >256 kB of flash space.
 :::
 
-To learn more about LVGL and how to use it please take a look at their [official documentation](https://docs.lvgl.io/8.2/intro/)
+To learn more about LVGL and how to use it please take a look at their [official documentation](https://docs.lvgl.io/)
 
 ## Enabling LVGL {#lvgl-enabling}
 To enable LVGL to be built into your firmware, add the following to `rules.mk`:
@@ -57,7 +57,18 @@ The `qp_lvgl_detach` function stops the internal LVGL ticks and releases resourc
 
 ## Enabling/Disabling LVGL features {#lvgl-configuring}
 
-You can overwrite LVGL specific features in your `lv_conf.h` file.
+You can overwrite LVGL specific features in your `lv_conf.h` file. Include QMK's defaults first, then redefine the options you want to change:
+
+```c
+#pragma once
+
+#include_next <lv_conf.h>
+
+#undef LV_FONT_MONTSERRAT_28
+#define LV_FONT_MONTSERRAT_28 1
+```
+
+QMK's defaults only build the software renderer for the colour formats LVGL needs to draw to an RGB565 display: `RGB565`, `RGB565_SWAPPED`, `ARGB8888` and `A8`. Re-enable the corresponding `LV_DRAW_SW_SUPPORT_*` option if you draw to a canvas in another format.
 
 ## Changing the LVGL task frequency
 
