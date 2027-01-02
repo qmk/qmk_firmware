@@ -44,5 +44,8 @@ void                   annepro2_ble_unpair(void);
  */
 void annepro2_ble_status_changed_user(annepro2_ble_status_t status, uint8_t slot);
 
+/* Keyboard-level counterpart, calls the keymap hook. */
+void annepro2_ble_status_changed_kb(annepro2_ble_status_t status, uint8_t slot);
+
 /* Feed bytes received from the BLE UART into the AnnePro2 frame parser. */
 void annepro2_ble_rx_byte(uint8_t byte);

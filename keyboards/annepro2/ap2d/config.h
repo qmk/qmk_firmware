@@ -25,6 +25,9 @@
 
 #define PERMISSIVE_HOLD
 
+// Hardware timer for wait_us(), see c18/config.h
+#define WAIT_US_TIMER GPTD_BFTM0
+
 // External SPI flash configuration retained from the HT32F52352 platform.
 #define SPI_DRIVER SPID1
 #define SPI_SCK_PIN A0
@@ -37,3 +40,21 @@
 #define EXTERNAL_FLASH_SECTOR_SIZE 4096
 #define EXTERNAL_FLASH_BLOCK_SIZE 4096
 #define EXTERNAL_FLASH_SIZE (256 * 1024)
+
+// Board supplies, driven high by the official firmware while it is running
+#define AP2D_LED_POWER_PIN B13
+#define AP2D_AUX_POWER_PINS {B0, B14}
+
+#define AP2D_BATTERY_PIN C9
+
+// RGB controller on SPI0
+#define AP2D_RGB_SCK_PIN B3
+#define AP2D_RGB_MOSI_PIN B4
+#define AP2D_RGB_MISO_PIN B5
+#define AP2D_RGB_CS_PIN B2
+#define AP2D_RGB_ENABLE_PIN D3
+
+// LED current limit, 0-255. The official firmware allows 255.
+#ifndef AP2D_RGB_GLOBAL_CURRENT
+#    define AP2D_RGB_GLOBAL_CURRENT 150
+#endif

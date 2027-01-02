@@ -17,7 +17,7 @@
 
 #pragma once
 
-#define BOARD_NAME "Anne Pro 2D C2D"
+#define BOARD_NAME "Anne Pro 2D AP2D"
 
 #define HT32F52342
 

@@ -135,6 +135,10 @@ static bool lastNkroStatus = false;
 
 __attribute__((weak)) void annepro2_ble_status_changed_user(annepro2_ble_status_t status, uint8_t slot) {}
 
+__attribute__((weak)) void annepro2_ble_status_changed_kb(annepro2_ble_status_t status, uint8_t slot) {
+    annepro2_ble_status_changed_user(status, slot);
+}
+
 static void ap2_ble_begin_route_request(void) {
     /* Do not leave reports routed to an old BLE link while selecting a slot. */
     ble_led_state.raw = 0;
@@ -431,7 +435,7 @@ static void ap2_ble_handle_command_ack(uint8_t command, uint8_t value) {
 
 static void ap2_ble_notify_status(annepro2_ble_status_t status) {
     AP2_BLE_LOG("status=%u slot=%u", (unsigned)status, ble_state.selected_slot);
-    annepro2_ble_status_changed_user(status, ble_state.selected_slot);
+    annepro2_ble_status_changed_kb(status, ble_state.selected_slot);
 }
 
 #if defined(CONSOLE_ENABLE) && defined(ANNEPRO2_BLE_DEBUG)

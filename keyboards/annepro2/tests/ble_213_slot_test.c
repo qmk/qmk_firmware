@@ -1,3 +1,6 @@
+// Copyright 2026 BHE
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>

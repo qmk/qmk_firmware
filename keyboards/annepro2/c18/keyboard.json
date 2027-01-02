@@ -1,7 +1,8 @@
 {
     "keyboard_name": "Anne Pro 2 C18 (QMK)",
     "usb": {
-        "pid": "0x8009"
+        "pid": "0x8009",
+        "device_version": "13.3.7"
     },
     "diode_direction": "COL2ROW",
     "matrix_pins": {

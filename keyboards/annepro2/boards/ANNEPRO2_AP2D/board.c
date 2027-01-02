@@ -85,8 +85,46 @@ const PALConfig pal_default_config = {
     .ESSR[1] = 0x00000000,
 };
 
+/* Backup-domain RTC control register and HSI trimming control bits. */
+#define AP2D_RTC_CR (*(volatile uint32_t *)0x4006A008)
+#define AP2D_RTC_CR_LSEEN (1U << 3)
+#define AP2D_HSICR_TRIMEN (1U << 0)
+#define AP2D_HSICR_ATCEN (1U << 1)
+#define AP2D_HSICR_REFCLK_USB (1U << 5)
+#define AP2D_CKST_SW_MASK 7U
+#define AP2D_LSE_TIMEOUT 3000000U // iterations, well over the LSE start-up time
+
+/*
+ * Same clock tree as the official firmware: PLL from the HSI, with the HSI
+ * continuously trimmed against the 32.768 kHz crystal to stay within USB
+ * tolerance. Without a running crystal, trim against USB start-of-frame.
+ */
 void __early_init(void) {
+    /* The PLL cannot be reconfigured while the bootloader's clock uses it. */
+    CKCU->GCCR |= CKCU_GCCR_HSIEN;
+    while ((CKCU->GCSR & CKCU_GCSR_HSIRDY) == 0) {
+    }
+    CKCU->GCCR = (CKCU->GCCR & ~AP2D_CKST_SW_MASK) | CKCU_GCCR_SW_HSI;
+    while ((CKCU->CKST & AP2D_CKST_SW_MASK) != CKCU_GCCR_SW_HSI) {
+    }
+    CKCU->GCCR &= ~CKCU_GCCR_PLLEN;
+
     ht32_clock_init();
+
+    /* PB13/PB14 are ordinary GPIO on this board. */
+    CKCU->GCCR &= ~CKCU_GCCR_HSEEN;
+
+    AP2D_RTC_CR |= AP2D_RTC_CR_LSEEN;
+    uint32_t timeout = AP2D_LSE_TIMEOUT;
+    while ((CKCU->GCSR & CKCU_GCSR_LSERDY) == 0 && --timeout) {
+    }
+    if (timeout) {
+        CKCU->HSICR &= ~AP2D_HSICR_REFCLK_USB;
+    } else {
+        CKCU->HSICR |= AP2D_HSICR_REFCLK_USB;
+    }
+    CKCU->HSICR |= AP2D_HSICR_TRIMEN;
+    CKCU->HSICR |= AP2D_HSICR_ATCEN;
 }
 
 void boardInit(void) {}

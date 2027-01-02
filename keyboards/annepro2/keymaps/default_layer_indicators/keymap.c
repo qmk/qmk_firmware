@@ -105,6 +105,7 @@ enum anne_pro_layers {
 };
 // clang-format on
 
+#ifdef ANNEPRO2_LED_MCU_ENABLE
 void keyboard_post_init_user(void) {
     ap2_led_enable();
     ap2_led_set_profile(7);
@@ -144,3 +145,4 @@ bool led_update_user(led_t leds) {
 
     return true;
 }
+#endif
